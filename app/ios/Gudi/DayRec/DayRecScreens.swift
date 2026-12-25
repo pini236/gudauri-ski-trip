@@ -140,6 +140,10 @@ private struct RecordScreen: View {
     @State private var live: DayRec.Live?
     @State private var sofar: DayRec.Analysis?
     @State private var ticks = 0
+    @State private var start = RecordStart()
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.layoutDirection) private var layoutDir
+    @Environment(\.dynamicTypeSize) private var dts
 
     var body: some View {
         let c = ski.colors
@@ -151,8 +155,14 @@ private struct RecordScreen: View {
                     }
                     .padding(16).frame(maxWidth: 520)
                 }
-                .sheet(isPresented: Binding(get: { rec.state == .asking }, set: { if !$0 { rec.cancelAsk() } })) {
-                    PermissionSheet { rec.ask() }.escapeAction { rec.cancelAsk() }.environment(\.ski, ski).presentationDetents([.medium])
+                .sheet(isPresented: Binding(get: { start.card != nil }, set: { if !$0 { start.close() } })) {
+                    if let card = start.card ?? start.shown {
+                        RecordCardSheet(card: card, single: start.single,
+                                        onAnswer: { accept, one in start.answer(accept: accept, oneDescent: one, rec) }, onClose: { start.close() })
+                            .gudiColors(night: scheme == .dark)
+                            .environment(\.layoutDirection, layoutDir).environment(\.dynamicTypeSize, dts)
+                            .presentationDragIndicator(.hidden)
+                    }
                 }
             }
         }
@@ -210,7 +220,7 @@ private struct RecordScreen: View {
         case .interrupted:
             Text(S.appRecCutTitle).font(ski.type.display(32))
             Text(S.appRecCutText).font(ski.type.text(16))
-            Button { rec.resume() } label: {
+            Button { start.resume(rec) } label: {
                 Text(S.appRecCutGo).font(ski.type.text(17, .bold)).foregroundStyle(c.snow).frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.borderedProminent).tint(c.ink)
@@ -222,7 +232,7 @@ private struct RecordScreen: View {
                 Text(S.appRecOne).tag(true)
             }
             .pickerStyle(.segmented)
-            Button { rec.start(oneDescent: oneDescent) } label: {
+            Button { start.begin(rec, oneDescent: oneDescent) } label: {
                 Text(S.appRecSign).font(ski.type.display(30)).frame(maxWidth: .infinity, minHeight: 64)
             }
             .buttonStyle(.borderedProminent).tint(c.red)
@@ -359,24 +369,6 @@ private struct Num: View {
         .padding(.vertical, 10)
         .background(ski.colors.paper)
         .overlay(Rectangle().stroke(ski.colors.ink.opacity(0.15)))
-    }
-}
-
-/// Before the system's question: what is recorded (Android's explaining sheet).
-struct PermissionSheet: View {
-    let go: () -> Void
-    @Environment(\.ski) private var ski
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(S.appRecPermTitle).font(ski.type.display(34))
-            Text(S.appRecPermOk).font(ski.type.text(16))
-            Text(S.appRecPermPocket).font(ski.type.text(16))
-            Spacer()
-            Button(action: go) { Text(S.appRecPermGo).font(ski.type.display(26)).foregroundStyle(ski.colors.snow).frame(maxWidth: .infinity, minHeight: 52) }
-                .buttonStyle(.borderedProminent).tint(ski.colors.ink)
-        }
-        .padding(24)
-        .background(ski.colors.snow)
     }
 }
 

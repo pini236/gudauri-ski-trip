@@ -7,6 +7,8 @@ import GudiData
 public actor DayUploader {
     public struct Env: Sendable {
         public var client: any DayUploadClient
+        /// The acceptance of the recording card, or nil: then nothing is sent and no identity is made; the days wait, nothing fails.
+        public var accepted: @Sendable () -> Disclosure.Accepted?
         public var isRecording: @Sendable () async -> Bool
         /// The one seam for who sends, asked only when a finished day is about to go (never at app start): the session's
         /// user, or an anonymous one made then (docs/ARCHITECTURE.md, dayrec follow-up 2); nil and nothing is sent.
@@ -27,14 +29,15 @@ public actor DayUploader {
         /// How often the recorder's flag is read while a request is in the air.
         public var watchEvery: UInt64 = 500_000_000
 
-        public init(client: any DayUploadClient, isRecording: @escaping @Sendable () async -> Bool,
+        public init(client: any DayUploadClient, accepted: @escaping @Sendable () -> Disclosure.Accepted?,
+                    isRecording: @escaping @Sendable () async -> Bool,
                     identity: @escaping @Sendable () async throws -> String?,
                     network: @escaping @Sendable () async -> DayUploadRules.Network,
                     summarize: @escaping @Sendable (DayJournal.Day, Data) -> JSON?,
                     event: @escaping @Sendable ([String: DayUploader.Value]) async -> Void,
                     report: @escaping @Sendable (String) async -> Void, now: @escaping @Sendable () -> Int64,
                     appVersion: String, since: Int64) {
-            self.client = client; self.isRecording = isRecording; self.identity = identity; self.network = network; self.summarize = summarize
+            self.client = client; self.accepted = accepted; self.isRecording = isRecording; self.identity = identity; self.network = network; self.summarize = summarize
             self.event = event; self.report = report; self.now = now; self.appVersion = appVersion; self.since = since
         }
     }
@@ -135,6 +138,8 @@ public actor DayUploader {
     }
 
     private func one(_ e: DayStore.Entry) async throws {
+        // not accepted, or recorded before the acceptance (that day stays on the phone for good): no mark, no event, no request
+        guard let accepted = env.accepted(), Disclosure.sends(accepted, start: e.start) else { return }
         let kept = marks.mark(e.start)
         // checkpoints were sent: the same id, so the final summary replaces them
         let page = kept == nil ? book?.page(e.start) : nil
@@ -173,10 +178,10 @@ public actor DayUploader {
             await waiting(&mark, e.start, "no_conn")
             throw Stop.pass
         }
-        try await send(&mark, e.start, DayUploadSummary.day(start: day.header.start, tz: day.header.tz), summary)
+        try await send(&mark, e.start, DayUploadSummary.day(start: day.header.start, tz: day.header.tz), summary, accepted.version)
     }
 
-    private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ date: String, _ summary: JSON) async throws {
+    private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ date: String, _ summary: JSON, _ disclosure: Int) async throws {
         // the server's switch first: closed or unknown means no identity and nothing sent
         try await askSwitch(mark)
         try await stopIfRecording()
@@ -200,7 +205,7 @@ public actor DayUploader {
         guard marks.save(mark, start) else { return }
         let client = env.client, recId = mark.recId, appVersion = env.appVersion
         do {
-            try await unlessRecording { try await client.put(recId: recId, day: date, appVersion: appVersion, summary: summary) }
+            try await unlessRecording { try await client.put(recId: recId, day: date, appVersion: appVersion, summary: summary, disclosure: disclosure) }
             mark.sent = true
             marks.save(mark, start)
             await env.event(props("ok", mark, ms: Int(env.now() - began)))

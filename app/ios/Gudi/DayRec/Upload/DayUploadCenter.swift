@@ -63,6 +63,7 @@ final class DayUploadCenter {
                                         net: DayUploadNetwork, since: Int64) -> DayUploader.Env {
         var env = DayUploader.Env(
             client: client,
+            accepted: { RecordStart.store.accepted() },
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
             identity: identity(server),
             network: { net.value ?? DayUploadRules.Network.offline },
@@ -85,7 +86,7 @@ final class DayUploadCenter {
     /// The uploader's server, identity, connection and events, with the day being recorded and the analysis.
     private nonisolated static func checkpointEnv(_ e: DayUploader.Env, recorder: DayRecorder?) -> DayCheckpointer.Env {
         DayCheckpointer.Env(
-            client: e.client, current: { await current(recorder) }, identity: e.identity, network: e.network,
+            client: e.client, accepted: e.accepted, current: { await current(recorder) }, identity: e.identity, network: e.network,
             analyser: {
                 // only the loaded data is taken from the engine: the analysis runs on the checkpoints' queue, so the
                 // recorder's live view never waits behind it, and unlike `DayEngine.final` nothing is saved.

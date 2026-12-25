@@ -51,7 +51,7 @@ struct AboutPane: View {
                             GudiText(S.aboutCreditMta, 12.5, 400).foregroundStyle(c.ink2).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
                         }
                         box {
-                            row(S.appAboutPrivacy, nil) { openURL(Site.privacy(ski.type.lang)) }; PeopleDivider()
+                            row(S.appAboutPrivacy, S.appRecSavedNote) { openURL(Site.privacy(ski.type.lang)) }; PeopleDivider()
                             row(S.aboutSupport, nil) { openURL(Site.support(ski.type.lang)) }; PeopleDivider()
                             row(S.appLicensesRow, S.appLicensesSub) { licenses = true }
                         }

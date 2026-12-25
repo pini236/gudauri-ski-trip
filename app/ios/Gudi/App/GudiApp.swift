@@ -15,6 +15,7 @@ struct GudiApp: App {
     init() {
         CrashReporting.apply() // first: it must be up before anything that can crash
         DayUploadCenter.markSince()
+        RecordStart.launched()
         if let url = Bundle.main.url(forResource: "strings", withExtension: "json", subdirectory: "Data"),
            let data = try? Data(contentsOf: url) {
             try? Strings.shared.load(data)

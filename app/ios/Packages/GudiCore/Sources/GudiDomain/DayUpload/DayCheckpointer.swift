@@ -13,6 +13,8 @@ public actor DayCheckpointer {
 
     public struct Env: Sendable {
         public var client: any DayUploadClient
+        /// The acceptance of the recording card, or nil: then nothing is asked, made or sent (`DayUploader.Env.accepted`).
+        public var accepted: @Sendable () -> Disclosure.Accepted?
         /// The start of the day being recorded now, or nil (the recorder's own state, only read).
         public var current: @Sendable () async -> Int64?
         /// The upload's one identity seam (`DayUploader.Env.identity`). Asked only when a summary is ready to go, so the
@@ -28,14 +30,15 @@ public actor DayCheckpointer {
         /// As the uploader's: recordings that began before are never sent.
         public var since: Int64
 
-        public init(client: any DayUploadClient, current: @escaping @Sendable () async -> Int64?,
+        public init(client: any DayUploadClient, accepted: @escaping @Sendable () -> Disclosure.Accepted?,
+                    current: @escaping @Sendable () async -> Int64?,
                     identity: @escaping @Sendable () async throws -> String?,
                     network: @escaping @Sendable () async -> DayUploadRules.Network,
                     analyser: @escaping @Sendable () async -> Analyse?,
                     event: @escaping @Sendable ([String: DayUploader.Value]) async -> Void,
                     report: @escaping @Sendable (String) async -> Void, now: @escaping @Sendable () -> Int64,
                     appVersion: String, since: Int64) {
-            self.client = client; self.current = current; self.identity = identity; self.network = network
+            self.client = client; self.accepted = accepted; self.current = current; self.identity = identity; self.network = network
             self.analyser = analyser; self.event = event; self.report = report; self.now = now
             self.appVersion = appVersion; self.since = since
         }
@@ -62,7 +65,8 @@ public actor DayCheckpointer {
     }
 
     private func one() async {
-        guard let start = await env.current(), start >= env.since else { return }
+        guard let start = await env.current(), start >= env.since,
+              let accepted = env.accepted(), Disclosure.sends(accepted, start: start) else { return }
         let now = env.now(), today = now / 86_400_000
         let finals = DayUploadStore(dir: dir)
         var state = book.state()
@@ -92,7 +96,8 @@ public actor DayCheckpointer {
             page.begun = true
             guard book.save(page, start) else { return }
             let began = env.now()
-            try await env.client.put(recId: page.recId, day: made.day, appVersion: env.appVersion, summary: made.summary)
+            try await env.client.put(recId: page.recId, day: made.day, appVersion: env.appVersion, summary: made.summary,
+                                     disclosure: accepted.version)
             let first = !page.told
             page.taken = made.summary.text
             page.told = true

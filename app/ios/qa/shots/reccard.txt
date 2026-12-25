@@ -1,0 +1,14 @@
+# The recording card with the line on what is saved with us (boards DD70 to DD89): the first recording (DD73, DD74, DD76, DD71R), the
+# updated app's card (DD81, DD83), before every recording until accepted (DD88), the line in About (DD85). Run with `-f shots=reccard`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+reccard-start-he-day he day 1 shell:rec-start
+reccard-start-he-night he night 1 shell:rec-start
+reccard-start-he-ax2 he day 1 shell:rec-start+text=ax2
+reccard-start-ru-day ru day 1 shell:rec-start
+reccard-saved-he-day he day 1 shell:rec-saved
+reccard-saved-he-night he night 1 shell:rec-saved
+reccard-saved-he-ax2 he day 1 shell:rec-saved+text=ax2
+reccard-again-he-day he day 1 shell:rec-again
+reccard-again-he-night he night 1 shell:rec-again
+reccard-again-he-ax2 he day 1 shell:rec-again+text=ax2
+reccard-about-he-day he day 0 shell:about
