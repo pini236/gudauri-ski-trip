@@ -259,6 +259,12 @@ Migration `20261224210000_dayrec_checkpoints.sql` (the count `private.dayrec_put
 
 **Rollback:** deploy the previous `api` files; the table and the numbers may stay, nothing reads them. If apps already send `running`, the previous function answers those `bad_shape`: the apps stop the checkpoints of that recording and still send its final summary, so no day is lost.
 
+### The accepted card, `disclosure` (25.12.2026, branch only, NOT deployed)
+
+`dayrec_day_put` refuses a send without `disclosure` (`bad_shape`; `server/CONTRACT.md`, "The accepted card"). Two function files, `dayrec_allow.mjs` and `actions.ts`; no migration and no change to the switch. The files also hold the checkpoint code, so the deploy is the one above, migration first (step 4 there).
+
+**After the deploy (only on Pini's word):** the test builds without the card (Android preview `0.1.1553`, iPhone build 105) are refused, and mark those recordings as never to be sent. **Rollback:** the previous `api` files; they ignore the field.
+
 ## מזג אוויר ומצב רכבלים (החלטה 58)
 
 מה בריפו: מיגרציה `20261005120000_weather_status.sql` (שתי טבלאות שמורות בשרת, וספי הסיכון בטבלה עם רישום ביומן הפעולות), `functions/api/weather.ts` (המרה וחישוב), הפעולות `weather`, `status` (קריאה ציבורית) ו-`fetch_weather`, `fetch_status` (רק עם סוד), ו-`tests/weather.test.ts`. **פריסה, באישור פיני בלבד, בסדר הזה:** (1) המיגרציה; (2) הסוד `FETCH_SECRET` בלוח הבקרה (Edge Functions, Secrets); (3) הפונקציה `api`; (4) משימה מתוזמנת בעורך השאילתות (`pg_cron` ו-`pg_net`, פעם בשעה ל-`fetch_weather`), והרצה ידנית ראשונה. **הסוד נשמר ב-Vault של סופבייס, והפקודה קוראת אותו משם (`vault.decrypted_secrets`) ושולחת אותו בכותרת `x-fetch-secret`; הוא אף פעם לא כתוב כטקסט בפקודה, כי פקודות `pg_cron` נשמרות גלויות ב-`cron.job`** (הערת סשן המנהל, 5.10.2026); (5) הפניה `/api/weather` ו-`/api/status` ב-`site/vercel.json` (סשן האתר), ובדיקה בתצוגה מקדימה ש-`x-vercel-cache` הוא `HIT` ושהשער של סופבייס לא דורש `apikey` לפונקציה בלי בדיקת חיבור. התרעה אם `updated` ישן משלוש שעות: `docs/OPERATIONS.md`.

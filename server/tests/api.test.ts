@@ -457,7 +457,7 @@ test("authorization matrix: every action against a stranger, a member and an adm
     delete_my_account: { who: "self", body: {} },
     dayrec_upload_begin: { who: "self", body: {} },
     dayrec_upload_done: { who: "self", body: {} },
-    dayrec_day_put: { who: "self", body: { rec_id: crypto.randomUUID(), day: "2027-01-11", platform: "ios", app_version: "1.0", summary: {} } },
+    dayrec_day_put: { who: "self", body: { rec_id: crypto.randomUUID(), day: "2027-01-11", platform: "ios", app_version: "1.0", summary: {}, disclosure: 1 } },
     dayrec_day_delete: { who: "self", body: { rec_id: crypto.randomUUID() } },
     dayrec_delete: { who: "self", body: { rec_id: crypto.randomUUID() } },
     dayrec_delete_all: { who: "self", body: {} },
