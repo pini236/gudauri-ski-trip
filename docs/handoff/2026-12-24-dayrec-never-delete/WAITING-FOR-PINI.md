@@ -22,6 +22,8 @@ Standing rule from the same message: any question or decision that needs Pini is
 | A12 | The top pill text after opening day ("opening was planned", cut line) is wrong. A new wording needs a canvas board first (rule 7) | Order the board | The wrong text stays. |
 | A13 | Tone of "the story of the day" (round 29, question 11): three tones, four languages ready | Choose | The current text stays. |
 | A14 | ru and ka texts (days list, privacy, screens) are unread by a speaker. Is there a reader? | Find one | Ships unread. |
+| A16 | Label for a recording that starts after midnight (00:12 is shown under "Morning"; applies to the one-recording page on both phones; architect: a design call) | Add "Night" for hours after midnight | Stays "Morning". |
+| A17 | End screen of the example day: a small "Example" tag and the length shown 3:28:18 where the design shows 3:05 (hours and minutes). Reported by the builders, not seen by the manager on a phone | Follow the design, no tag, hours and minutes | Stays as built. |
 | A15 | Manual cleanup: temporary Supabase function `push-diag`, merged branches on GitHub | Delete | Harmless. |
 
 ## B. Decided without asking him per detail (so he knows)
@@ -33,6 +35,8 @@ Standing rule from the same message: any question or decision that needs Pini is
 5. iPhone sign-in race fix merged: sign-out is not queued (architect accepted). Race never reproduced, not on a device.
 6. Android live clock counts from the tap (he said yes). Saved day length and the clock after a kill: he said not now.
 7. Order of lanes and who merges what: the manager.
+8. A day with nothing to tell (25.12.2026 06:12Z, Pini: "we set the behaviour, what follows from it you decide"): the merged date behaves like one recording does today (an empty story page), because the rule set is "one recording equals today's page", pinned by a golden test. Not offering a story on such a day is a good improvement but changes today's page on both phones, so it waits until after the trip (ROADMAP).
+9. iPhone "delete everything" (Pini 25.12.2026 06:09Z, conditional): add it if it is only a button that calls an API that already exists; if it is more, tell him first. The A2 iPhone builder was asked to size it read-only. Not built yet.
 
 ## C. Changes against the design he approved
 
@@ -43,6 +47,6 @@ Standing rule from the same message: any question or decision that needs Pini is
 
 ## D. Postponed (all in `docs/ROADMAP.md`)
 
-Restore screen for the user (he said not needed); Android pressure samples and iPhone barometer in GPS holes (after the trip); saved day length and clock after a kill (not now); "delete everything" on the iPhone list; screen reader on screens opened over the mountain; a no-signal descent drawn as a lift-style dotted line; a day whose closing line was cut in half; the small upload fix after an early sign-out; the 00:12 "Morning" label design call.
+Restore screen for the user (he said not needed); Android pressure samples and iPhone barometer in GPS holes (after the trip); saved day length and clock after a kill (not now); screen reader on screens opened over the mountain; a no-signal descent drawn as a lift-style dotted line; a day whose closing line was cut in half; the small upload fix after an early sign-out; the 00:12 "Morning" label design call.
 
 Older items from earlier rounds stay in `docs/STATUS.md`, "Everything waiting for Pini", and `docs/handoff/2026-12-15-clear-the-table/LIST.md`.
