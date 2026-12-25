@@ -78,7 +78,9 @@ class Days(unittest.TestCase):
         for c in self.fx['records']:
             for what, e in c['expect'].items():
                 if c['best'][what] is not None:
-                    self.assertGreaterEqual(e['value'], c['best'][what] - 0.05, c['name'])  # a record never goes down
+                    kept = days.here(c['recordings'], c['best'])[what]  # a record goes down only when it was set outside Gudauri
+                    if kept is not None:
+                        self.assertGreaterEqual(e['value'], kept - 0.05, c['name'])
 
     def test_the_count_is_the_one_of_the_trip_summary(self):
         # tripdays.py (the end-of-trip summary) and this count, over the same recordings, as each one ends
@@ -129,6 +131,15 @@ class Days(unittest.TestCase):
                 self.assertEqual((days.trip(phone)['days'], saved), (s['list_days'], s['summary_days']), c['name'])
         last = {c['name']: (c['steps'][-1]['list_days'], c['steps'][-1]['summary_days']) for c in self.fx['summary']}
         self.assertEqual(list(last.values()), [(3, 3), (2, 2), (2, 3), (2, 2), (2, 2)])
+
+    def test_records_are_only_from_gudauri(self):
+        for c in self.fx['records'] + self.fx['of_descent']:
+            away = [r['id'] for r in c['recordings'] if days.hidden(r)]
+            for what, e in c['expect'].items():
+                if not away: # the history is read as it is
+                    self.assertGreaterEqual(days.here(c['recordings'], c['best'])[what] or 0, c['best'][what] or 0, c['name'])
+                self.assertNotIn(e.get('id'), away or ['-'], c['name'])
+                self.assertEqual(e['value'] is None, e.get('date', e.get('id')) is None and not (e['value'] or 0), c['name'])
 
 
 if __name__ == '__main__':

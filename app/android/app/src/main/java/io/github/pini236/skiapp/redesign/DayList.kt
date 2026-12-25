@@ -145,6 +145,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
     var recRows by remember { mutableStateOf<List<Records.Row>>(emptyList()) }
     var sure by remember { mutableStateOf<String?>(null) }
     var swiped by remember { mutableStateOf<String?>(null) }
+    val recording = rememberRecording { if (sure == ALL) sure = null }
     LaunchedEffect(version, night, scene, byDate) {
         val words = MomentText.Words(ctx, locale, group = true)
         val loaded = withContext(Dispatchers.IO) {
@@ -153,8 +154,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
             val read = if (byDate) files.map { f -> readRecording(ctx, f) } else emptyList()
             val best = runCatching { MomentsStore.history(files.firstOrNull()?.parentFile ?: ctx.filesDir).optJSONObject("best") }.getOrNull() ?: JSONObject()
             val saved = savedDays(files)
-            val perRec = Records.rows(best, saved)
-            val rows = if (byDate) Records.byDate(perRec, read.map { it.rec(false) }, saved) else perRec
+            val rows = if (byDate) Records.byDate(best, read.map { it.rec(false) }, saved) else Records.rows(best, saved)
             val recordDay = rows.firstOrNull { it.what == "max_kmh" }?.day?.id
             val m = scene?.let { sc -> OnMountain.load(ctx, night, sc.terrain::elev) }
             val faint = if (m != null) projectRuns(m, scene?.runs) else emptyList()
@@ -309,11 +309,13 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     }
                 }
             }
-            if (shown != null && shown > 0) item {
+            // it deletes every file, the one being recorded too: not while recording (DECISIONS 25, A19)
+            if (MyDaysRules.deletesAll(shown, recording)) item {
+                LaunchedEffect(Unit) { Qa.log("redesign days delete all shown") }
                 val all = sure == ALL
                 Text(stringResource(if (all) R.string.app_days_delete_all_sure else R.string.app_days_delete_all),
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) {
-                        if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deletedAll(ctx); sure = null; version++ } else sure = ALL
+                        if (DayRec.recording) sure = null else if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deletedAll(ctx); sure = null; version++ } else sure = ALL
                     }.heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 14.dp),
                     fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = red)
             }
@@ -340,6 +342,15 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
 }
 
 private const val ALL = "*"
+
+/** Whether a day is being recorded now, followed while the list is open: a recording can begin or end over it. */
+@Composable
+private fun rememberRecording(began: () -> Unit): Boolean {
+    var on by remember { mutableStateOf(DayRec.recording) }
+    LaunchedEffect(Unit) { while (true) { on = DayRec.recording; kotlinx.coroutines.delay(1_000) } }
+    LaunchedEffect(on) { if (on) began(); Qa.log("redesign days recording $on") }
+    return on
+}
 
 /** The painted mountain over the whole screen, under a light veil. */
 @Composable

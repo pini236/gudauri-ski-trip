@@ -98,7 +98,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
             val files = DayRec.store(ctx).days().filter { !io.github.pini236.skiapp.dayrec.SampleDay.isSample(it) }
             val saved = savedDays(files)
             val best = runCatching { MomentsStore.history(files.firstOrNull()?.parentFile ?: ctx.filesDir).optJSONObject("best") }.getOrNull() ?: JSONObject()
-            val rs = Records.rows(best, saved).let { rs -> if (DaysByDate.on()) Records.byDate(rs, files.map { DaysByDate.light(it, it == DayRec.current) }, saved) else rs }
+            val rs = if (DaysByDate.on()) Records.byDate(best, files.map { DaysByDate.light(it, it == DayRec.current) }, saved) else Records.rows(best, saved)
             val m = scene?.let { sc -> OnMountain.load(ctx, night, sc.terrain::elev) }
             val faint = if (m != null) projectRuns(m, scene?.runs) else emptyList()
             val map = HashMap<String, Tile>()
