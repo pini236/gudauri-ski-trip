@@ -55,6 +55,9 @@ public enum DaysByDate {
         public var dates: [String], bars: [Double]
         public var descents: Int, dropM: Double, distM: Double
         public var days: Int { dates.count }
+        public init(dates: [String] = [], bars: [Double] = [], descents: Int = 0, dropM: Double = 0, distM: Double = 0) {
+            self.dates = dates; self.bars = bars; self.descents = descents; self.dropM = dropM; self.distM = distM
+        }
     }
 
     /// The hour of a moment in a recording's own time zone.

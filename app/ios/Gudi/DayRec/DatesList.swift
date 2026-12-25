@@ -36,7 +36,7 @@ extension DaysByDate {
 /// What the list by date shows: the cards, the newest first, and the trip over them.
 struct DatesShown {
     var cards: [DaysByDate.DateCard] = []
-    var trip = DaysByDate.Trip(dates: [], bars: [], descents: 0, dropM: 0, distM: 0)
+    var trip = DaysByDate.Trip()
     /// Each recording as drawn, by its start.
     var paint: [Int64: DayPaint.Day] = [:]
 
