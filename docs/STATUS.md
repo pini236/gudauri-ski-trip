@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: merged-date media fixture (`docs/ARCHITECTURE.md`, follow-up 18): GO for `claude/days-by-date-media-fixture` `7dfcadf`; rounding the cumulative film place is accepted; the iPhone media lane may open after it merges;**
+  the iPhone keeps two rounding rules apart (film half-up on integers, story times half to even). No code changed.
 - 25.12.2026: **Architect: iPhone sign-in race fix re-read (`docs/ARCHITECTURE.md`, follow-up 17): GO, merge `claude/ios-signin-race` `70ad32a9`; sign-out not queued is accepted (clears at once, earlier changes store nothing);**
   the orphan guest it can leave is acceptable; a green Mac app-test run on `main` comes before the checkpoint switch flips. No code changed.
 - 25.12.2026: **iPhone sign-in race fix done on `claude/ios-signin-race` `70ad32a9` (`iOS` 51731001955 green: 673 Linux tests, gates, app build; not merged, nothing live, switch OFF): one queue for guest sign-up, sign-in/link and refresh; one deviation (sign-out is not queued, it clears at once) is with the architect for a verdict; the original race was never reproduced against old code.**
