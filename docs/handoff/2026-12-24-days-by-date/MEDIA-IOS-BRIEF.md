@@ -1,0 +1,18 @@
+# Days by date: film, story and share of a merged day, iPhone (L16)
+
+Opus 5.6, branch `claude/days-by-date-media-ios` from `main`, branch only, the manager merges. Mock data, not on a device, dark flag (`DaysByDate.on`, off). Opens only AFTER the Android fixture branch `claude/days-by-date-media-fixture` is merged (shared fixture `tools/fixtures/day-media.json`, `tools/dayrec/daymedia.py`; architect follow-ups 16 and 18). Design: canvas page `days`, boards `DD51` (film), `DD55` (story), `DD56` (share image); read `design/handoff/2026-12-24-days-by-date/README.md` (film, story, share bullets) and the Android notes `docs/handoff/2026-12-24-days-by-date/MEDIA-NOTES.md`, section "The shared fixture". Android is the reference build (branch `claude/days-by-date-media-android` / main after its merge): read it, port it, do not redesign.
+
+## Two phases (so the Mac runner is used sparingly)
+
+1. **Phase 1, Linux-testable, no screen:** a `GudiDomain` port of `daymedia.py`'s `media(recordings, results, saved, M)` as a pure function (no File, clock, locale, history or write inside), tested against EVERY case of `day-media.json` in `GudiDomainTests` (also under another time zone and locale). Push when green (`iOS` push run: Linux logic tests). Tell the manager; I will tell you when Phase 2 may start.
+2. **Phase 2, screens (after step B iPhone and A2 iPhone are on `main`, I tell you):** entry points from the merged day screen (`DateDay`, `DayPage`) to the film, the story and the share image of a date with two or more recordings, per `DD51`, `DD55`, `DD56`, `DD65` (not offered while any recording of the date is analysing or running; a FAILED recording holds nothing). A date with ONE recording keeps today's path untouched (a branch, plus a golden test: today's film, story and share of the sample day must give the same output before and after). Reuse today's film, story and share code; do not build a second one.
+
+## Hard rules
+
+- **Two rounding rules stay apart (architect, follow-up 18):** film places half-up in INTEGER math (do not use a Double and `.rounded()`); story seconds and minutes half-to-even, `.rounded(.toNearestOrEven)` (Swift's default rounds half away from zero and fails the half cases). Both are in the fixture cases; a test per rule.
+- The story picks from the SAVED per-recording moments only. Opening or sharing never runs the Moments counters (`Moments.tripAdd`, records, firsts): guard test, as step B has for opening a day. Never analyse a running recording.
+- Moments selection (`choose`, `theme`) is the extraction the Android lane made; the iPhone's moments code must give byte-equal results on `dayrec-moments.json` (the existing tests) before and after.
+- The film's clock comes from the analysis (descents, holes, gaps), not from drawn lines; one recording keeps today's clock.
+- Memory: the film grows native memory on Android (ROADMAP item 30); an iPhone film of six recordings is built one at a time or with a measured cap; nothing is measured on a device here, say so in the report.
+- Not in this lane: recorder, analysis, upload files, shared fixtures (read only; changes go through the Android lane), `i18n/strings.json` keys that exist (new keys only if a board needs one, four languages, no explanatory lines), `MyDaysV2.swift`/`DatesList.swift` rules (A2), `DayPage` structure beyond the entry points.
+- `ios.yml` is the compiler (no Swift toolchain in the cloud); push sparingly (the Mac runner is shared; at most two iPhone branches use it at once). A manual `shots=` run is dispatched by the manager. Add a PARITY row. Do not edit `docs/STATUS.md` (the manager writes the row and log). Report only at the end of a phase or when stuck: head sha, the checks, what was seen and not seen.
