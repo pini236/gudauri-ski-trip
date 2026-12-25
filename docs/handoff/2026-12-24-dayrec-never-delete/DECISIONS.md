@@ -247,3 +247,12 @@ The data session asked (Pini's Allow, 06:26Z) that every decision and answered q
 | 17.9 | 08:18 (06:18Z) | see section 16; and, for the tone of the day story (A13), his choice of 31.10.2026 | No row for a plain gap between recordings, a reason row only when a recording did not work. The tone question (A13) was decided on 31.10.2026 and is closed. | designer (boards done), Android then iPhone |
 
 **Still open (after this note):** the label for a recording after midnight (A16), the end screen of the example day (A17), "delete everything" before or after the flight (A18, A19), ru and ka texts unread by a speaker (A14), the redrawn gap boards and two designer calls (sent 06:25Z), and new: add the mountain to the daily screen on the iPhone, before the flight or after the trip (A20).
+
+## 18. A recording across midnight: which day, and where its rows go, 25.12.2026 08:21 Israel time (06:21Z; relayed by the data session with his Allow; the quoted words are the sending session's copy, not a cited tag)
+
+His words as copied by the sending session: `אם הוא הקליט אחרי 00:00 בלילה זה באמת שייך ליום החדש שהתחיל וצריך להיות מוצג ביום החדש שהתחיל אבל אם הוא התחיל את ההקלטה ב 23:00 וסיים אותה אחרי 00:00 זה שייך ליום הקודם ואמור להיות מוצג בהתאם אחרון`.
+
+- A recording that STARTS after 00:00 belongs to the new day and is shown in it. A recording that starts before midnight and ends after belongs to the previous day (start date, the rule already set for days by date, board `DD62`), and what happened after midnight is shown last in that day.
+- Changes the one-recording page too: today's day chapters sort by hour of day, so rows after midnight of an evening recording show at the TOP under "Morning". They must go to the end of the day. This is a fix to today's page on both phones, with a golden case for a single recording across midnight (the architect's condition 3 said such a day keeps today's page unchanged; this reverses that, so he is told).
+- **Not decided by him: a "Night" label for a recording that starts at 00:12.** What follows from the rule is the team's call (his 08:09 message): no new label and no new text for now; such a recording sits under "Morning" in its own new-day page until a "Night" label is designed (`docs/ROADMAP.md`, small items). WAITING A16 closed.
+- Owner: Android day model and page (media builder after its merge, in the same follow-up as sections 16), then the iPhone step B builder `session_017QrNw73jxwsp6ucK37P1MX`. Not built yet.
