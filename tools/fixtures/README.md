@@ -140,3 +140,7 @@ The `summary` of `dayrec_day_put` from the analysis result and the stop reason: 
 ## My days by date (`days-by-date.json`)
 
 Which date a recording belongs to, the card of a date and the one trip count for the list, the menu and "Me" (part A1 of `design/handoff/2026-12-24-days-by-date/README.md`). The rules, the fields and the reference are in the head of `tools/dayrec/days.py`, which writes it (`--write`); the Android session owns both. A1 hides nothing. The seams and the merged screen are not here (`day-screen.json`, step B).
+
+## The day screen of a date (`day-screen.json`)
+
+One date's recordings read together (step B of `design/handoff/2026-12-24-days-by-date/README.md`): the numbers, the timeline's rows with the seams, the heads and the recordings that are not analysed, the chart's blocks and its x axis, the list to delete from, and the same after each delete. Grouping, dates, sums of a card and the trip count stay in `days-by-date.json`; `group` names the case the recordings are of. The rules and the fields are in the head of `tools/dayrec/dayscreen.py`, which writes it (`--write`). Owner: the Android builder of step B. All synthetic.
