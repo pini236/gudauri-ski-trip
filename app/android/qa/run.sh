@@ -2411,6 +2411,13 @@ PYTHON
   qa "--es qa.dayrec wipe"; qa "--es qa.group none --es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
+# the list by date: only the list itself hears the switch, so it is opened first
+by_date_on() { # by_date_on <dates>
+  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"; seen "redesign da\(ys\|tes\) [0-9]" 120 || true; sleep 2
+  local k; for k in 1 2; do mark; qa "--es qa.redesign bydate"; seen "redesign dates $1 " 60 && { sleep 1; return 0; }; qa "--es qa.tab home"; sleep 2; qa "--es qa.tab days"; seen "redesign dates $1 " 30 && return 0; done
+  fail "day of a date: the list by date did not show $1 dates"; return 1
+}
+
 # The day of a date with several recordings (step B, boards DD50, DD52, DD53, DD58, DD60, DD62, DD65), behind the same switch:
 # synthetic logs on chosen dates, opened by a recording's own address. Two real touches delete one of three.
 day_of_date() {
@@ -2441,7 +2448,7 @@ PYTHON
     adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "day of a date: a synthetic recording was not copied"
     adb shell rm -f "/data/local/tmp/$(basename "$f")"
   done
-  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none"; qa "--es qa.redesign bydate"; sleep 1
+  by_date_on 4 || { qa "--es qa.dayrec wipe"; rm -rf "$tmpd"; return 0; } # nothing below can work without it
   # DD65: held after the first recording, then let go
   qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"
   waitlog "redesign live day drawn" 120 || fail "day of a date: the first recording was not drawn while the second waits"; sleep 2; shot redesign-date-wait
@@ -2471,7 +2478,7 @@ PYTHON
   mark; qa "--es qa.redesign ridge:end"; waitlog "redesign place date recording 1 rest" 15 || fail "day of a date: no delete in the day's recordings"; sleep 2; at=$(day_place "date recording 1 rest")
   # one touch alone deletes nothing and goes back to rest
   adb shell input tap $at; waitlog "redesign place date recording 1 armed" 5 || fail "day of a date: the first touch did not ask"; shot redesign-date-armed; sleep 4
-  adb shell run-as "$PKG" ls files/dayrec | grep -q "day-$del_b.jsonl" || fail "day of a date: one touch deleted a recording"
+  [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c "day-$del_b\.jsonl$")" = 1 ] || fail "day of a date: one touch deleted a recording"
   mark; adb shell "input tap $at; sleep 0.6; input tap $at"
   waitlog "redesign date deleted $del_b left 2" 15 || fail "day of a date: two touches did not delete the second recording"; sleep 2; shot redesign-date-deleted
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c "$del_b")" = 0 ] || fail "day of a date: a file of the deleted recording is left"
@@ -2483,16 +2490,16 @@ PYTHON
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 5 " 30 || fail "day of a date: not five seams between six"; sleep 1; shot redesign-date-six-ridge; memlog "day of a date: six ridge"
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 3; memlog "day of a date: six closed"
   adb shell settings put system font_scale 2.0; sleep 3
-  mark; qa "--es qa.mode day --es qa.redesign day"; qa "--es qa.redesign bydate"; sleep 1; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2
+  by_date_on 4 || true; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-x2-ridge
   qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-x2-seam; qa "--es qa.redesign ridge:end"; sleep 2; shot redesign-date-x2-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; adb shell settings put system font_scale 1.0; sleep 3
   # what is left of the three, but one: its own page, with its own delete
   adb shell run-as "$PKG" rm "files/dayrec/day-$del_a.jsonl"
-  mark; qa "--es qa.mode day --es qa.redesign day"; qa "--es qa.redesign bydate"; sleep 1; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
+  by_date_on 4 || true; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
   mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:end"; waitlog "redesign place one recording rest" 15 || fail "day of a date: no delete on the page of one recording"; sleep 1; shot redesign-date-one-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-  qa "--es qa.redesign bydate:off"; sleep 1; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+  qa "--es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
 redesign5() {
@@ -2577,6 +2584,11 @@ rd_nosignal() {
 redesign4() {
   # the second part's second half, in a job of its own: recording (it starts the app itself)
   rd_prep redesign4
+  # diagnosis on a branch: a file beside this script leaves only the day of a date (never on main)
+  if [ -f "$(dirname "$0")/redesign4-dateonly" ]; then
+    note "redesign4: only the day of a date (diagnosis, file redesign4-dateonly)"; mark
+    adb shell "am start -W -n $ACT --es qa.mode day --es qa.redesign day --es qa.tab home" > /dev/null; sleep 8; day_of_date; return 0
+  fi
   # board L01: the first time, the sheet before the system's location question (revoking restarts the app)
   adb shell pm revoke "$PKG" android.permission.ACCESS_FINE_LOCATION; adb shell pm revoke "$PKG" android.permission.ACCESS_COARSE_LOCATION; sleep 1; mark
   adb shell "am start -W -n $ACT --es qa.mode day --es qa.redesign day --es qa.dayrec ask" > /dev/null
