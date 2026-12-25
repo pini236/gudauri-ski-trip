@@ -62,6 +62,8 @@ enum DateDayQA {
             var each: [String] = []
             for e in ((try? DayStore(dir: dir))?.days() ?? []).sorted(by: { $0.start < $1.start }) {
                 let t = Date(); _ = await DayEngine.shared.final(e, dir: dir); each.append(ms(t))
+                // its moments, as when a recording ends: the story of the date is told from them
+                _ = await DayEngine.shared.count(e, dir: dir, trip: nil)
             }
             start = made.start
             keep.set("\(set): made \(Int(t1.timeIntervalSince(t0) * 1000)) ms, analysis \(each.joined(separator: " + ")) ms", forKey: key + ".times")
@@ -102,11 +104,13 @@ struct DateDayTimes: View {
     }
 }
 
-/// `dateday:two`, `dateday:two:seam`, `dateday:two:end:armed`, `dateday:two:hold`, `dateday:three:delete:end`.
+/// `dateday:two`, `dateday:two:seam`, `dateday:two:end:armed`, `dateday:two:hold`, `dateday:three:delete:end`; the date's story, its player,
+/// its picture, its video and its film (`qa/shots/datemedia.txt`): `dateday:two:story`, `:player`, `:finale`, `:photo`, `:video`, `:film`, `:film2`.
 struct DateDayQAScreen: View {
     let arg: String
     @Environment(\.ski) private var ski
     @State private var made: (dir: URL, start: Int64)?
+    @State private var date: String?
 
     var body: some View {
         let ps = arg.split(separator: ":").map(String.init), set = ps.first ?? "two"
@@ -114,14 +118,25 @@ struct DateDayQAScreen: View {
             ZStack {
                 ski.colors.snow.ignoresSafeArea()
                 if set == "warm" { DateDayTimes() }
-                if let made {
+                if let made, let date, let what = ["story", "player", "finale", "photo", "video", "film", "film2"].first(where: { ps.contains($0) }) {
+                    if what.hasPrefix("film") {
+                        ReplayScreen(start: 0, date: date, folder: made.dir, qaAt: what == "film" ? 0.25 : 0.75)
+                    } else {
+                        StoryFlow(start: 0, date: date, folder: made.dir, playFrom: ["player": 0, "finale": 99][what], shareAtOnce: ["photo": false, "video": true][what],
+                                  onSeeMountain: {}, onBack: {})
+                    }
+                } else if let made {
                     DayOfDate(start: made.start, folder: made.dir,
                               qa: .init(at: ["seam", "midnight", "end"].first { ps.contains($0) }, armed: ps.contains("armed"), hold: ps.contains("hold"),
                                         delete: ps.contains("delete") ? DateDayQA.sets[set]?.count : nil), onBack: {})
                 }
             }
         }
-        .task { if set != "warm" { made = await DateDayQA.kept(set, copy: ps.contains("delete")) } }
+        .task {
+            guard set != "warm", let k = await DateDayQA.kept(set, copy: ps.contains("delete")) else { return }
+            date = (try? DayStore(dir: k.dir))?.days().first { $0.start == k.start }.map(MomentsBook.date)
+            made = k
+        }
     }
 }
 #endif

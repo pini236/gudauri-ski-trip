@@ -4,9 +4,7 @@ import GudiData
 /// The merged day of a date (`DayScreen` has its rules): its recordings read together to be shown, and nothing else. It is made
 /// from the recordings' own parts every time one is added or deleted; nothing of it is kept or written. Android's `DateDay.kt`.
 ///
-/// For the film, the story and the share picture (the next part): `parts` in order, each with its own lines, track, segments
-/// and journal (its saved moments are beside it); `pieces` says where a recording ends and the next begins; `paint` has all the
-/// lines and one track, `numbers.maxAt` the one top speed; `ready` says whether they can be shown at all.
+/// The film, the story and the share picture of the date are in `DateDayMedia.swift`; `ready` says whether they can be shown at all.
 public struct DateDay: Sendable {
     /// One recording, read alone, by the same steps as its own page. `result` and what follows only when it is analysed and in the day.
     public struct Part: Sendable {
@@ -52,9 +50,13 @@ public struct DateDay: Sendable {
         paint = Self.joined(parts.filter { $0.day != nil }.map(\.paint))
     }
 
+    /// Where two recordings overlap (the phone's clock was changed) the track is the earlier one's, so a place is never between the two.
     private static func joined(_ ps: [DayPaint.Day]) -> DayPaint.Day {
-        var from: [(t: Int64, p: Int, i: Int)] = []
-        for (p, d) in ps.enumerated() { for (i, t) in d.track.t.enumerated() { from.append((t, p, i)) } }
+        var from: [(t: Int64, p: Int, i: Int)] = [], end = Int64.min
+        for (p, d) in ps.enumerated() {
+            for (i, t) in d.track.t.enumerated() where t > end { from.append((t, p, i)) }
+            end = max(end, d.track.t.last ?? end)
+        }
         from.sort { ($0.t, $0.p, $0.i) < ($1.t, $1.p, $1.i) }
         let track = DayPaint.Track(t: from.map(\.t), x: from.map { ps[$0.p].track.x[$0.i] }, y: from.map { ps[$0.p].track.y[$0.i] },
                                    band: from.map { ps[$0.p].track.band[$0.i] }, down: from.map { ps[$0.p].track.down[$0.i] })

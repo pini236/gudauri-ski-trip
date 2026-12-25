@@ -23,7 +23,7 @@ enum ShareVideo {
 
     /// Writes the video to `out`. False when the phone could not, or when the written file has a place in it (then it is
     /// deleted). `progress` gets 0 to 1 from the encoder's queue.
-    static func make(out: URL, scene: ShareScene, film: DayPaint.Film, progress: @escaping @Sendable (Float) -> Void) async -> Bool {
+    static func make(out: URL, scene: ShareScene, film: any DayClock, progress: @escaping @Sendable (Float) -> Void) async -> Bool {
         try? FileManager.default.removeItem(at: out)
         let ok = await Task.detached(priority: .userInitiated) { await encode(out, scene, film, progress) }.value
         if ok, let data = try? Data(contentsOf: out, options: .mappedIfSafe), !Mp4Meta.hasPlace(file: data) { return true }
@@ -31,7 +31,7 @@ enum ShareVideo {
         return false
     }
 
-    private static func encode(_ out: URL, _ scene: ShareScene, _ film: DayPaint.Film, _ progress: @Sendable (Float) -> Void) async -> Bool {
+    private static func encode(_ out: URL, _ scene: ShareScene, _ film: any DayClock, _ progress: @Sendable (Float) -> Void) async -> Bool {
         guard let writer = try? AVAssetWriter(outputURL: out, fileType: .mp4) else { return false }
         writer.metadata = []   // never a location, make or model
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -65,8 +65,7 @@ enum ShareVideo {
                 // the scene draws from the top left
                 cg.translateBy(x: 0, y: CGFloat(H)); cg.scaleBy(x: 1, y: -1)
                 cg.scaleBy(x: CGFloat(W) / scene.w, y: CGFloat(H) / scene.h)
-                let ms = Float(f) * 1000 / Float(fps) * (film.length / Float(seconds * 1000))
-                scene.draw(cg, now: film.at(ms))
+                scene.draw(cg, now: film.at(Float(f) * 1000 / Float(fps), of: Float(seconds * 1000)))
             }
             CVPixelBufferUnlockBaseAddress(buf, [])
             if !adaptor.append(buf, withPresentationTime: CMTime(value: CMTimeValue(f), timescale: CMTimeScale(fps))) { writer.cancelWriting(); return false }

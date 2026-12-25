@@ -36,6 +36,13 @@ struct ReplayScreen: View {
     let start: Int64
     /// The example day: its journal lives in the caches.
     var sample = false
+    /// By date: the one film of a date with several recordings (board DD51), a minute long; the time that was not recorded takes none.
+    /// Nil: the one recording that began at `start`.
+    var date: String?
+    /// The screenshots' own folder; nil: the days'.
+    var folder: URL?
+    /// QA only: where the film stands when it opens, 0 to 1.
+    var qaAt: Double?
 
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
@@ -44,15 +51,20 @@ struct ReplayScreen: View {
     @State private var map: MapModel?
     @State private var map3d: Map3DController?
     @State private var track: DayTrack?
-    /// Milliseconds from the start of the day.
+    @State private var day: DateDay?
+    @State private var film: DateMedia.Film?
+    /// Milliseconds from the start of the day; by date, of the film.
     @State private var at: Double = 0
     @State private var playing = false
     @State private var lookedAt: Double = 0
 
     private var t0: Int64 { track?.t.first ?? 0 }
     private var t1: Int64 { track?.t.last ?? 0 }
-    private var span: Double { max(Double(t1 - t0), 1) }
-    private var spot: ReplayAt.Spot? { track.flatMap { ReplayAt.spot($0, t0 + Int64(at)) } }
+    private var span: Double { max(film.map { Double($0.length) } ?? Double(t1 - t0), 1) }
+    /// The day's time that is shown.
+    private var now: Int64 { film.map { $0.at(Int64(at)) } ?? t0 + Int64(at) }
+    private var spot: ReplayAt.Spot? { track.flatMap { ReplayAt.spot($0, now) } }
+    private var time: String { day.map { DaysByDate.hm(now, $0.zone(now).identifier) } ?? clock(now) }
 
     private var lightTime: Date {
         let ms = Int64(Date().timeIntervalSince1970 * 1000)
@@ -86,7 +98,7 @@ struct ReplayScreen: View {
                 Text(DayRec.LiveNumbers.maxKmh(spot?.kmh)).font(ski.type.display(56)).monospacedDigit()
                 Text(S.appRecUnit).font(ski.type.text(18))
                 Spacer(minLength: 0)
-                Text(track == nil ? "" : clock(t0 + Int64(at))).font(ski.type.text(16, .bold)).foregroundStyle(c.muted)
+                Text(track == nil ? "" : time).font(ski.type.text(16, .bold)).foregroundStyle(c.muted)
             }
             Slider(value: $at, in: 0...span) { editing in if editing { playing = false } }
                 .disabled(track == nil)
@@ -113,6 +125,7 @@ struct ReplayScreen: View {
     private func load() async {
         // a map model of its own, so the replay never changes what the map screen shows or remembers
         if map == nil, let runs = app.runs { map = MapModel(runs: runs, terrainURL: app.terrainURL) }
+        if let date { await load(date); return }
         let dir = sample ? SampleDay.folder : DayRecorder.folder
         let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
         guard let url = entry?.url else { return }
@@ -120,12 +133,23 @@ struct ReplayScreen: View {
         follow()
     }
 
+    private func load(_ date: String) async {
+        let dir: URL
+        if let folder { dir = folder } else { dir = await DaysByDate.source() }
+        guard let d = await DayOfDateState.read(date, dir: dir, model: app), let f = d.film else { return }
+        let urls = d.read.map(\.entry.url)
+        let tr = await Task.detached { DayTrack.read(urls, max: 1500) }.value
+        day = d; film = f; track = tr
+        if let qaAt { at = qaAt * span }
+        follow()
+    }
+
     /// The dot on the mountain, and the camera after it (not on every reading).
     private func follow() {
         guard let s = spot else { return }
         map?.marker = (x: s.x, y: s.y)
-        let now = Date().timeIntervalSince1970
-        if now - lookedAt > 0.6 { lookedAt = now; map3d?.lookAt(x: s.x, y: s.y) }
+        let clock = Date().timeIntervalSince1970
+        if clock - lookedAt > 0.6 { lookedAt = clock; map3d?.lookAt(x: s.x, y: s.y) }
     }
 
     /// The day runs on by itself while "play" is on.
@@ -134,7 +158,7 @@ struct ReplayScreen: View {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(100))
             guard playing else { return }
-            at = min(at + 100 * ReplayAt.rate, span)
+            at = min(at + 100 * (film == nil ? ReplayAt.rate : 1), span)
             if at >= span { playing = false } else { tick() }
         }
     }

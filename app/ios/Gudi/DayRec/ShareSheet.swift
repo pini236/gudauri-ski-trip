@@ -4,14 +4,14 @@ import Photos
 import GudiDomain
 
 /// The words of the picture and the video (L11): the kind of day, four numbers, "Gudi" and "Gudauri \u{B7} date". No name, no
-/// place name, no coordinates; the head is the approved `moment.story.head.*` text.
+/// place name, no coordinates; the head is the approved `moment.story.head.*` text. `day`: of a date with several recordings.
 enum ShareWords {
-    static func make(story: DayRec.Moments, summary: DayRec.DayModel.Summary) -> ShareScene.Words {
+    static func make(story: DayRec.Moments, summary: DayRec.DayModel.Summary, day: DateDay? = nil) -> ShareScene.Words {
         let head = MomentText.render(MomentText.head(theme: story.theme, descents: summary.descents, dropM: summary.dropM, distM: summary.distM),
                                      seed: DayRec.seed("story.head", summary.start)).title
         var cal = Calendar(identifier: .gregorian); cal.timeZone = tbilisi
         let d = Date(timeIntervalSince1970: Double(summary.start) / 1000)
-        let date = "\(cal.component(.day, from: d)).\(cal.component(.month, from: d)).\(cal.component(.year, from: d))"
+        let date = day.map { DateWords.long($0.date) } ?? "\(cal.component(.day, from: d)).\(cal.component(.month, from: d)).\(cal.component(.year, from: d))"
         var nums: [(value: String, label: String)] = [
             (String(summary.descents), S.appDaySumDescentsN(count: summary.descents)),
             (DayRec.LiveNumbers.metres(summary.dropM), S.appRecMDown),
@@ -87,6 +87,9 @@ struct ShareSheet: View {
     let paint: DayPaint.Day
     let night: Bool
     let mountain: PaintedMountain?
+    /// By date: the day of several recordings. Its film (`dayFilm`) is its own; nil: one recording.
+    var day: DateDay?
+    var dayFilm: DateMedia.Film?
     var sample = false
     var startVideo = false
     var onSeeMountain: (() -> Void)?
@@ -144,7 +147,7 @@ struct ShareSheet: View {
         }
         .task {
             video = startVideo
-            let words = ShareWords.make(story: story, summary: summary)
+            let words = ShareWords.make(story: story, summary: summary, day: day)
             let hide = ShareWords.hidden(story)
             let pin = summary.maxAt.flatMap { paint.track.at($0) }
             let scene = ShareScene(paint: paint, hide: hide, night: night, words: words, rtl: ski.type.lang.rtl, w: 1080, h: 1350, pin: pin, mountain: mountain)
@@ -194,8 +197,13 @@ struct ShareSheet: View {
     /// The day's time at the card's clock; before the tap the settled frame (the whole day drawn).
     private func film0(_ s: ShareScene) -> Int64 {
         guard started else { return .max }
-        let f = DayPaint.film(paint, maxAt: summary.maxAt)
-        return f.at(Float(posMs) * (f.length / Float(durMs)))
+        return clock.at(Float(posMs), of: Float(durMs))
+    }
+
+    /// The film of what is shared.
+    private var clock: any DayClock {
+        if let dayFilm { return dayFilm }
+        return DayPaint.film(paint, maxAt: summary.maxAt)
     }
 
     private var playSign: some View {
@@ -238,7 +246,7 @@ struct ShareSheet: View {
     // MARK: the film
 
     private func buildScene() {
-        let words = ShareWords.make(story: story, summary: summary), hide = ShareWords.hidden(story)
+        let words = ShareWords.make(story: story, summary: summary, day: day), hide = ShareWords.hidden(story)
         let rtl = ski.type.lang.rtl, night = night, paint = paint, mountain = mountain
         Task.detached(priority: .userInitiated) {
             let s = ShareScene(paint: paint, hide: hide, night: night, words: words, rtl: rtl, w: CGFloat(ShareVideo.W), h: CGFloat(ShareVideo.H), mountain: mountain)
@@ -276,12 +284,12 @@ struct ShareSheet: View {
         waiters.append(then)
         if making != nil { return }
         making = 0
-        let words = ShareWords.make(story: story, summary: summary), hide = ShareWords.hidden(story)
-        let rtl = ski.type.lang.rtl, night = night, paint = paint, mountain = mountain, maxAt = summary.maxAt
+        let words = ShareWords.make(story: story, summary: summary, day: day), hide = ShareWords.hidden(story)
+        let rtl = ski.type.lang.rtl, night = night, paint = paint, mountain = mountain, film = clock
         Task {
             let scene = ShareScene(paint: paint, hide: hide, night: night, words: words, rtl: rtl, w: CGFloat(ShareVideo.W), h: CGFloat(ShareVideo.H), mountain: mountain)
             let out = ShareVideo.file
-            let ok = await ShareVideo.make(out: out, scene: scene, film: DayPaint.film(paint, maxAt: maxAt)) { p in Task { @MainActor in making = p } }
+            let ok = await ShareVideo.make(out: out, scene: scene, film: film) { p in Task { @MainActor in making = p } }
             making = nil
             let ws = waiters; waiters = []
             if ok { made = out }

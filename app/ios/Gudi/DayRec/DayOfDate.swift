@@ -10,8 +10,9 @@ struct DayOfDate: View {
     let start: Int64
     /// The screenshots' own folder; nil: the days'.
     var folder: URL?
-    /// The story and the share of one recording. A date with several has them in the next part (film, story and share).
+    /// The story and the share of one recording, and of a date with several (its date).
     var onShare: (Int64) -> Void = { _ in }
+    var onShareDate: (String) -> Void = { _ in }
     #if DEBUG
     var qa = DateDayQA.Ask()
     #endif
@@ -29,12 +30,18 @@ struct DayOfDate: View {
                 DayRidgeLoader(start: s, folder: state.dir, onShare: { onShare(s) }, qaScrollTo: qaEnd,
                                onDelete: s == DaysByDate.running(model) ? nil : { delete(s) }, onBack: onBack).id(s) // never the one being recorded
             case .merged(let d):
-                page(d)
+                page(d).task(id: d.ready ? d.recs.map(\.id) : []) { await state.tell(d, tries: 20) }
             }
         }
         .task(id: state.again) { await state.load(start, folder: folder, model: model, hold: hold) }
         // the one that was being recorded is read once it ends
         .onChange(of: model.dayRecorder?.recording == true) { was, now in if was, !now { state.again += 1 } }
+    }
+
+    /// Nil, so no button, while a recording of the date is read or made, and when its story cannot be told.
+    private func share(_ d: DateDay) -> (() -> Void)? {
+        guard d.ready, state.told else { return nil }
+        return { onShareDate(d.date) }
     }
 
     private func delete(_ s: Int64) { if !state.delete(s, model: model) { onBack() } }
@@ -43,7 +50,7 @@ struct DayOfDate: View {
     private var qaEnd: Int? { qa.at == "end" ? 101 : qa.at == "midnight" ? 102 : nil }
     private var hold: Bool { qa.hold }
     private func page(_ d: DateDay) -> some View {
-        DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, qaAt: qa.at, qaArmed: qa.armed, onDelete: delete)
+        DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, qaAt: qa.at, qaArmed: qa.armed, onShare: share(d), onDelete: delete)
             .task(id: d.parts.count) {
                 // the delete's shot: the middle one goes, through the same delete
                 if let k = qa.delete, d.parts.count == k { try? await Task.sleep(for: .seconds(1)); delete(d.parts[k / 2].entry.start) }
@@ -52,7 +59,7 @@ struct DayOfDate: View {
     #else
     private var qaEnd: Int? { nil }
     private var hold: Bool { false }
-    private func page(_ d: DateDay) -> some View { DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, onDelete: delete) }
+    private func page(_ d: DateDay) -> some View { DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, onShare: share(d), onDelete: delete) }
     #endif
 
     private var places: [(kind: String, name: String?, lat: Double, lon: Double)] {
@@ -72,6 +79,8 @@ final class DayOfDateState {
     }
     private(set) var shown = Shown.reading
     private(set) var dir: URL?
+    /// The date has a story to open (`DateMedia`).
+    private(set) var told = false
     /// Counts the readings: a change reads the date again.
     var again = 0
     @ObservationIgnored private var date: String?
@@ -93,13 +102,7 @@ final class DayOfDateState {
             return
         }
         date = found.date
-        let url = model.terrainURL
-        let ground = await Task.detached { url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? Terrain.parse($0) } }.value
-        let first = found.all[0].start
-        let day = await DateDay.load(found.date, found.all, running: DaysByDate.running(model), slowMs: hold ? 0 : 1500, result: { e in
-            if hold, e.start != first { try? await Task.sleep(for: .seconds(600)) } // the shot of DD65
-            return await DayEngine.shared.final(e, dir: dir)
-        }, elev: { x, y in ground?.elev(x, y) ?? 0 }, soon: { [weak self] d in await self?.soon(d) })
+        let day = await Self.read(found.date, found.all, dir: dir, model: model, hold: hold, soon: { [weak self] d in await self?.soon(d) })
         // left, or read again meanwhile
         guard !Task.isCancelled else { return }
         loading = false
@@ -108,6 +111,36 @@ final class DayOfDateState {
             shown = .one(start)
         } else {
             show(day, else: start)
+        }
+    }
+
+    private static func read(_ date: String, _ all: [DayStore.Entry], dir: URL, model: AppModel, hold: Bool = false,
+                             soon: @escaping @Sendable (DateDay) async -> Void = { _ in }) async -> DateDay {
+        let url = model.terrainURL
+        let ground = await Task.detached { url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? Terrain.parse($0) } }.value
+        let first = all.first?.start
+        return await DateDay.load(date, all, running: DaysByDate.running(model), slowMs: hold ? 0 : 1500, result: { e in
+            if hold, e.start != first { try? await Task.sleep(for: .seconds(600)) } // the shot of DD65
+            return await DayEngine.shared.final(e, dir: dir)
+        }, elev: { x, y in ground?.elev(x, y) ?? 0 }, soon: soon)
+    }
+
+    /// A date for its film and its story: nil when it is not a day of several recordings any more, or cannot be shown yet.
+    static func read(_ date: String, dir: URL, model: AppModel) async -> DateDay? {
+        let d = await read(date, await Task.detached { DateDay.entries(dir, date: date) }.value, dir: dir, model: model)
+        return !Task.isCancelled && d.page == .merged && d.ready ? d : nil
+    }
+
+    /// Whether the date has a story. A recording that has just ended gets its moments from the app a little later (`DayCounter`, never
+    /// from here), so it is asked again, once a second, up to `tries` times.
+    func tell(_ d: DateDay, tries: Int = 1) async {
+        guard d.ready, let dir else { told = false; return }
+        for i in 0..<tries {
+            if i > 0 { try? await Task.sleep(for: .seconds(1)) }
+            let t = await DayEngine.shared.media(d, dir: dir)?.story != nil
+            if Task.isCancelled { return }
+            told = t
+            if t { return }
         }
     }
 
@@ -165,6 +198,8 @@ struct DateRidgePage: View {
     /// QA only: where the page opens (`seam`, `midnight`, `end`), and the first recording's delete already pressed once.
     var qaAt: String?
     var qaArmed = false
+    /// The story and the share of the whole date; nil: not offered.
+    var onShare: (() -> Void)?
     let onDelete: (Int64) -> Void
     @Environment(\.ski) private var ski
     @State private var visible: Set<Int64> = []
@@ -211,7 +246,7 @@ struct DateRidgePage: View {
         }
         .animation(.easeInOut(duration: 0.2), value: heroGone)
         .foregroundStyle(c.ink)
-        .dayBar(title: S.appRidgeTitle + " \u{00B7} " + DateWords.long(d.date))
+        .dayBar(title: S.appRidgeTitle + " \u{00B7} " + DateWords.long(d.date), share: onShare)
     }
 
     private var entries: [Entry] {
