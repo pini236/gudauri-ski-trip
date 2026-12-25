@@ -494,6 +494,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect follow-up 26 (`4edb866a`): the once-only recording card passes the stores with conditions: one explicit accept button (close or back is not consent), acceptance stored with a disclosure version, nothing leaves the phone before acceptance, the card again at the next recording start; `/privacy` live first. Open for Pini: what a non-accepting user gets (recommendation: recording works, nothing sent). No code changed.**
 - 25.12.2026: **Architect: nothing is sent before the card is accepted (`docs/ARCHITECTURE.md`, follow-up 27): one accept flag per install read by the upload worker before any identity or send; old builds without the card are stopped by the server,**
   `dayrec_day_put` requires a new field `disclosure` (refused as `bad_shape` without it), server lane, live on Pini's word. No code changed.
 - 25.12.2026: **Architect: recording card shown once (`docs/ARCHITECTURE.md`, follow-up 26): passes as an affirmative consent (line, policy link, one accept button; dismiss is not consent), stored with a disclosure version;**
