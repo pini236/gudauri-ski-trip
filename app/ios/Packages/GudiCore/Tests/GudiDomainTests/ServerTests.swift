@@ -113,6 +113,240 @@ final class ServerClientTests: XCTestCase {
     }
 }
 
+/// A pretend Supabase Auth that remembers: every sign-up is a new guest, a refresh token works once, and a link keeps
+/// the guest's id. Answers to the paths in [hold] wait for [release], so a test can put two callers side by side.
+actor FakeAuth: Transport {
+    private(set) var asked: [String] = []
+    private var guests = 0, tokens = 0
+    private var hold: Set<String>
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+    /// refresh token: (user, anonymous); access token the same.
+    private var refreshOf: [String: (String, Bool)] = ["R1": ("u1", true)]
+    private var accessOf: [String: (String, Bool)] = ["A1": ("u1", true)]
+
+    init(hold: Set<String> = []) { self.hold = hold }
+
+    func release() {
+        hold = []
+        waiting.forEach { $0.resume() }
+        waiting = []
+    }
+
+    func count(_ kind: String) -> Int { asked.filter { $0 == kind }.count }
+
+    private func answer(_ user: String, _ anonymous: Bool) -> HTTPResponse {
+        tokens += 1
+        let a = "access\(tokens)", r = "refresh\(tokens)"
+        accessOf[a] = (user, anonymous); refreshOf[r] = (user, anonymous)
+        return HTTPResponse(200, #"{"access_token":"\#(a)","refresh_token":"\#(r)","expires_in":3600,"user":{"id":"\#(user)","is_anonymous":\#(anonymous)}}"#)
+    }
+
+    func send(_ req: HTTPRequest) async throws -> HTTPResponse {
+        let kind = req.url.contains("/signup") ? "signup" : req.url.contains("=refresh_token") ? "refresh"
+            : req.url.contains("=id_token") ? "id" : "api"
+        asked.append(kind)
+        // the server has done its part when the answer is still on its way
+        let r = handle(kind, req)
+        if hold.contains(kind) { await withCheckedContinuation { waiting.append($0) } }
+        if Task.isCancelled { throw Offline("cancelled") } // as URLSession does
+        return r
+    }
+
+    private func handle(_ kind: String, _ req: HTTPRequest) -> HTTPResponse {
+        let bearer = req.headers["Authorization"].map { String($0.dropFirst("Bearer ".count)) }
+        let body = req.body.flatMap { JSON.parse($0) }
+        switch kind {
+        case "signup":
+            guests += 1
+            return answer("guest\(guests)", true)
+        case "refresh":
+            guard let t = body?.str("refresh_token"), let u = refreshOf.removeValue(forKey: t) else {
+                return HTTPResponse(400, #"{"error_code":"invalid_grant"}"#)
+            }
+            accessOf = accessOf.filter { $0.value.0 != u.0 } // the old access token is refused from here
+            return answer(u.0, u.1)
+        case "id":
+            if body?.bool("link_identity") == true, let b = bearer, let u = accessOf[b] { return answer(u.0, false) }
+            return answer("account", false)
+        default:
+            return bearer.flatMap { accessOf[$0] } == nil ? HTTPResponse(401, #"{"error":"not_signed_in"}"#) : HTTPResponse(200, #"{"status":"joined"}"#)
+        }
+    }
+}
+
+/// The stored session has one owner (docs/ARCHITECTURE.md, follow-up 14): whoever comes together ends with one identity.
+final class SessionRaceTests: XCTestCase {
+    private func client(_ web: FakeAuth, _ s: Session? = nil) -> (ServerClient, MemorySessionStore) {
+        let store = MemorySessionStore(s)
+        return (ServerClient(url: "https://x.test", key: "K", store: store, transport: web, clock: { 1000 }), store)
+    }
+
+    private func guest(expires: Int64) -> Session {
+        Session(accessToken: "A1", refreshToken: "R1", expiresAt: expires, userId: "u1", anonymous: true)
+    }
+
+    /// Until this many requests of a kind are out.
+    private func out(_ web: FakeAuth, _ kind: String, _ n: Int = 1, line: UInt = #line) async throws {
+        for _ in 0..<2000 {
+            if await web.count(kind) >= n { return }
+            try await Task.sleep(nanoseconds: 1_000_000)
+        }
+        XCTFail("no \(kind) request", line: line)
+    }
+
+    /// Time for a caller just started to do whatever it wrongly would.
+    private func settle() async throws { try await Task.sleep(nanoseconds: 50_000_000) }
+
+    func testTwoCallersAtOnceMakeOneIdentity() async throws {
+        let web = FakeAuth(hold: ["signup"]), (s, store) = client(web)
+        let a = Task { try await s.currentOrGuest() }
+        try await out(web, "signup")
+        let b = Task { try await s.currentOrGuest() }
+        try await settle()
+        await web.release()
+        let one = try await a.value, two = try await b.value
+        XCTAssertEqual(one, two)
+        XCTAssertEqual(store.load(), one)
+        let n = await web.count("signup")
+        XCTAssertEqual(n, 1)
+    }
+
+    /// The day's upload is making the guest when the person joins a group.
+    func testAJoinDuringTheSignUpUsesThatGuest() async throws {
+        let web = FakeAuth(hold: ["signup"]), (s, store) = client(web)
+        let upload = Task { try await s.currentOrGuest() }
+        try await out(web, "signup")
+        let join = Task { try await s.call("join_group", .obj(["code": "ABCDEF"])) }
+        try await settle()
+        await web.release()
+        let me = try await upload.value, joined = try await join.value
+        XCTAssertEqual(joined.string("status"), "joined")
+        XCTAssertEqual(store.load(), me)
+        let asked = await web.asked
+        XCTAssertEqual(asked, ["signup", "api"])
+    }
+
+    func testASignInDuringTheSignUpLinksThatGuest() async throws {
+        let web = FakeAuth(hold: ["signup"]), (s, store) = client(web)
+        let upload = Task { try await s.currentOrGuest() }
+        try await out(web, "signup")
+        let signIn = Task { try await s.signInWithIdToken(provider: "apple", idToken: "ID", nonce: nil) }
+        try await settle()
+        await web.release()
+        let me = try await upload.value, now = try await signIn.value
+        XCTAssertEqual(now.userId, me.userId, "the guest's rows stay theirs")
+        XCTAssertFalse(now.anonymous)
+        XCTAssertEqual(store.load(), now)
+        let asked = await web.asked
+        XCTAssertEqual(asked, ["signup", "id"])
+    }
+
+    /// The other way round: nobody makes a guest over a sign-in that is in the air.
+    func testAGuestIsNotMadeOverASignIn() async throws {
+        let web = FakeAuth(hold: ["id"]), (s, store) = client(web)
+        let signIn = Task { try await s.signInWithIdToken(provider: "apple", idToken: "ID", nonce: nil) }
+        try await out(web, "id")
+        let upload = Task { try await s.currentOrGuest() }
+        try await settle()
+        await web.release()
+        let now = try await signIn.value, me = try await upload.value
+        XCTAssertEqual(now, me)
+        XCTAssertEqual(store.load(), now)
+        let asked = await web.asked
+        XCTAssertEqual(asked, ["id"])
+    }
+
+    func testTwoRefreshesAtOnceSendOneRequest() async throws {
+        let web = FakeAuth(hold: ["refresh"]), (s, store) = client(web, guest(expires: 1010))
+        let a = Task { try await s.current() }
+        try await out(web, "refresh")
+        let b = Task { try await s.refresh() }, c = Task { try await s.currentOrGuest() }
+        try await settle()
+        await web.release()
+        let one = try await a.value, two = try await b.value, three = try await c.value
+        XCTAssertEqual(one?.userId, "u1")
+        XCTAssertEqual(one, two)
+        XCTAssertEqual(one, three)
+        XCTAssertEqual(store.load(), one)
+        let asked = await web.asked
+        XCTAssertEqual(asked, ["refresh"])
+    }
+
+    /// Two requests refused with the same old token: the second refusal finds the session already renewed.
+    func testTwoRefusedRequestsRenewOnce() async throws {
+        let web = FakeAuth(hold: ["refresh"]), (s, store) = client(web, guest(expires: 1010))
+        let first = Task { try await s.refresh() }
+        try await out(web, "refresh") // from here A1 is refused, and still looks good to whoever holds it
+        store.save(guest(expires: 10_000))
+        let a = Task { try await s.call("my_account") }, b = Task { try await s.call("my_account") }
+        try await out(web, "api", 2)
+        try await settle()
+        await web.release()
+        _ = try await first.value; _ = try await a.value; _ = try await b.value
+        let n = await web.count("refresh")
+        XCTAssertEqual(n, 1)
+        XCTAssertEqual(store.load()?.userId, "u1")
+    }
+
+    func testASignOutDuringARefreshEndsSignedOut() async throws {
+        let web = FakeAuth(hold: ["refresh"]), (s, store) = client(web, guest(expires: 1010))
+        let refresh = Task { try await s.current() }
+        try await out(web, "refresh")
+        let waiting = Task { try await s.currentOrGuest() } // asked before the sign-out: no new guest after it
+        try await settle()
+        await s.forget()
+        XCTAssertNil(store.load(), "signed out at once, not after the network")
+        await web.release()
+        let r = try await refresh.value
+        XCTAssertNil(r)
+        do { _ = try await waiting.value; XCTFail("a guest after the sign-out") } catch let e as ServerError { XCTAssertEqual(e.code, "no_session") }
+        XCTAssertNil(store.load())
+        let asked = await web.asked
+        XCTAssertEqual(asked, ["refresh"])
+    }
+
+    func testASignOutDuringTheSignUpEndsSignedOutAndTheNextJoinWorks() async throws {
+        let web = FakeAuth(hold: ["signup"]), (s, store) = client(web)
+        let upload = Task { try await s.currentOrGuest() }
+        try await out(web, "signup")
+        await s.forget()
+        let join = Task { try await s.currentOrGuest() } // asked after the sign-out: a new guest, and it stays
+        try await settle()
+        await web.release()
+        do { _ = try await upload.value; XCTFail("signed out") } catch let e as ServerError { XCTAssertEqual(e.code, "no_session") }
+        let me = try await join.value
+        XCTAssertEqual(me.userId, "guest2")
+        XCTAssertEqual(store.load(), me)
+    }
+
+    /// A screen that closes in the middle: the answer is kept, or the used refresh token would end the session.
+    func testACancelledCallerDoesNotLoseTheNewToken() async throws {
+        let web = FakeAuth(hold: ["refresh"]), (s, store) = client(web, guest(expires: 1010))
+        let a = Task { try await s.current() }
+        try await out(web, "refresh")
+        a.cancel()
+        await web.release()
+        let next = try await s.current()
+        XCTAssertEqual(next?.userId, "u1")
+        XCTAssertEqual(store.load(), next)
+        let n = await web.count("refresh")
+        XCTAssertEqual(n, 1)
+    }
+
+    /// A failed change lets the next one through.
+    func testAFailedSignUpDoesNotBlockTheNext() async throws {
+        let t = FakeTransport { _ in HTTPResponse(200, authAnswer) }
+        t.setOffline(true)
+        let store = MemorySessionStore()
+        let s = ServerClient(url: "https://x.test", key: "K", store: store, transport: t, clock: { 1000 })
+        do { _ = try await s.currentOrGuest(); XCTFail() } catch is Offline {}
+        XCTAssertNil(store.load())
+        t.setOffline(false)
+        let me = try await s.currentOrGuest()
+        XCTAssertEqual(store.load(), me)
+    }
+}
+
 final class GroupsRulesTests: XCTestCase {
     func testNormalizeCode() {
         XCTAssertEqual(Groups.normalizeCode("kzb qrm"), "KZBQRM")
