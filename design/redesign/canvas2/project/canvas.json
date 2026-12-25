@@ -1152,6 +1152,14 @@
    "title": "ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה (DD66)",
    "page": "days"
   },
+  "DD67.dc.html": {
+   "x": 1480,
+   "y": 8654,
+   "w": 1340,
+   "h": 760,
+   "title": "בין שתי הקלטות יש הקלטה שלא מוצגת (DD67)",
+   "page": "days"
+  },
   "DD12.dc.html": {
    "x": 0,
    "y": 9974,
@@ -1517,6 +1525,7 @@
   "DD64.dc.html",
   "DD65.dc.html",
   "DD66.dc.html",
+  "DD67.dc.html",
   "DD12.dc.html",
   "DD13.dc.html",
   "DD14.dc.html",

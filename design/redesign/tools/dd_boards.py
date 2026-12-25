@@ -498,6 +498,22 @@ def dd66():
     nn = c('ההתראה, אנדרואיד') + ''.join(nt(l, '%s · %s %s' % (T('gaplen', l, min=6), n0(410, l), T('down', l))) for l in LANG) + c('בלי השינוי היה כתוב כאן (לא נכון):') + nt('he', 'מחוץ למסלולים · — קמ״ש · 6:00')
     return '<div class="W" dir="rtl" style="width: 1400px; height: 900px"><h2 style="margin-bottom: 14px">ירידה אחת, כולה בלי קליטה: מה כתוב בסוף</h2><div style="display: flex; gap: 60px; align-items: flex-start">%s</div></div>' % (
         col(c('הכרטיס, אנדרואיד') + ph, 330) + col(c('הכרטיס, אייפון') + ip + '<p class="cap">בלי ״הסרט״ ובלי ״שיתוף״: אין קו להראות.</p>', 370) + col(nn, 383))
+def seam_h(tm, a, b, L, cut=False):
+    """between two shown recordings when a hidden one lies between them: the hours only, no "not recorded", a plain node"""
+    return tl(tm, '', 'background: var(--bg); border: 2px solid var(--mut)', '<b class="f15">%s</b>%s' % (hrs(a, b), '<span class="tag cut">%s</span>' % T('cut', L, t=a) if cut else ''), 'no')
+def dd67():
+    """A and C are shown, B between them is in Other recordings: part of the gap WAS recorded"""
+    def box(L, body): return '<div class="Q ad" dir="%s" lang="%s" style="width: 383px; background: #F2F5F9; border-radius: 16px; box-sizing: border-box; padding: 14px 12px 0">%s</div>' % ('rtl' if L == 'he' else 'ltr', L, body)
+    d = DAY['desc']; up, dn = (lambda L: lrow('10:58', 'Goodaura', 6, 544, L)), (lambda L: drow('12:04', d[6], L))
+    def strip(lab):
+        return '<svg width="383" height="96" viewBox="0 0 383 96" style="display: block; direction: ltr; background: #fff; border-radius: 16px"><path d="M12 86L60 40L96 70L140 30L171 78V86z" fill="#1C7C4A" fill-opacity=".16"/><path d="M12 86L60 40L96 70L140 30L171 78" fill="none" stroke="#5A6B7C" stroke-width="2"/><path d="M212 80L250 34L292 74L330 38L371 82V86H212z" fill="#1C7C4A" fill-opacity=".16"/><path d="M212 80L250 34L292 74L330 38L371 82" fill="none" stroke="#5A6B7C" stroke-width="2"/><path d="M172 24V86M211 24V86" stroke="#40556A" stroke-dasharray="3 3"/><text x="191.5" y="17" font-size="11" fill="#40556A" text-anchor="middle" direction="rtl">%s</text></svg>' % lab
+    tr = lambda n, h, w: '<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>' % (n, h, w)
+    t = '<table><tr><th>הקלטה</th><th>שעות</th><th>איפה רואים אותה</th></tr>%s</table>' % (tr('א', hrs('09:30', '11:04'), 'במסך היום') + tr('ב', hrs('11:20', '11:45'), 'ב״הקלטות אחרות״ (בלי ירידות)') + tr('ג', hrs('12:04', '12:58'), 'במסך היום'))
+    c1 = frame(box('he', up('he') + seam_h('11:04', '11:04', '12:04', 'he') + dn('he')), 'החדש: רק השעות', 383) + frame(strip(''), 'בגרף של היום: אותו רווח, בלי אורך מעליו', 383)
+    c2 = frame(t, 'הדוגמה: שלוש הקלטות באותו יום', 383) + frame(box('he', seam('11:04', '11:04', '12:04', T('mins', 'he', n=60), 'he')), 'בלי השינוי היה כתוב כאן (לא נכון, כי הקלטה ב׳ הייתה באמצע):', 383) + frame(box('he', seam_h('11:04', '11:04', '12:04', 'he', True)), 'אם הקלטה א׳ נקטעה: התגית נשארת', 383)
+    c3 = ''.join(frame(box(l, up(l) + seam_h('11:04', '11:04', '12:04', l)), n, 383) for l, n in (('en', 'English'), ('ru', 'Русский'), ('ka', 'ქართული')))
+    col = lambda x: '<div style="display: flex; flex-direction: column; gap: 22px">%s</div>' % x
+    return '<div class="W" dir="rtl" style="width: 1340px; height: 760px"><h2 style="margin-bottom: 14px">בין שתי הקלטות יש הקלטה שלא מוצגת ביום</h2><div style="display: flex; gap: 40px; align-items: flex-start">%s</div></div>' % (col(c1) + col(c2) + col(c3))
 def frame(inner, label, w):
     return '<div style="display: flex; flex-direction: column; gap: 8px; width: %dpx; flex: none"><p class="cap" style="min-height: 46px"><b>%s</b></p>%s</div>' % (w, label, inner)
 def cardbox(p, inner, h=0): return '<div class="Q %sd" dir="rtl" lang="he" style="width: 383px; background: none; overflow: visible; display: flex; flex-direction: column; gap: 10px">%s</div>' % (p.pf, inner)
@@ -573,6 +589,7 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD63': ('ירידה בלי קליטת GPS (DD63)', 1340, 700, dd63),
     'DD64': ('יום שכל הירידות בו בלי קליטה (DD64)', AW, AH, da.onlyhole),
     'DD66': ('ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה (DD66)', 1400, 900, dd66),
+    'DD67': ('בין שתי הקלטות יש הקלטה שלא מוצגת (DD67)', 1340, 760, dd67),
     'DD12': ('הקלטות אחרות · אנדרואיד (DD12)', AW, AH, lambda: a.others(AW, AH)),
     'DD13': ('הקלטות אחרות · אייפון (DD13)', IW, IH, lambda: i.others(IW, IH)),
     'DD14': ('הקלטות אחרות · לילה (DD14)', AW, AH, lambda: an.others(AW, AH)),
@@ -605,7 +622,7 @@ BOARDS = {  # code: (title, w, h, fn)
 ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3', 'DD4']), ('', ['DD6']),
         ('2 · מסך היום: כל ההקלטות של התאריך יחד', ['DD50', 'DD51', 'DD52', 'DD53', 'DD54', 'DD55', 'DD56', 'DD57', 'DD58']), ('', ['DD59']),
         ('3 · מחיקה', ['DD60', 'DD60B', 'DD61', 'DD23', 'DD24']),
-        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66']),
+        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66', 'DD67']),
         ('5 · הקלטות אחרות: בלי ירידות, מחוץ לגודאורי, בלי מיקום', ['DD12', 'DD13', 'DD14', 'DD20', 'DD21', 'DD22', 'DD29', 'DD15', 'DD16']),
         ('6 · אחרי ״עצירה״, כשאין ירידות', ['DD25', 'DD26', 'DD27']),
         ('7 · שפות וטקסט גדול', ['DD30', 'DD31', 'DD32', 'DD33', 'DD34', 'DD34B', 'DD35', 'DD36', 'DD37', 'DD38']),

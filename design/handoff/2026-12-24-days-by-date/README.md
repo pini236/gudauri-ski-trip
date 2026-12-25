@@ -1,6 +1,6 @@
 # Days by date: the list and the merged day screen (A1, A2, step B): design handoff
 
-Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD66`. Design only, nothing is built. **Approved by Pini, 24.12.2026** (his words: section 11 of the DECISIONS file below).
+Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD67`. Design only, nothing is built. **Approved by Pini, 24.12.2026** (his words: section 11 of the DECISIONS file below).
 Brief: `docs/handoff/2026-12-24-days-by-date/BRIEF.md`; decisions D5 to D8 in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
 Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. The list and the day screen ship together. "Biggest day" per date is NOT decided (D9) and is not drawn.
 
@@ -40,6 +40,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - Film (`DD51`): one film; it jumps from the end of one recording to the start of the next. No line is drawn between them.
 - The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with the length above it; no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
 - Timeline (`DD53`, `DD58`): in the seam a row `35 min not recorded` with its hours, hollow node, no spine line. If the earlier recording was cut, its cut tag sits here (`DD54`).
+- **A hidden recording inside the gap (`DD67`, 25.12.2026, waits for Pini, do not build before his yes).** When any recording that the day does not show lies, even partly, between two shown ones, `not recorded` would be false. The row then has the hours only (`11:04–12:04`, bold, in the title's place), a hollow node without the slash, no length; the seam in the ridge keeps its width and loses the length above it. The cut tag stays. Not a button, nothing counted, the film jumps as usual. No new string in any language. Once the hidden recording is deleted, the normal row returns.
 - Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
 - After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
 - One recording of the date not analysed yet (`DD65`): the day opens with the others, the numbers are of what is known, and in its place in the timeline a row says `app.day_loading` with its hours; it fills in when ready. If its analysis failed: its hours only. It is in `Recordings of the day` with `Delete` in both cases. Film, story and share wait until no recording is being analysed.
@@ -104,6 +105,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD63 | ירידה בלי קליטת GPS |
 | DD64 | יום שכל הירידות בו בלי קליטה |
 | DD66 | ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה |
+| DD67 | בין שתי הקלטות יש הקלטה שלא מוצגת |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
 | DD14 | הקלטות אחרות · לילה |
