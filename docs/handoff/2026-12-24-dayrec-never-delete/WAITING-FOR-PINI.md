@@ -58,7 +58,7 @@ Standing rule from the same message: any question or decision that needs Pini is
 2. iPhone has no swipe delete in "Other recordings": delete is inside the opened recording, two taps.
 3. iPhone: the check that one recording looks like today covers the data only, not the screen (two small flag-off view hunks).
 4. New board DD67 (A1).
-5. iPhone film of a merged date against DD51 (R26): no ridge strip with seams (question A29); it keeps the iPhone replay look (3D map, speed, clock, slider) instead of the Android look; no way into the film for a date whose recording has no saved moments (Android offers one; the builder copies it if small). Owner: the R6 builder and the manager; none of this is built yet except the descents and metres.
+5. iPhone film of a merged date against DD51 (R26): no ridge strip with seams (question A29); it keeps the iPhone replay look (3D map, speed, clock, slider) instead of the Android look; no way into the film for a date whose recording has no saved moments (Android offers the button "the day in a minute" on the date's mountain card; the iPhone merged day has no such card, so it is a new button on an approved screen with no board: it joins the queued iPhone mountain card, R8, and needs a board first). Owner: the R6 builder for the descents and metres (coded, not pushed), R8 for the entry, the manager for the strip question; nothing else is built.
 
 ## D. Postponed (all in `docs/ROADMAP.md`)
 
