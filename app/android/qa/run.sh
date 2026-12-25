@@ -2428,16 +2428,17 @@ import datetime, json, os, sys
 src, out = sys.argv[1:3]
 tz = datetime.timezone(datetime.timedelta(hours=4))
 ids = {}
-def put(name, case, when):
+def put(name, case, when, cut=False):
     lines = [json.loads(l) for l in open(os.path.join(src, case + '.jsonl'), encoding='utf-8').read().split('\n') if l.strip()]
     to = int(datetime.datetime.fromisoformat(when).replace(tzinfo=tz).timestamp() * 1000); by = to - lines[0]['start']
     for o in lines:
         for k in ('start', 't', 't0'):
             if k in o: o[k] += by
-    open(os.path.join(out, 'day-%d.jsonl' % to), 'w').write('\n'.join(json.dumps(o, separators=(',', ':')) for o in lines) + '\n'); ids[name] = to
+    if cut: lines = [o for o in lines if o.get('ev') != 'stop']  # no closing line, and its own name: it is put on the phone later
+    open(os.path.join(out, ('cut-%d.jsonl' if cut else 'day-%d.jsonl') % to), 'w').write('\n'.join(json.dumps(o, separators=(',', ':')) for o in lines) + '\n'); ids[name] = to
 put('two_a', 'full_day', '2027-01-11T09:30'); put('two_b', 'queue_and_hut', '2027-01-11T13:33')
 put('mid_a', 'run_short_stop', '2027-01-12T16:30'); put('mid_b', 'shared_tatra', '2027-01-12T23:52')
-put('del_a', 'run_single', '2027-01-13T09:12'); put('del_b', 'full_day', '2027-01-13T10:30'); put('del_c', 'queue_and_hut', '2027-01-13T17:30')
+put('del_a', 'run_single', '2027-01-13T09:12', cut=True); put('del_b', 'full_day', '2027-01-13T10:30'); put('del_c', 'queue_and_hut', '2027-01-13T17:30')
 for i in range(6): put('six_%d' % i, 'full_day', '2027-01-09T%02d:00' % (3 + 3 * i + i // 2))
 open(os.path.join(out, 'ids'), 'w').write(''.join('%s=%d\n' % x for x in ids.items()))
 PYTHON
@@ -2470,7 +2471,10 @@ PYTHON
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-en-ridge; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-en-seam
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
-  # DD60: the long one of three, by two touches; the numbers after are of the two that are left
+  # DD60: the long one of three, by two touches; the numbers after are of the two that are left. The first was cut (DD54):
+  # it comes now, because its question covers the screens after the app starts again
+  adb push "$tmpd/cut-$del_a.jsonl" "/data/local/tmp/day-$del_a.jsonl" > /dev/null
+  adb shell run-as "$PKG" cp "/data/local/tmp/day-$del_a.jsonl" files/dayrec/ || fail "day of a date: the cut recording was not copied"; adb shell rm -f "/data/local/tmp/day-$del_a.jsonl"
   mark; qa "--es qa.mode night --es qa.tab days/$del_a"; waitlog "redesign date day 2027-01-13 ok,ok,ok" 120 || fail "day of a date: the date with three did not open"; sleep 3; shot redesign-date-night
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-three
   local at
@@ -2484,10 +2488,11 @@ PYTHON
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c "$del_b")" = 0 ] || fail "day of a date: a file of the deleted recording is left"
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -cE "day-($del_a|$del_c)\.jsonl$")" = 2 ] || fail "day of a date: another recording was deleted"
   adb shell input keyevent 4; sleep 2; shot redesign-date-deleted-day; adb shell input keyevent 4; sleep 1
+  qa "--es qa.dayrec finish"; waitlog "dayrec stop crash" 60 || fail "day of a date: the cut recording was not closed"
   # six long ones: the memory, and that they are drawn
   memlog "day of a date: before six"
   mark; qa "--es qa.mode day --es qa.tab days/$six_0"; waitlog "redesign date day 2027-01-09 ok,ok,ok,ok,ok,ok" 300 || fail "day of a date: the date with six did not open"; sleep 5; shot redesign-date-six; memlog "day of a date: six open"
-  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 5 " 30 || fail "day of a date: not five seams between six"; sleep 1; shot redesign-date-six-ridge; memlog "day of a date: six ridge"
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 2 " 30 || fail "day of a date: not two seams between six that overlap in pairs"; sleep 1; shot redesign-date-six-ridge; memlog "day of a date: six ridge"
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 3; memlog "day of a date: six closed"
   adb shell settings put system font_scale 2.0; sleep 3
   by_date_on 4 || true; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2

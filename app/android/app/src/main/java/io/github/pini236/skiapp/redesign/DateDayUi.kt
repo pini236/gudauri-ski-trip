@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -62,6 +63,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -301,7 +303,7 @@ private fun DateHead(date: String, descents: Int, c: TlColors) {
     val locale = LocalContext.current.resources.configuration.locales[0]
     Row(Modifier.padding(top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(DateTimeFormatter.ofPattern("EEE", locale).format(LocalDate.parse(date)) + " · " + ltr(short(date)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = c.muted)
-        Text(stringResource(R.string.app_day_n_descents, descents), fontFamily = Gudi, fontSize = 12.sp, color = c.muted)
+        Text(pluralStringResource(R.plurals.app_md_runs, descents, descents), fontFamily = Gudi, fontSize = 12.sp, color = c.muted)
     }
 }
 
@@ -438,6 +440,23 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
         fun py(e: Float) = bottom - (e - lo) / (hi - lo).coerceAtLeast(1f) * (bottom - y0)
         val small = TextStyle(fontFamily = Gudi, fontSize = 11.sp, color = c.muted)
         val halo = small.copy(shadow = Shadow(c.bg, Offset.Zero, 6f))
+        // the top speed's bubble has its place first, and a length that would touch it or another length is left out: the timeline says them all
+        val mt = n?.maxAt
+        val tl = bubble?.let { measurer.measure(it, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White)) }
+        val pin = top?.takeIf { mt != null && it.elev.isNotEmpty() }?.let { p ->
+            val k = p.paint.track.t.binarySearch(mt!!).let { if (it < 0) (-it - 1).coerceAtMost(p.elev.size - 1) else it }
+            Offset(axis.x(mt), py(p.elev[k]))
+        }
+        val box = if (tl == null || pin == null) Rect.Zero else {
+            val w = tl.size.width + 16 * dens; val h = tl.size.height + 6 * dens
+            Rect(Offset((pin.x - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f)), (pin.y - 10 * dens - h).coerceAtLeast(0f)), Size(w, h))
+        }
+        val taken = arrayListOf(box)
+        fun words(t: TextLayoutResult, at: Offset) {
+            val r = Rect(at, Size(t.size.width.toFloat(), t.size.height.toFloat()))
+            if (taken.any { !it.isEmpty && it.overlaps(r.inflate(2 * dens)) }) return
+            taken += r; drawText(t, topLeft = at)
+        }
         for (g in DayTimelineRules.gridLines(lo, hi)) {
             val y = py(g.toFloat())
             drawLine(c.rule, Offset(0f, y), Offset(size.width, y), 1f * dens)
@@ -447,10 +466,10 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
         for ((r, w) in breaks) {
             val x0 = axis.x(r.t0); val x1 = axis.x(r.t0 + r.minutes * 60_000L).coerceAtLeast(x0 + 2 * dens)
             drawRect(Color(0x2EF2C13D), Offset(x0, 0f), Size(x1 - x0, bottom))
-            val tl = measurer.measure(w, small)
-            val cx = ((x0 + x1) / 2).coerceIn(tl.size.width / 2f, (size.width - tl.size.width / 2f).coerceAtLeast(tl.size.width / 2f))
+            val w0 = measurer.measure(w, small)
+            val cx = ((x0 + x1) / 2).coerceIn(w0.size.width / 2f, (size.width - w0.size.width / 2f).coerceAtLeast(w0.size.width / 2f))
             translate(cx - 7 * dens, 2 * dens) { drawNode(Node.Bench, c.muted, 14 * dens) }
-            drawText(tl, topLeft = Offset(cx - tl.size.width / 2f, 18 * dens))
+            words(w0, Offset(cx - w0.size.width / 2f, 18 * dens))
         }
         val dots = PathEffect.dashPathEffect(floatArrayOf(1.5f * dens, 3.5f * dens))
         drawTracks(d, axis, ::py, bottom, ramp) { a, b, down, band ->
@@ -460,8 +479,8 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
             } else drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1.2f * dens, pathEffect = dots, alpha = .75f)
         }
         drawSeams(d, axis, 26 * dens, bottom, c.muted, dens) { m, x ->
-            val tl = measurer.measure(seams[m] ?: "", small)
-            drawText(tl, topLeft = Offset((x - tl.size.width / 2f).coerceIn(0f, (size.width - tl.size.width).coerceAtLeast(0f)), 8 * dens))
+            val w0 = measurer.measure(seams[m] ?: "", small)
+            words(w0, Offset((x - w0.size.width / 2f).coerceIn(0f, (size.width - w0.size.width).coerceAtLeast(0f)), 8 * dens))
         }
         // the hours, only where it was recorded, and none over another
         var free = 0f
@@ -476,18 +495,11 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
                 h = h.plusHours(1)
             }
         }
-        val mt = n?.maxAt
-        if (bubble != null && mt != null && top != null && top.paint.track.t.isNotEmpty()) {
-            val tr = top.paint.track
-            val k = tr.t.binarySearch(mt).let { if (it < 0) (-it - 1).coerceAtMost(tr.t.size - 1) else it }
-            val p = Offset(axis.x(mt), py(top.elev[k]))
-            val tl = measurer.measure(bubble, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White))
-            val w = tl.size.width + 16 * dens; val bh = tl.size.height + 6 * dens
-            val left = (p.x - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f)); val y = (p.y - 10 * dens - bh).coerceAtLeast(0f)
-            drawLine(Color(0xFF0E2233), p, Offset(p.x, y + bh), 1.2f * dens)
-            drawRoundRect(Color(0xFF0E2233), Offset(left, y), Size(w, bh), CornerRadius(bh / 2))
-            drawText(tl, topLeft = Offset(left + 8 * dens, y + 3 * dens))
-            drawCircle(Color.White, 3.5f * dens, p); drawCircle(Color(0xFF000000.toInt() or ramp[4]), 3.5f * dens, p, style = Stroke(1.6f * dens))
+        if (mt != null && tl != null && pin != null) {
+            drawLine(Color(0xFF0E2233), pin, Offset(pin.x, box.bottom), 1.2f * dens)
+            drawRoundRect(Color(0xFF0E2233), box.topLeft, box.size, CornerRadius(box.height / 2))
+            drawText(tl, topLeft = Offset(box.left + 8 * dens, box.top + 3 * dens))
+            drawCircle(Color.White, 3.5f * dens, pin); drawCircle(Color(0xFF000000.toInt() or ramp[4]), 3.5f * dens, pin, style = Stroke(1.6f * dens))
         }
     }
     FlowRow(Modifier.padding(top = 4.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
