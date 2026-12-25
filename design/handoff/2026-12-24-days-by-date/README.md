@@ -233,3 +233,22 @@ DECISIONS 16, 19 and 25 (A19). Android has the line (`DD1`); this is the same li
 - **What stays:** the sample day, pictures and videos already saved or sent, the account, the groups, the flight.
 - **After:** the empty list (`DD92`, today's empty state), no toast; the menu line, "Me", the trip card and the records are computed again.
 - **Text:** nothing new. `app.days_delete_all` (as shipped) and `app.days_delete_all_sure` (the changed text of the strings table above, which goes in with the flip; both phones). Languages `DD95`, large text `DD96`.
+
+## iPhone: the mountain picture on the day screen (`DD98` to `DD105`, 25.12.2026, waits for Pini)
+
+Brief: `docs/handoff/2026-12-25-iphone-day-mountain/BRIEF.md`. Boards: `design/redesign/tools/dd_mtn.py`, pictures `dd_mtn_windows.py` (the iPhone's own frame rule, sample day, mock).
+
+**Placement (one recommendation):** first on the ridge page, above the four numbers. Android also shows the mountain first and the numbers after it, and the iPhone keeps one page instead of a second screen. The picture, the numbers and the chart fit the first screen at the normal text size (402 x 874).
+
+- **Picture:** full width, 4:5, radius 16, as `DayMapCard`. A flatter window (370 x 280) was tried and cuts the top of a full day. Day or night by the theme.
+- **Tap:** anywhere on the picture opens the film; the button (`app.day_minute`, play sign, `#7C4FE0`) stays bottom right in every language, where the sample day has no lines. One accessible button. No pan or zoom: a drag scrolls the page.
+- **Pin:** `FlewPin` with `app.film_top_speed`, kept inside the window (below the point if there is no room above).
+- **Timeline:** neither moves the other. The picture scrolls away and the small strip sticks to the top as today; it appears when the numbers and chart are gone, not when the picture is.
+- **Kobi side:** those descents are hidden by the ridge, so `app.day_kobi_side` counts them on a line under the picture. Text only: the phone has no packaged Kobi picture.
+- **Several recordings (`DD100`):** one picture, all the lines, none joining two recordings, one pin (the date's top speed).
+- **States (`DD104`):** loading holds the place; numbers and chart do not wait. Not all analysed: lines of what is read, no button until `DateDay.ready`. Cut: what was recorded. Some descents with no signal: no line for them on the mountain (as Android; their place is not known), dotted in the timeline (`DD63`). All of them with no signal (`DD101`): the bare mountain, no pin, button or share. No descents: this page does not open (`DD22`). No film on the phone (`Map3DView.available` false): no button and no tap. The picture cannot be read: no window, the page as today.
+- **Large text (`DD103`):** the picture keeps its size, the button and the Kobi line grow, the pin's label does not.
+
+**Reuse:** `MountainWindow`, `WinData.make` (with `pin`), `PaintedMountain.load`, `DayMapCard` (in the code, on the old `DayPage` only), `FlewPin`, `ReplayScreen` (dates: branch `claude/days-by-date-media-ios`), `DateDay.paint`. **New:** a `DayMapCard` that takes a ready `DayPaint.Day`, the button and tap, the pin's clamp, the Kobi count, hiding the runs for `DD101`, the strip's trigger. **No new text.**
+
+**Check when building:** whether the film turns to the Kobi side when the dot goes there (by reading, it only moves the point it looks at); one decoded picture at a time, dropped when the page or the film opens over it.
