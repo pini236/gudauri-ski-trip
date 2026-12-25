@@ -381,17 +381,19 @@ def fixture():
     }
 
 
-def text():
+def dump(v, ind=0):
     # one line per recording, result, row and axis: the file is read by people too
-    def dump(v, ind):
-        flat = json.dumps(v, ensure_ascii=False)
-        if len(flat) <= 170 or not isinstance(v, (dict, list)):
-            return flat
-        pad = '\n' + ' ' * (ind + 1)
-        items = [json.dumps(k, ensure_ascii=False) + ': ' + dump(x, ind + 1) for k, x in v.items()] if isinstance(v, dict) else [dump(x, ind + 1) for x in v]
-        o, c = '{}' if isinstance(v, dict) else '[]'
-        return o + pad + (',' + pad).join(items) + '\n' + ' ' * ind + c
-    return dump(fixture(), 0) + '\n'
+    flat = json.dumps(v, ensure_ascii=False)
+    if len(flat) <= 170 or not isinstance(v, (dict, list)):
+        return flat
+    pad = '\n' + ' ' * (ind + 1)
+    items = [json.dumps(k, ensure_ascii=False) + ': ' + dump(x, ind + 1) for k, x in v.items()] if isinstance(v, dict) else [dump(x, ind + 1) for x in v]
+    o, c = '{}' if isinstance(v, dict) else '[]'
+    return o + pad + (',' + pad).join(items) + '\n' + ' ' * ind + c
+
+
+def text():
+    return dump(fixture()) + '\n'
 
 
 if __name__ == '__main__':

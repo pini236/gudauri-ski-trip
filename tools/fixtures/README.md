@@ -144,3 +144,7 @@ Which date a recording belongs to, the card of a date and the one trip count for
 ## The day screen of a date (`day-screen.json`)
 
 One date's recordings read together (step B of `design/handoff/2026-12-24-days-by-date/README.md`): the numbers, the timeline's rows with the seams, the heads and the recordings that are not analysed, the chart's blocks and its x axis, the list to delete from, and the same after each delete. Grouping, dates, sums of a card and the trip count stay in `days-by-date.json`; `group` names the case the recordings are of. The rules and the fields are in the head of `tools/dayrec/dayscreen.py`, which writes it (`--write`). Owner: the Android builder of step B. All synthetic.
+
+## Film, story and share of a date (`day-media.json`)
+
+What a date with several recordings offers (boards DD51, DD55, DD56; architect follow-up 16): whether film, story and share are offered at all, the film's clock in whole milliseconds, and the story made from the moments saved with each recording. `saved` is the content of each `.moments.json`, written by hand. A pure function of the recordings, their results, `saved` and the `moments` section of `dayrec-params.json`. The rules and the fields are in the head of `tools/dayrec/daymedia.py`, which writes it (`--write`). Owner: the Android media builder; the iPhone reads it. All synthetic.

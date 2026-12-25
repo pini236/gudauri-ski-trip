@@ -110,10 +110,10 @@ object DayPaint {
      * rides pass quickly and the film lingers at "here you flew". Returns, for each second of the day from [Day.t0], the
      * film's time in ms; [at] reads it back.
      */
-    class Film(val t0: Long, val ms: FloatArray) {
+    open class Film(val t0: Long, val ms: FloatArray) {
         val length get() = ms.lastOrNull() ?: 0f
         /** The day's time at film time [f] (ms). */
-        fun at(f: Float): Long {
+        open fun at(f: Float): Long {
             if (ms.isEmpty()) return t0
             var lo = 0; var hi = ms.size - 1
             if (f <= 0f) return t0; if (f >= ms[hi]) return t0 + hi * 1000L
@@ -122,7 +122,7 @@ object DayPaint {
             return t0 + ((lo + k) * 1000).toLong()
         }
         /** The film time at the day's time [t]. */
-        fun of(t: Long): Float { val s = ((t - t0) / 1000f).coerceIn(0f, (ms.size - 1).toFloat()); val i = s.toInt().coerceAtMost(ms.size - 2).coerceAtLeast(0)
+        open fun of(t: Long): Float { val s = ((t - t0) / 1000f).coerceIn(0f, (ms.size - 1).toFloat()); val i = s.toInt().coerceAtMost(ms.size - 2).coerceAtLeast(0)
             return if (ms.size < 2) 0f else ms[i] + (ms[i + 1] - ms[i]) * (s - i) }
     }
 
