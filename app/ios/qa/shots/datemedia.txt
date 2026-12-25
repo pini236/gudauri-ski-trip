@@ -32,3 +32,6 @@ dm-one-he-day he day 0 dateday:one
 dm-sample-he-day he day 0 story:page
 # the replay of one recording opens with its dot
 dm-replay-one-he-day he day 0 replaysample
+# the long Georgian words stay inside the picture and the video, one recording too
+dm-video-ka-day ka day 0 dateday:two:video
+dm-sample-photo-ka-night ka night 0 story:share-photo
