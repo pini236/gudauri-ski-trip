@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Hebrew step-by-step guide for the Apple and Google Play consoles written for Pini (`docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md`; not checked against the consoles): Apple age rating (location sharing is now YES, was expected NO), App Privacy rows (new Precise and Coarse Location, Device ID linked), review notes (the "no push server" line is no longer true), Play location declaration, Data safety, content rating.**
+  Open: should Fitness be declared on both stores (asked the architect), the recording card line (Pini words it), final reviewer notes after the build exists.
 - 25.12.2026: **iPhone sign-in race fix MERGED to `main` (`claude/ios-signin-race` `810c2580`; architect follow-up 17 GO: sign-out not queued is accepted; diff read: `ServerClient.swift`, its tests, one PARITY row, one ROADMAP line; no caller changed; nothing live, checkpoint switch OFF, not on a device).**
   Before `DayCheckpointRules.live` flips: a green Mac `iOS` run on `main` with app tests, and the `server/CONTRACT.md` line. Open, existing and unchanged: the upload makes a guest after an early sign-out only if its flag is unset (small hunk in `DayUploadCenter` if the architect wants it closed).
 - 25.12.2026: **Architect: merged-date media fixture (`docs/ARCHITECTURE.md`, follow-up 18): GO for `claude/days-by-date-media-fixture` `7dfcadf`; rounding the cumulative film place is accepted; the iPhone media lane may open after it merges;**

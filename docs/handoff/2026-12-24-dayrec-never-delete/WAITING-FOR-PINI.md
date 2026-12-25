@@ -61,4 +61,4 @@ Older items from earlier rounds stay in `docs/STATUS.md`, "Everything waiting fo
 - A12: closed. The server fix of 21.12 made the status job run all day, so the "opening was planned" text stays only when there is no fresh report. Reopen only on evidence that users still see it.
 - A13: closed, stale: Pini chose the insights voice on 31.10.2026.
 - A14: unclear end of his message; the sending session confirms with him. Stays open.
-- A8, A9: he does the Apple and Google Play consoles himself and asked for a detailed Hebrew step-by-step guide for each question: `docs/handoff/2026-12-25-store-consoles-guide/` (in preparation).
+- A8, A9: he does the Apple and Google Play consoles himself and asked for a detailed Hebrew step-by-step guide for each question: `docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md` (written 25.12.2026, not checked against the consoles; open: Fitness label, the card line, Apple age answer for location sharing is YES now).
