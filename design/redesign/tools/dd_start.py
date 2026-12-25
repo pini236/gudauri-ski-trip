@@ -1,4 +1,4 @@
-"""The recording card (the sheet before "start") with the data line, boards DD70 to DD79 of the canvas page `days`. Design only.
+"""The recording card (the sheet before "start") with the data line, boards DD70 to DD83 of the canvas page `days`. Design only.
 DECISIONS section 23, architect follow-ups 22 and 23. Loaded by dd_boards.py.
 Built from the shipped card: Android redesign/DayStart.kt, iPhone DayRec/DayStartSheets.swift, beside their CI shots
 (assets/dd/real-and-start.jpg, android-qa redesign4, 22.12.2026; assets/dd/real-ios-start.jpg, ios.yml 49427872559 on main, 15.12.2026,
@@ -26,6 +26,8 @@ CSS = """
 .Q .rs .go2{min-height:52px;border-radius:26px;background:var(--v);color:#fff;font-weight:700;font-size:calc(16px*var(--fs));display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .Q .rs .go2 i{width:12px;height:12px;border-radius:50%;background:#E5322D;border:2px solid #fff;box-sizing:border-box}
 .Q .rs .lt{min-height:44px;color:var(--mut);font-size:calc(15px*var(--fs));text-align:center;width:100%;margin-top:6px}
+.Q .rs .go2+.lt{margin-top:6px}
+.Q .rs.up .ft{margin-top:-4px}
 .Q .rs.xl{padding-bottom:12px}.Q .rs.xl .scr{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
 .Q .rs.xl .scr>*{flex:none}
 .Q .rs.xl .ft{border-top:1px solid var(--line);padding-top:10px;}
@@ -33,6 +35,8 @@ CSS = """
 KEY = 'app.rec_saved_note'
 NOTE = dict(he='נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות', en='Your ski data, based on your location, is saved with us for quality control and to improve the service',
             ru='Данные о катании на основе геопозиции сохраняются у нас для контроля качества и улучшения сервиса', ka='სრიალის მონაცემები, მდებარეობის მიხედვით, ჩვენთან ინახება ხარისხის კონტროლისა და სერვისის გაუმჯობესებისთვის')
+OKK = 'app.rec_saved_ok'
+OK = dict(he='אישור', en='I agree', ru='Принимаю', ka='ვეთანხმები')
 PRIV = dict(he='מדיניות הפרטיות', en='Privacy policy', ru='Политика конфиденциальности', ka='კონფიდენციალურობის პოლიტიკა')
 import json, os
 _s = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../i18n/strings.json'), encoding='utf8'))['strings']
@@ -55,9 +59,14 @@ def setup(g):
             row(PIN if a else IPIN, X('rec_perm_ok', L), True) if first else '', tile(True, CLK, X('rec_all', L), X('start_all_sub', L)), tile(False, arrow, X('rec_one', L), X('start_one_sub', L)))
         ft = '<div class="ft"><p class="nt">%s</p><button class="pl%s">%s</button><button class="go2"><i></i>%s</button><button class="lt">%s</button></div>' % (NOTE[L], ' dn' if press else '', PRIV[L], X('rec_first_go', L), X('rec_first_later', L))
         return '<div class="scrim"></div><div class="rs%s"%s><span class="gr"></span>%s%s</div>' % (' xl' if h else '', ' style="max-height: %dpx"' % h if h else '', '<div class="scr">%s</div>' % top if h else top, ft)
-    def phone(p, **k):
+    def upd(p):
+        # after an update, for whoever allowed location before: nothing starts here, so no tiles and no start button
+        L = p.L
+        ft = '<div class="ft"><p class="nt">%s</p><button class="pl">%s</button><button class="go2">%s</button><button class="lt">%s</button></div>' % (NOTE[L], PRIV[L], OK[L], X('rec_first_later', L))
+        return '<div class="scrim"></div><div class="rs up"><span class="gr"></span><h3>%s</h3>%s</div>' % (X('rec_sign', L), ft)
+    def phone(p, up=False, **k):
         w, h = (AW, AH) if p.pf == 'a' else (IW, IH)
-        return p.wrap('<img class="hero" alt="" src="%s">' % B('hero-' + p.m) + sheet(p, **k), w, h, hero=False)
+        return p.wrap('<img class="hero" alt="" src="%s">' % B('hero-' + p.m) + (upd(p) if up else sheet(p, **k)), w, h, hero=False)
     def col(t, s, inner, w): return '<div style="width: %dpx; flex: none"><h3>%s</h3><p class="cap" style="min-height: 72px; margin: 4px 0 12px">%s</p>%s</div>' % (w, t, s, inner)
     def scale(inner, w, h, k): return '<div style="width: %dpx; height: %dpx; overflow: hidden; border-radius: 20px" dir="ltr"><div style="transform: scale(%s); transform-origin: 0 0; width: %dpx">%s</div></div>' % (w * k, h * k, k, w, inner)
     im = lambda k, w: '<img alt="" src="%s" style="width: %dpx; display: block; border-radius: 20px">' % (B(k), w)
@@ -67,25 +76,31 @@ def setup(g):
              col('היום, אייפון', 'צילום מ-15.12. השורה ״הכל נשאר בטלפון״ כבר ירדה מהקוד.', im('real-ios-start', w), w), col('חדש, אייפון', 'אותו שינוי באותו מקום. הטקסט מיושר לימין.', scale(phone(i), IW, IH, w / IW), w)]
         return '<div class="W" dir="rtl" style="width: 1760px; height: 1090px"><h2 style="margin-bottom: 14px">כרטיס ההתחלה: מה השתנה</h2><div style="display: flex; gap: 40px">%s</div></div>' % ''.join(c)
     def dd77():
-        k = .82; a = P('a')
-        first = scale(phone(a), AW, AH, k); again = scale(phone(a, first=False), AW, AH, k); w = int(AW * k)
-        q = '<div class="q" style="width: 470px; align-self: flex-start"><h3>לאישור של פיני</h3><p class="cap">היום הכרטיס עולה רק עד שמאשרים מיקום. אחרי זה נגיעה בכפתור ההקלטה מתחילה מיד.</p><p class="cap">כדי שהשורה תופיע בכל הקלטה, הכרטיס יעלה כל פעם: <b>עוד נגיעה אחת לפני כל הקלטה</b>. באותה נגיעה בוחרים גם כל היום או ירידה אחת.</p><p class="cap">המשך של יום שנקטע ממשיך את אותה הקלטה, ולכן בלי הכרטיס.</p></div>'
-        return '<div class="W" dir="rtl" style="width: 1400px; height: 1010px"><h2 style="margin-bottom: 14px">הכרטיס בכל הקלטה</h2><div style="display: flex; gap: 44px">%s%s%s</div></div>' % (
-            col('הפעם הראשונה', 'אחרי ״מתחילים״ הטלפון שואל על מיקום.', first, w), col('כל הקלטה אחרי זה', 'המיקום כבר מאושר, ולכן השורה עליו יורדת. ״מתחילים״ מתחיל להקליט.', again, w), q)
+        a = P('a'); w = 360; k = w / AW; ph_ = lambda **q: scale(phone(a, **q), AW, AH, k)
+        c = [col('1. התקנה חדשה', 'בנגיעה הראשונה בכפתור ההקלטה. ״מתחילים״ הוא האישור, ואז הטלפון שואל על מיקום.', ph_(), w),
+             col('2. עדכון, למי שכבר אישר מיקום', 'פעם אחת, בפתיחה הראשונה של הגרסה החדשה.', ph_(up=True), w),
+             col('3. אחרי האישור', 'הכרטיס לא חוזר. נגיעה בכפתור ההקלטה מתחילה מיד, כמו היום.', im('real-and-search', w), w),
+             col('מי שבחר ״לא עכשיו״', 'הכרטיס עולה שוב רק כשנוגעים בכפתור ההקלטה, עד שמאשרים.', ph_(first=False), w)]
+        q = '<div class="q" style="flex: 1; border: 2px dashed #B45F06; background: #FFF8EC"><h3>עוד לא סופי, מחכה לבדיקת האדריכל</h3><p class="cap">האם להציג פעם אחת מספיק לחנויות, והאם הכרטיס של העדכון (2) יכול לעלות בפתיחה ולא רק לפני הקלטה. אם לא, משתנים מספר ההופעות או המקום. השורה והקישור לא משתנים.</p></div>'
+        q += '<div class="q" style="flex: 1"><h3>בלי אישור לא מתחילה הקלטה</h3><p class="cap">האישור נשמר בטלפון. מחיקה והתקנה מחדש מציגות את הכרטיס שוב, פעם אחת.</p></div>'
+        return '<div class="W" dir="rtl" style="width: 1700px; height: 1190px"><h2 style="margin-bottom: 14px">הכרטיס מופיע פעם אחת, עד שמאשרים</h2><div style="display: flex; gap: 50px">%s</div><div style="display: flex; gap: 30px; margin-top: 26px">%s</div></div>' % (''.join(c), q)
     def dd78():
         k = .82; a = P('a'); w = int(AW * k)
         page = '<div style="width: %dpx; height: %dpx; background: #fff" dir="ltr"><div style="height: 40px"></div><div style="height: 74px; display: flex; align-items: center; padding: 0 16px"><span style="flex: 1; background: #EEF1F5; border-radius: 24px; padding: 12px 18px; font: 15px Roboto, sans-serif; color: #26313C; overflow: hidden; white-space: nowrap">gudauri-ski-trip.vercel.app/privacy</span></div><img alt="" src="%s" style="width: %dpx; display: block"></div>' % (AW, AH, B('priv-he'), AW)
         return '<div class="W" dir="rtl" style="width: 960px; height: 1010px"><h2 style="margin-bottom: 14px">הקישור למדיניות הפרטיות</h2><div style="display: flex; gap: 60px">%s%s</div></div>' % (
             col('נוגעים בקישור', 'ההקלטה לא מתחילה.', scale(phone(a, press=True), AW, AH, k), w), col('עמוד הפרטיות נפתח בדפדפן', 'בשפת האפליקציה, כמו מ״אודות״. חוזרים לאפליקציה והכרטיס עדיין פתוח.', scale(page, AW, AH, k), w))
     def dd79():
-        nm = dict(he='עברית', en='English', ru='Русский', ka='ქართული')
-        r = ''.join('<tr><td><b>%s</b></td><td dir="%s">%s</td><td dir="%s">%s</td><td>%s</td></tr>' % (nm[l], 'rtl' if l == 'he' else 'ltr', NOTE[l], 'rtl' if l == 'he' else 'ltr', PRIV[l], 'פיני אישר' if l == 'he' else 'תרגום שלנו, עוד לא נקרא בידי דובר') for l in NOTE)
-        return '<div class="W" dir="rtl" style="width: 1400px; height: 480px"><h2 style="margin-bottom: 14px">הטקסטים בארבע שפות</h2><table><tr><th>שפה</th><th>השורה <span dir="ltr">(%s)</span>, חדש</th><th>הקישור <span dir="ltr">(app.about_privacy)</span>, קיים</th><th>מצב</th></tr>%s</table></div>' % (KEY, r)
+        nm = dict(he='עברית', en='English', ru='Русский', ka='ქართული'); T4 = [(KEY, 'חדש', NOTE), (OKK, 'חדש, כפתור בכרטיס של העדכון', OK), ('app.about_privacy', 'קיים, הקישור', PRIV)] + [('app.' + k, 'קיים, ' + d, {l: X(k, l) for l in nm}) for k, d in (('rec_sign', 'כותרת בכרטיס של העדכון'), ('rec_first_go', 'כפתור בכרטיס הראשון'), ('rec_first_later', 'כפתור שני'))]
+        r = ''.join('<tr><td><span dir="ltr" style="font-family: monospace; font-size: 13px">%s</span><br><span class="k">%s</span></td>%s</tr>' % (k, d, ''.join('<td dir="%s">%s</td>' % ('rtl' if l == 'he' else 'ltr', v[l]) for l in nm)) for k, d, v in T4)
+        return '<div class="W" dir="rtl" style="width: 1500px; height: 730px"><h2 style="margin-bottom: 14px">הטקסטים בארבע שפות</h2><table><tr><th>מפתח</th>%s</tr>%s</table><p class="k" style="margin-top: 12px">את השורה בעברית פיני אישר. ״אישור״ על הכפתור הוא הצעה שלנו. התרגומים שלנו, ועוד לא נקראו בידי דובר.</p></div>' % (''.join('<th>%s</th>' % nm[l] for l in nm), r)
     ph = lambda t, p, **k: (t, AW if p.pf == 'a' else IW, AH if p.pf == 'a' else IH, lambda: phone(p, **k))
-    boards = {'DD70': ('כרטיס ההתחלה: מה השתנה (DD70)', 1760, 1090, dd70), 'DD77': ('הכרטיס בכל הקלטה, לאישור (DD77)', 1400, 1010, dd77),
+    boards = {'DD70': ('כרטיס ההתחלה: מה השתנה (DD70)', 1760, 1090, dd70), 'DD77': ('מתי הכרטיס מופיע: פעם אחת (DD77)', 1700, 1190, dd77),
         'DD71': ph('אנדרואיד · יום (DD71)', P('a')), 'DD72': ph('אנדרואיד · לילה (DD72)', P('a', True)), 'DD73': ph('אייפון · יום (DD73)', P('i')), 'DD74': ph('אייפון · לילה (DD74)', P('i', True)),
         'DD75': ph('אנדרואיד · טקסט גדול 2.0 (DD75)', P('a', fs=2.0), h=AH - 34 - 34), 'DD76': ph('אייפון · טקסט גדול AX2 (DD76)', P('i', fs=1.7), h=IH - 8 - 62),
         'DD71E': ph('English (DD71E)', P('a', L='en')), 'DD71R': ph('Русский (DD71R)', P('i', L='ru')), 'DD71K': ph('ქართული (DD71K)', P('a', L='ka')),
-        'DD78': ('הקישור למדיניות הפרטיות (DD78)', 960, 1010, dd78), 'DD79': ('הטקסטים של כרטיס ההתחלה (DD79)', 1400, 480, dd79)}
-    rows = [('10 · כרטיס ההתחלה: השורה על הנתונים והקישור לפרטיות (25.12)', ['DD70', 'DD77']), ('', ['DD71', 'DD72', 'DD73', 'DD74', 'DD75', 'DD76', 'DD71E', 'DD71R', 'DD71K']), ('', ['DD78', 'DD79'])]
+        'DD80': ph('כרטיס העדכון · אנדרואיד (DD80)', P('a'), up=True), 'DD81': ph('כרטיס העדכון · אייפון, לילה (DD81)', P('i', True), up=True), 'DD82': ph('כרטיס העדכון · טקסט גדול 2.0 (DD82)', P('a', fs=2.0), up=True), 'DD83': ph('כרטיס העדכון · אייפון AX2 (DD83)', P('i', fs=1.7), up=True),
+        'DD80E': ph('English (DD80E)', P('a', L='en'), up=True), 'DD80R': ph('Русский (DD80R)', P('i', L='ru'), up=True), 'DD80K': ph('ქართული (DD80K)', P('a', L='ka'), up=True),
+        'DD78': ('הקישור למדיניות הפרטיות (DD78)', 960, 1010, dd78), 'DD79': ('הטקסטים של כרטיס ההתחלה (DD79)', 1500, 730, dd79)}
+    rows = [('10 · כרטיס ההתחלה: השורה על הנתונים והקישור לפרטיות (25.12)', ['DD77', 'DD70']), ('10א · ההקלטה הראשונה', ['DD71', 'DD72', 'DD73', 'DD74', 'DD75', 'DD76', 'DD71E', 'DD71R', 'DD71K']),
+        ('10ב · אחרי עדכון, למי שכבר אישר מיקום', ['DD80', 'DD81', 'DD82', 'DD83', 'DD80E', 'DD80R', 'DD80K']), ('', ['DD78', 'DD79'])]
     return boards, rows

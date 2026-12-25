@@ -39,8 +39,9 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - Numbers: descents, metres and km are sums; the top speed is the highest; "hours on the mountain" and "where the day went" add the recordings only. Time between recordings is never counted, not as a break either (same day recorded once: 3.5 h and 55 min of breaks; in two recordings: 2.9 h and 20 min).
 - Mountain (`DD50`): all lines, one card, one top speed pin.
 - Film (`DD51`): one film; it jumps from the end of one recording to the start of the next. No line is drawn between them.
-- The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with the length above it; no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
+- The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with no length above it (removed by Pini, 25.12.2026 07:20Z); no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
 - Timeline (`DD53`, `DD54`, `DD58`; **changed by Pini, 25.12.2026**, DECISIONS section 16): **time with no recording gets no row.** The last row of the earlier recording has no spine line down (no line joins two recordings) and 12 of extra space follows it. If the earlier recording was cut, a row at its end time holds only the cut tag (`app.md_cut`), hollow node with the slash, no hours. The ridge seam is unchanged, its length above it included.
+- **A recording outside Gudauri between two shown ones (`DD68`):** never on the chart or the timeline, its minutes sit inside the seam, it lives under Other recordings. With descents: no row. Without: the `app.md_rec_none` row with its hours.
 - **A recording between two shown ones that has nothing to show (`DD67`)** gets a row at its start time: its reason as the title, its own hours under it, hollow node with the slash, no line, not a button. No descents: `app.md_rec_none`. No location: `app.md_loc_none`. No string exists for a failed analysis, so it stays as approved in `DD65`: its hours only, in the title's place. Still being analysed: `app.day_loading`, as in `DD65`. A recording outside Gudauri that has descents worked, so it gets no row. Such a recording before the first or after the last shown one gets no row (it is in Other recordings); a failed or unfinished one always has its row. Two of them: two rows. Never counted, the film and the ridge ignore it. No new string.
 - Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
 - After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
@@ -107,6 +108,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD64 | יום שכל הירידות בו בלי קליטה |
 | DD66 | ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה |
 | DD67 | בין שתי הקלטות: שורה רק כשיש סיבה |
+| DD68 | הקלטה מחוץ לגודאורי באמצע היום |
 | DD53B | ירד, לא לבנות · השורה ״35 דק׳ בלי הקלטה״ |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
@@ -192,13 +194,18 @@ The grouping, the hiding rule and the counts should be one shared rule with a fi
 
 The grouping, the hiding rule, the sums, the seam and the counts need one shared rule with a fixture for both platforms (`tools/fixtures/day-screen.json`, Android owns it; architect review first).
 
-## The recording card with the data line (25.12.2026, `DD70` to `DD79`)
+## The recording card with the data line (25.12.2026, `DD70` to `DD83`)
 
 DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Waits for Pini; not built.
 
 - **The line** sits under the two tiles, straight above the start button: 14 regular, ink colour, no icon, not muted, never cut to one line. Under it the link, 14 bold violet underlined (`#7C4FE0` by day, `#B99CFF` at night on both phones), touch height 44.
 - **The link** opens `/privacy` in the browser in the app's language, the same call as in About (`openPrivacy()`, `Site.privacy(lang)`). It does not start a recording; on return the card is still open with the chosen tile.
-- **Every recording (`DD77`, a change of behaviour, Pini decides):** today the card shows only until location is allowed (`DayRec.Start.NeedPermission`, `DayRecorder.state == .asking`); after that a tap records at once. For the line to show every time the card must open before every new recording, one more tap. With location already allowed the row `app.rec_perm_ok` is left out and the start button records at once. "Record anyway" on the far sheet leads to the card. Going on with a cut day is the same recording: no card.
+- **Shown once (`DD77`; Pini, DECISIONS 26, 25.12.2026):** one stored mark on the phone, "data line approved", apart from the location permission. NOT final: the architect is checking whether once is enough and whether the update card may come at app open.
+  - *Fresh install, or location never allowed:* the start card on the first tap on record (`DD71` to `DD76`). `app.rec_first_go` sets the mark, then the system asks for location. If location is refused after that, the next tap goes to the system question or to the blocked sheet, not to this card.
+  - *Update, location already allowed, no mark:* the small update card once, on the first open of the new version (`DD80` to `DD83`): title `app.rec_sign`, the line, the link, `app.rec_saved_ok`, `app.rec_first_later`. It starts nothing. It never sits on top of another card at open: it waits for its turn, on the free mountain, not during a recording.
+  - *"Not now", back or a tap outside:* no mark. The update card does not come at open again; the start card comes on the next tap on record (without the row `app.rec_perm_ok` when location is allowed), until approved.
+  - *After approval:* never again; a tap on record records at once, as today. No mark, no new recording: every way to record ("record anyway", My days) passes the same check. A cut day waiting at the first open: the card first, then the cut-day window.
+  - For the architect: days recorded before the approval must not go up before the mark exists; and the mark stays out of the phone's backup, so a new phone shows the card once.
 - **Large text (`DD75`, `DD76`):** the line, the link and both buttons are a fixed foot; title, rows and tiles scroll above it when there is no room. Title and rows wrap (the iPhone cuts them to one line today). iPhone: a detent of the content's height up to large, not `.medium`, which is too short for the new content.
 - The older sheets (`dayrec/ui/RecordUi.kt` `PermissionSheet`, `DayRecScreens.swift` `PermissionSheet`) are fallbacks: remove or give them the line, no start without it.
 - Gate: `/privacy` with the "during and after" text is live before any build that shows the line.
@@ -206,6 +213,7 @@ DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped on
 | Key | he | en | ru | ka |
 |---|---|---|---|---|
 | `app.rec_saved_note` (new) | נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות | Your ski data, based on your location, is saved with us for quality control and to improve the service | Данные о катании на основе геопозиции сохраняются у нас для контроля качества и улучшения сервиса | სრიალის მონაცემები, მდებარეობის მიხედვით, ჩვენთან ინახება ხარისხის კონტროლისა და სერვისის გაუმჯობესებისთვის |
+| `app.rec_saved_ok` (new, update card) | אישור | I agree | Принимаю | ვეთანხმები |
 | `app.about_privacy` (exists) | מדיניות הפרטיות | Privacy policy | Политика конфиденциальности | კონფიდენციალურობის პოლიტიკა |
 
-The Hebrew is approved by Pini. en, ru and ka are ours, unread by a speaker.
+The Hebrew line is approved by Pini; the button word is our proposal. en, ru and ka are ours, unread by a speaker.
