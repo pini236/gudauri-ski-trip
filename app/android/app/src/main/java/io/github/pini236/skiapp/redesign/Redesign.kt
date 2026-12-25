@@ -148,6 +148,8 @@ object Redesign {
         }
         val p = pending.value
         if (p != null) { RunDoneCard(file, p, scene, mode, haptics, onAgain = { RunDone.clear(ctx); onAgain() }, onClose = { RunDone.clear(ctx); pending.value = null; onBack() }); return true }
+        // by date (part A2): a recording with no reading in Gudauri ends in its own screen, not on our mountain
+        if (DaysByDate.on() && !sample && otherDay(file, id, scene, mode, haptics, onSample, onBack)) return true
         DayMountain(file, sample, scene, mode, haptics, onSample = onSample, onBack = onBack)
         return true
     }

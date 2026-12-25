@@ -42,6 +42,44 @@ class Days(unittest.TestCase):
         for n in ('not analysed yet: in its date, not counted', 'the analysis failed: in its date, not counted', 'being recorded now: today, not counted, not cut'):
             self.assertEqual((self.by[n]['dates'][0]['show'], self.by[n]['trip']['days'], self.by[n]['dates'][0]['descents']), ('hours', 0, 0), n)
 
+    def test_a_ski_day_is_never_hidden(self):
+        for c in self.fx['cases'] + self.fx['hide']:
+            recs = {r['id']: r for r in c['recordings']}
+            a1 = 'shown' in c
+            out = c['other'] if a1 else [o['id'] for o in c['other']]
+            kept = c['shown'] if a1 else [i for d in c['dates'] for i in d['ids']]
+            self.assertEqual(sorted(out + kept), sorted(recs), c['name'])
+            for i in out:
+                r = recs[i]
+                self.assertEqual(r['state'], 'ok', c['name'])
+                self.assertFalse(days.counts(r), c['name'])
+            # hiding never changes the trip count, and every day of the trip is a card
+            self.assertEqual(days.trip([recs[i] for i in kept]), c['trip'], c['name'])
+            if not a1:
+                self.assertEqual(c['count'], len(out), c['name'])
+                self.assertLessEqual(set(c['trip']['dates']), {d['date'] for d in c['dates']}, c['name'])
+        states = {r['state'] for c in self.fx['hide'] for r in c['recordings']}
+        self.assertEqual(states, {'ok', 'pending', 'failed', 'running'})
+
+    def test_what_the_rows_say(self):
+        by = {c['name']: c for c in self.fx['hide']}
+        four = by['the list of the board: four, the newest first, given in another order']['other']
+        self.assertEqual([(o['where'], o['descents'], o['from'], o['to'], o['minutes']) for o in four],
+                         [('in', 0, '08:41', '08:53', 12), ('out', 0, '21:10', '21:34', 24), ('none', 0, '16:02', '16:09', 7), ('out', 6, '10:15', '13:20', 185)])
+        mixed = by['a date with two ski recordings and two others: "2 recordings"']
+        self.assertEqual((mixed['dates'][0]['ids'], mixed['dates'][0]['from'], mixed['dates'][0]['to'], mixed['count']), (['b', 'c'], '09:30', '12:58', 2))
+
+    def test_the_biggest_day_is_a_date(self):
+        by = {c['name']: c['expect'] for c in self.fx['records']}
+        two = by['two recordings of a date are together the biggest day']
+        self.assertEqual(two['drop_m'], {'value': 2700.7, 'date': '2027-01-12', 'fresh': True})
+        self.assertEqual(two['ski_dist_m'], {'value': 17600.5, 'date': '2027-01-12', 'fresh': True})
+        self.assertEqual(by['the record day was deleted: it stays the record, with no date']['drop_m'], {'value': 2500.0, 'date': None, 'fresh': False})
+        for c in self.fx['records']:
+            for what, e in c['expect'].items():
+                if c['best'][what] is not None:
+                    self.assertGreaterEqual(e['value'], c['best'][what] - 0.05, c['name'])  # a record never goes down
+
     def test_the_count_is_the_one_of_the_trip_summary(self):
         # tripdays.py (the end-of-trip summary) and this count, over the same recordings, as each one ends
         with open(os.path.join(build.FIX, 'dayrec-cases.json'), encoding='utf-8') as f:

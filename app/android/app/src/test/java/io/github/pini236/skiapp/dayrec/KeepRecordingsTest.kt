@@ -15,6 +15,7 @@ class KeepRecordingsTest {
         "redesign/DayList.kt" to 2, // swipe + second tap on delete; "delete everything", two taps
         "dayrec/ui/DaysScreen.kt" to 2, // the old screen: a day's delete and "delete everything", two taps
         "redesign/DayMountain.kt" to 1, // the empty day's "delete" button, two taps
+        "redesign/OtherRecordings.kt" to 1, // the end screen of a recording outside Gudauri or with no location: "delete", two taps
         "MainActivity.kt" to 1, // qa.dayrec wipe: debuggable builds only
     )
 
