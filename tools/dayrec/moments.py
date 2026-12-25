@@ -377,6 +377,15 @@ def moments(res, history, runs, M, trip=None):
             if n >= 2:
                 p.update({'run': run, 'n': n})
         add('trip', end, p)
+    items, story, share = choose(items, M)
+    return {'moments': M['version'], 'items': items, 'story': story, 'share': share,
+            'theme': theme(items, len(ds), M), 'history': newh}
+
+
+def choose(items, M):
+    """(items by time, the indexes of the story, the index of the shared moment). The choice alone: it reads and writes no
+    history. A date with several recordings is chosen by it too (daymedia.py)."""
+    items = list(items)
     items.sort(key=lambda m: (m['t'], M['priority'][m['key']] * -1, m['key']))
     def order(i):
         m = items[i]
@@ -403,15 +412,14 @@ def moments(res, history, runs, M, trip=None):
     for k in M['story_last']:  # the end of the trip, then the suggestion for tomorrow: outside story_max, at the end
         story += [i for i, m in enumerate(items) if m['key'] == k]
     share = next((i for i in rank if items[i]['key'] not in M['share_exclude']), None)
-    return {'moments': M['version'], 'items': items, 'story': story, 'share': share,
-            'theme': _theme(items, ds, M), 'history': newh}
+    return items, story, share
 
 
-def _theme(items, ds, M):
+def theme(items, descents, M):
     """The theme of the day, for the title of the story: progress (the first of a colour ever, or a record that is not
     speed or a day total), explore (3 new runs or more), endurance (a record of descents, drop or distance),
     favorite, easy (up to two descents), else steady. A speed record never sets the theme."""
-    if not ds:
+    if not descents:
         return None
     keys = [(m['key'], m['p']) for m in items]
     if any(k == 'first_color' and p['first_ever'] for k, p in keys) or \
@@ -423,7 +431,7 @@ def _theme(items, ds, M):
         return 'endurance'
     if any(k == 'favorite' for k, _ in keys):
         return 'favorite'
-    if len(ds) <= 2:
+    if descents <= 2:
         return 'easy'
     return 'steady'
 

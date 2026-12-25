@@ -15,6 +15,9 @@ import java.io.File
  * A saved moment speaks about one recording, and in the story it speaks about the whole day. So a "best of the day" is the best
  * of them all, once; a sum is of the whole date, from the results; and what was only true of one recording and cannot be said of
  * the date from what is saved is left out ([DROPPED]).
+ *
+ * [of] is a port of tools/dayrec/daymedia.py, where the rules are written, and a pure function: the files are read by [saved] and
+ * [rules], outside it. The cases are tools/fixtures/day-media.json.
  */
 internal object DateStory {
     /**
@@ -30,25 +33,34 @@ internal object DateStory {
     /** The numbers of the moments, as the engine has them. */
     fun rules(ctx: Context): JSONObject? = runCatching { JSONObject(ctx.assets.open("data/dayrec-params.json").bufferedReader().use { it.readText() }).getJSONObject("moments") }.getOrNull()
 
-    private class Of(val part: DateDay.Part, val key: String, val t: Long, val p: JSONObject)
+    private class Of(val id: String, val key: String, val t: Long, val p: JSONObject)
 
     private fun list(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }
     private fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
     private fun secs(s: JSONObject) = Math.rint((s.getLong("t1") - s.getLong("t0")) / 1000.0).toLong()
     private fun minutes(s: Double) = Math.rint(s / 60.0).toLong()
 
-    /** Null while the day is not [DateDay.ready], and when a recording of it has no saved moments (it was cut and not closed): "of the day" could be false. */
-    fun of(d: DateDay, M: JSONObject): StoryData? {
-        if (!d.ready || d.read.any { it.story == null }) return null
-        val all = d.read.flatMap { p -> p.story!!.items.map { Of(p, it.getString("key"), it.getLong("t"), it.getJSONObject("p")) } }
+    /** Whether film, story and share are offered: every recording is analysed or failed, none is being made, and there is a line to show. */
+    fun ready(inDay: List<DaysByDate.Rec>, numbers: DayScreen.Numbers?) =
+        DayScreen.whole(inDay) && inDay.none { it.state == DaysByDate.State.RUNNING } && numbers != null && !numbers.holeOnly
+
+    /**
+     * The story of the recordings [inDay] ([DayScreen.inDay]), from the analysis [results] and the [saved] moments by recording. Null
+     * while the date is not [ready], and when an analysed recording has no saved moments (it was cut and not closed): "of the
+     * day" could be false. A failed one has none and holds nothing.
+     */
+    fun of(inDay: List<DaysByDate.Rec>, results: Map<String, JSONObject>, saved: Map<String, StoryData?>, numbers: DayScreen.Numbers?, M: JSONObject): StoryData? {
+        val ids = inDay.filter { it.state == DaysByDate.State.OK }.map { it.id }
+        if (numbers == null || !ready(inDay, numbers) || ids.any { saved[it] == null }) return null
+        val all = ids.flatMap { id -> saved.getValue(id)!!.items.map { Of(id, it.getString("key"), it.getLong("t"), it.getJSONObject("p")) } }
         val by = all.groupBy { it.key }
         fun of(key: String) = by[key].orEmpty()
-        val segs = d.read.associateWith { p -> p.segs.groupBy { it.optString("type") } }
-        fun descents(p: DateDay.Part) = segs.getValue(p)["descent"].orEmpty()
-        fun queues(p: DateDay.Part) = segs.getValue(p)["stop"].orEmpty().filter { it.optString("kind") == "queue" }
-        val downs = d.read.flatMap(::descents)
-        val queueS = d.read.flatMap(::queues).map(::secs)
-        val end = d.day.summary.end
+        val segs = ids.associateWith { id -> DayScreen.segsOf(results.getValue(id)).groupBy { it.optString("type") } }
+        fun descents(id: String) = segs.getValue(id)["descent"].orEmpty()
+        fun queues(id: String) = segs.getValue(id)["stop"].orEmpty().filter { it.optString("kind") == "queue" }
+        val downs = ids.flatMap(::descents)
+        val queueS = ids.flatMap(::queues).map(::secs)
+        val end = inDay.maxOf { DayScreen.span(it).last }
         val out = ArrayList<Moments.Item>()
         fun add(x: Of, t: Long = x.t, change: JSONObject.() -> Unit = {}) { out += Moments.Item(x.key, t, JSONObject(x.p.toString()).apply(change)) }
 
@@ -57,10 +69,10 @@ internal object DateStory {
         of("all_color").distinctBy { it.p.getString("color") }.forEach { add(it) }
 
         // the best of the day, the first of equal ones, once
-        of("fastest").firstOrNull { it.part.rec.id == d.numbers!!.maxId }?.let { x ->
+        of("fastest").firstOrNull { it.id == numbers.maxId }?.let { x ->
             add(x) {
                 if (has("nth")) {
-                    val nth = getInt("nth") + d.read.takeWhile { it !== x.part }.sumOf { descents(it).size }
+                    val nth = getInt("nth") + ids.takeWhile { it != x.id }.sumOf { descents(it).size }
                     put("nth", nth).put("of", downs.size).put("when", if (2 * nth <= downs.size) "early" else "late")
                 }
             }
@@ -80,11 +92,11 @@ internal object DateStory {
 
         // the sums of the date
         of("drop_compare").firstOrNull()?.let { x ->
-            val drop = d.numbers!!.dropM; val lo = M.getJSONArray("drop_times").getDouble(0); val hi = M.getJSONArray("drop_times").getDouble(1)
+            val drop = numbers.dropM; val lo = M.getJSONArray("drop_times").getDouble(0); val hi = M.getJSONArray("drop_times").getDouble(1)
             list(M.getJSONArray("drop_refs")).firstOrNull { drop / it.getDouble("m") in lo..hi }?.let { r -> add(x, end) { put("ref", r.getString("id")).put("times", Math.rint(drop / r.getDouble("m") * 10) / 10).put("drop_m", drop) } }
         }
         of("time_split").firstOrNull()?.let { x ->
-            fun stat(k: String) = d.read.sumOf { it.result!!.optJSONObject("stats")?.optDouble(k, 0.0) ?: 0.0 }
+            fun stat(k: String) = ids.sumOf { results.getValue(it).optJSONObject("stats")?.optDouble(k, 0.0) ?: 0.0 }
             add(x, end) { put("ski", minutes(stat("ski_s"))).put("lift_min", minutes(stat("lift_s"))).put("queue", minutes(queueS.sum().toDouble())) }
         }
         // the favourite run, counted over the date
@@ -93,9 +105,9 @@ internal object DateStory {
         }
 
         // when the queues are short is known only when all of them are in one recording
-        val oneQueued = d.read.count { queues(it).isNotEmpty() } <= 1
+        val oneQueued = ids.count { queues(it).isNotEmpty() } <= 1
         if (oneQueued) of("queue_pattern").firstOrNull()?.let { add(it) }
-        // tomorrow: the last one said, if it is still true of the whole date
+        // tomorrow: the last one said, if it is still true of the whole date: no recording of it, so no later one, skied the run
         of("tomorrow").lastOrNull()?.let { x ->
             val done = downs.flatMap { s -> list(s.optJSONArray("legs")).flatMap { strings(it.optJSONArray("runs")) } }.toSet()
             val rides = segs.values.flatMap { it["lift"].orEmpty() }.filter { !it.isNull("name") }.groupingBy { it.optString("name") }.eachCount()

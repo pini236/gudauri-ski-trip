@@ -211,7 +211,7 @@ class DateDayTest {
     @Test fun theFilmHasNoTimeThatWasNotRecorded() {
         put("full_day", "2027-01-11T09:30"); put("queue_and_hut", "2027-01-11T17:00"); put("run_single", "2027-01-11T20:00")
         val d = open("2027-01-11"); val film = d.film
-        assertEquals("a minute, as of one recording", 60_000f, film.length, 60f)
+        assertEquals("a minute, as of one recording", 60_000f, film.length, 0f)
         val seams = d.pieces.filter { it.seam }; assertEquals(2, seams.size)
         var last = Long.MIN_VALUE; val seen = HashSet<Int>()
         for (i in 0..60_000 step 4) {
@@ -224,8 +224,6 @@ class DateDayTest {
         assertEquals(d.paint.t0, film.at(0f)); assertEquals(d.paint.t1, film.at(film.length), 1_000L)
         // a drag onto a seam is the end of the recording before it
         for (s in seams) assertEquals(film.of(s.from), film.of((s.from + s.to) / 2), 20f)
-        // the same film as of one recording where there is no seam at all
-        assertEquals(DayPaint.film(d.parts[0].paint, 0L).ms.toList(), DayPaint.film(d.parts[0].paint, 0L, skip = emptyList()).ms.toList())
     }
     private fun assertEquals(want: Long, got: Long, off: Long) = assertTrue("$want: $got", got in want - off..want + off)
 
@@ -285,6 +283,9 @@ class DateDayTest {
         open("2027-01-13", waiting = setOf(b)).none("one waits for its analysis")
         open("2027-01-13", running = b).none("one is being recorded")
         open("2027-01-13", waiting = setOf(a, b)).none("nothing is analysed")
+        // one that failed holds nothing: the film and the story of the rest
+        val f = DateDay("2027-01-13", DateDay.files(tmp.root, "2027-01-13").map { DateDay.part(it, if (it == a) result(a) else null, false, false, 2, terrain::elev) }, paramsJson.getJSONObject("moments"))
+        assertEquals(DaysByDate.State.FAILED, f.recs[1].state); assertTrue(f.ready); assertTrue(f.film.length > 0f); assertEquals(saved(a).items.size, f.story!!.items.size + saved(a).items.count { DateStory.DROPPED.contains(it.getString("key")) })
         // analysed, but with no saved moments (it was cut and not closed): the film, and no story
         DayAnalysis.write(analyzer, p.analysis, b)
         val d = open("2027-01-13"); assertTrue(d.ready); assertNull(d.story); assertTrue(d.film.length > 0f)
@@ -294,7 +295,7 @@ class DateDayTest {
     /** The counters of the moments run once, where a recording is saved: never where a date is shown. */
     @Test fun noCodeOfADateRunsTheCounters() {
         val call = Regex("""MomentsStore\s*\.\s*(apply|clear|history)|Moments\s*\.\s*(moments|update|emptyHistory)\b|DayAnalysis\s*\.\s*ensure|\bensure\(""")
-        for (n in listOf("DateDay", "DateDayUi", "DateStory", "DateMedia", "DayScreen", "DaysByDate", "DayStory", "DayShare")) {
+        for (n in listOf("DateDay", "DateDayUi", "DateStory", "DateFilm", "DateMedia", "DayScreen", "DaysByDate", "DayStory", "DayShare")) {
             val code = File("src/main/java/io/github/pini236/skiapp/redesign/$n.kt").readLines().filterNot { l -> l.trim().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/**") } }.joinToString("\n")
             assertNull("$n.kt", call.find(code)?.value)
         }
@@ -309,7 +310,7 @@ class DateDayTest {
     @Test fun sixRecordingsKeepOneDaysPoints() {
         for (h in 3..18 step 3) put("full_day", "2027-01-14T%02d:00".format(h))
         val d = open("2027-01-14")
-        assertEquals(60_000f, d.film.length, 200f); assertTrue(d.paint.points <= DayPaint.MAX_POINTS)
+        assertEquals(60_000f, d.film.length, 0f); assertTrue(d.paint.points <= DayPaint.MAX_POINTS)
         assertEquals(1, d.story!!.of("fastest").size); assertEquals(6 * d.parts[0].rec.descents, d.story!!.of("fastest").single().getInt("of"))
         d.story!!.of("favorite").singleOrNull()?.let { assertEquals(0, it.getInt("n") % 6) }
     }

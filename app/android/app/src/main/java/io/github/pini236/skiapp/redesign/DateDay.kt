@@ -32,10 +32,11 @@ internal class DateDay(val date: String, all: List<Part>, private val rules: JSO
     /** The analysed ones. */
     val read = parts.filter { it.day != null }
     /** Null: nothing of the date is analysed. */
-    val numbers = DayScreen.numbers(recs, read.associate { it.rec.id to it.result!! })
+    private val results = read.associate { it.rec.id to it.result!! }
+    val numbers = DayScreen.numbers(recs, results)
     val whole = DayScreen.whole(recs)
-    /** One that is being recorded now is not a finished day either (DD65). */
-    val ready = whole && recs.none { it.state == DaysByDate.State.RUNNING } && numbers != null && !numbers.holeOnly
+    /** One that is being recorded now is not a finished day either (DD65); one that failed holds nothing. */
+    val ready = DateStory.ready(recs, numbers)
     val pieces = DayScreen.chart(recs)
 
     /**
@@ -61,9 +62,9 @@ internal class DateDay(val date: String, all: List<Part>, private val rules: JSO
     }
 
     /** "The day in a minute" over all the recordings, without the time between them. */
-    val film: DayPaint.Film by lazy { DayPaint.film(paint, numbers?.maxAt, skip = pieces.filter { it.seam }.map { longArrayOf(it.from, it.to) }) }
+    val film: DayPaint.Film by lazy { DateFilm.of(pieces, results, numbers?.maxAt) }
     /** One story of the date; null when it cannot be told ([DateStory.of]). */
-    val story: StoryData? by lazy { rules?.let { DateStory.of(this, it) } }
+    val story: StoryData? by lazy { rules?.let { DateStory.of(recs, results, read.associate { p -> p.rec.id to p.story }, numbers, it) } }
     /** The off-piste stretches of every recording: never drawn in what is shared. */
     val hide: List<LongArray> by lazy { offPiste(read.flatMap { it.segs }) }
     /** The time zone of the recording that [t] is in. */

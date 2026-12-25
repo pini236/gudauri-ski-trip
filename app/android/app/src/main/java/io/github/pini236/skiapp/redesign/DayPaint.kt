@@ -108,13 +108,12 @@ object DayPaint {
      * "The day in a minute" (board L08): the film's clock. The day runs in about [seconds]; a second of a descent counts
      * once, any other second (a ride, a stop) a quarter, and the [slow] seconds around the top speed three times, so the
      * rides pass quickly and the film lingers at "here you flew". Returns, for each second of the day from [Day.t0], the
-     * film's time in ms; [at] reads it back. [skip]: stretches [t0, t1] that take no time in the film (between two recordings
-     * of a date nothing was recorded); it goes from the second before one straight to the second after it.
+     * film's time in ms; [at] reads it back.
      */
-    class Film(val t0: Long, val ms: FloatArray) {
+    open class Film(val t0: Long, val ms: FloatArray) {
         val length get() = ms.lastOrNull() ?: 0f
         /** The day's time at film time [f] (ms). */
-        fun at(f: Float): Long {
+        open fun at(f: Float): Long {
             if (ms.isEmpty()) return t0
             var lo = 0; var hi = ms.size - 1
             if (f <= 0f) return t0; if (f >= ms[hi]) return t0 + hi * 1000L
@@ -123,11 +122,11 @@ object DayPaint {
             return t0 + ((lo + k) * 1000).toLong()
         }
         /** The film time at the day's time [t]. */
-        fun of(t: Long): Float { val s = ((t - t0) / 1000f).coerceIn(0f, (ms.size - 1).toFloat()); val i = s.toInt().coerceAtMost(ms.size - 2).coerceAtLeast(0)
+        open fun of(t: Long): Float { val s = ((t - t0) / 1000f).coerceIn(0f, (ms.size - 1).toFloat()); val i = s.toInt().coerceAtMost(ms.size - 2).coerceAtLeast(0)
             return if (ms.size < 2) 0f else ms[i] + (ms[i + 1] - ms[i]) * (s - i) }
     }
 
-    fun film(d: Day, maxAt: Long?, seconds: Float = 60f, slow: Long = 6_000L, skip: List<LongArray> = emptyList()): Film {
+    fun film(d: Day, maxAt: Long?, seconds: Float = 60f, slow: Long = 6_000L): Film {
         if (d.t1 <= d.t0) return Film(d.t0, floatArrayOf(0f))
         val n = ((d.t1 - d.t0) / 1000L).toInt() + 1
         val w = FloatArray(n) { .25f }
@@ -136,7 +135,6 @@ object DayPaint {
             for (k in a until minOf(b, n)) w[k] = 1f
         }
         if (maxAt != null) for (k in 0 until n) if (kotlin.math.abs(d.t0 + k * 1000L - maxAt) <= slow) w[k] = 3f
-        for ((a, b) in skip) for (k in ((a - d.t0) / 1000L).toInt().coerceAtLeast(0) until minOf(n.toLong(), (b - d.t0 + 999L) / 1000L).toInt()) w[k] = 0f
         // n seconds make n - 1 steps, so the last second's weight has nothing after it
         var sum = 0f; for (k in 0 until n - 1) sum += w[k]
         if (sum <= 0f) return Film(d.t0, FloatArray(n))
