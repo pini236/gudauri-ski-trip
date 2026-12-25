@@ -86,7 +86,7 @@ def setup(g):
              col('2. עדכון, למי שכבר אישר מיקום', 'פעם אחת, בפתיחה הראשונה של הגרסה החדשה. לא מתחילה כאן הקלטה.', ph_(up=True), w),
              col('3. מי שלא אישר', 'הכרטיס עולה בתחילת כל הקלטה, עד שמאשרים. שני הכפתורים מתחילים להקליט.', ph_(up='rec'), w),
              col('4. אחרי האישור', 'הכרטיס לא חוזר. נגיעה בכפתור ההקלטה מתחילה מיד, כמו היום.', im('real-and-search', w), w)]
-        q = '<div class="q" style="flex: 1"><h3>בלי אישור</h3><p class="cap">ההקלטה עובדת כרגיל ונשמרת רק בטלפון. שום דבר לא נשלח, והכרטיס לא עולה באמצע הקלטה.</p><p class="cap"><b>סגירת הכרטיס (החלקה או חזרה):</b> לא מתחילה הקלטה, והכרטיס יעלה בפעם הבאה. <b>החלטת המנהל, פיני רואה.</b></p></div>'
+        q = '<div class="q" style="flex: 1"><h3>בלי אישור</h3><p class="cap">ההקלטה עובדת כרגיל ונשמרת רק בטלפון. שום דבר לא נשלח, והכרטיס לא עולה באמצע הקלטה.</p><p class="cap"><b>סגירת הכרטיס לפני הקלטה (החלקה או חזרה):</b> כמו ״להקליט רק בטלפון״. בכרטיס של העדכון (2) היא רק סוגרת.</p></div>'
         q += '<div class="q" style="flex: 1"><h3>אחרי אישור</h3><p class="cap">נשלחות רק הקלטות שהתחילו אחרי האישור. ימים קודמים נשארים בטלפון. הכרטיס יעלה שוב רק אם השורה או הנתונים שנשלחים ישתנו, או אחרי התקנה מחדש.</p></div>'
         return '<div class="W" dir="rtl" style="width: 1700px; height: 1250px"><h2 style="margin-bottom: 14px">מתי הכרטיס מופיע: אחרי שמאשרים הוא לא חוזר</h2><div style="display: flex; gap: 50px">%s</div><div style="display: flex; gap: 30px; margin-top: 26px">%s</div></div>' % (''.join(c), q)
     def dd78():
@@ -105,7 +105,7 @@ def setup(g):
     def dd86():
         a = P('a'); w = 360; k = w / AW; nm = dict(he='עברית', en='English', ru='Русский', ka='ქართული')
         r = ''.join('<tr><td><b>%s</b></td>%s</tr>' % (nm[l], ''.join('<td dir="%s">%s</td>' % ('rtl' if l == 'he' else 'ltr', v[l]) for v in (PH, PH2))) for l in nm)
-        q = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px"><div class="q"><h3>למה צריך כפתור שני</h3><p class="cap">בכרטיס שאושר מי שלא רוצה לאשר לא יכול להקליט. לפי האדריכל אסור לחסום את ההקלטה עד שמאשרים.</p><p class="cap">הכפתור החדש מחליף את ״לא עכשיו״. כדי לא להקליט בכלל סוגרים את הכרטיס.</p></div><div class="q" style="border: 2px dashed #B45F06; background: #FFF8EC"><h3>לאישור של פיני: מה כתוב על הכפתור</h3><table><tr><th></th><th>א. מומלץ</th><th>ב.</th></tr>%s</table><p class="k">התרגומים עוד לא נקראו בידי דובר.</p></div></div>' % r
+        q = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px"><div class="q"><h3>למה צריך כפתור שני</h3><p class="cap">בכרטיס שאושר מי שלא רוצה לאשר לא יכול להקליט. לפי האדריכל אסור לחסום את ההקלטה עד שמאשרים.</p><p class="cap">הכפתור החדש מחליף את ״לא עכשיו״. גם סגירת הכרטיס מתחילה להקליט, רק בטלפון.</p></div><div class="q" style="border: 2px dashed #B45F06; background: #FFF8EC"><h3>לאישור של פיני: מה כתוב על הכפתור</h3><table><tr><th></th><th>א. מומלץ</th><th>ב.</th></tr>%s</table><p class="k">התרגומים עוד לא נקראו בידי דובר.</p></div></div>' % r
         return '<div class="W" dir="rtl" style="width: 1500px; height: 1060px"><h2 style="margin-bottom: 14px">הכרטיס הראשון: אפשר להקליט גם בלי לאשר</h2><div style="display: flex; gap: 50px">%s%s%s</div></div>' % (
             col('הכרטיס שאישרת', '״לא עכשיו״ סוגר בלי להקליט.', scale(phone(a, old=True), AW, AH, k), w), col('ההצעה', '״להקליט רק בטלפון״ מתחיל להקליט, ולא שולח כלום.', scale(phone(a), AW, AH, k), w), q)
     def dd85():
