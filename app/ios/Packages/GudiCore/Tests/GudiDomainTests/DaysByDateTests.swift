@@ -54,7 +54,7 @@ final class DaysByDateTests: XCTestCase {
                     XCTAssertEqual(g.cutAt, i64(w["cut_at"]), at)
                     var opened: String?
                     DaysByDate.open(g) { opened = $0.id }
-                    XCTAssertEqual(opened, g.recs[0].id, "\(at) opens its first recording until step B")
+                    XCTAssertEqual(opened, (g.recs.first { $0.state != .ok || DaysByDate.counts($0) } ?? g.recs[0]).id, "\(at) opens by the first that is in its day")
                 }
                 let t = DaysByDate.trip(recs), w = c["trip"] as! [String: Any]
                 XCTAssertEqual(t.days, RulesFixture.int(w["days"]), n); XCTAssertEqual(t.dates, w["dates"] as! [String], n)

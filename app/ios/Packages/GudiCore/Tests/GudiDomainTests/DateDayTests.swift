@@ -1,0 +1,214 @@
+import XCTest
+import GudiData
+@testable import GudiDomain
+
+/// The day of a date from the files of a phone (step B). The rules alone are in `DayScreenTests`. Synthetic recordings only.
+/// Android's `DateDayTest`.
+final class DateDayTests: XCTestCase {
+    private typealias TL = DayRec.DayTimelineRules
+    private var dir: URL!
+    private static let site: (terrain: Terrain, runs: RunsAndLifts, net: DayRec.Net, params: DayRec.Params) = {
+        func d(_ p: String) -> Data { try! Data(contentsOf: Repo.root.appendingPathComponent(p)) }
+        let t = try! Terrain.parse(d("site/data/terrain.json")), p = try! DayRec.Params(d("tools/fixtures/dayrec-params.json"))
+        return (t, try! RunsAndLifts.decode(d("site/data/runs-and-lifts.json")), try! DayRec.Net(runsAndLifts: d("site/data/runs-and-lifts.json"), terrain: t, params: p), p)
+    }()
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("dateday-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+    override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+    // MARK: a phone
+
+    private static func log(_ name: String) throws -> DayJournal.Day {
+        try XCTUnwrap(DayJournal.read(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-logs/\(name).jsonl"))))
+    }
+
+    /// The reference's log moved to a time, analysed by the app's own analyser, and its moments counted, as when a recording ends.
+    @discardableResult
+    private func put(_ name: String, _ day: Int, _ h: Int, _ m: Int = 0, tz: String = "Asia/Tbilisi", cut: Bool = false, analysed: Bool = true) throws -> DayStore.Entry {
+        let off = TimeZone(identifier: tz)!.secondsFromGMT(for: Date(timeIntervalSince1970: Double(Day(2027, 1, day)!.epochDay) * 86_400))
+        let start = Int64(Day(2027, 1, day)!.epochDay) * 86_400_000 + Int64(h * 60 + m) * 60_000 - Int64(off) * 1000
+        var d = try Self.log(name)
+        let by = start - d.header.start
+        d.header.start = start; d.header.tz = tz
+        var out = DayJournal.encode(.header(d.header))
+        for var p in d.points { p.t += by; out.append(DayJournal.encode(.point(p))) }
+        if !cut { out.append(DayJournal.encode(.event(.init(.stop, t: (d.points.last?.t ?? 0) + by, reason: "user")))) }
+        try out.write(to: dir.appendingPathComponent("\(start).jsonl"))
+        let e = try XCTUnwrap(DayStore(dir: dir).days().first { $0.start == start })
+        if analysed {
+            try JSONEncoder().encode(final(name, by)).write(to: dir.appendingPathComponent("\(start).json"))
+            XCTAssertTrue(book().count(e, skiDays: Day(2027, 1, 11)!...Day(2027, 1, 14)!))
+        }
+        return e
+    }
+    /// Each log is analysed once; the times of the result are moved with the log's.
+    nonisolated(unsafe) private static var finals: [String: Data] = [:]
+    private func final(_ name: String, _ by: Int64) throws -> DayRec.Analysis {
+        let d = try Self.finals[name] ?? JSONEncoder().encode(DayRec.Analyzer(net: Self.site.net, params: Self.site.params).final(Self.log(name), holes: true))
+        Self.finals[name] = d
+        func moved(_ x: Any, _ k: String = "") -> Any {
+            if let o = x as? [String: Any] { return Dictionary(uniqueKeysWithValues: o.map { ($0.key, moved($0.value, $0.key)) }) }
+            if let a = x as? [Any] { return a.map { moved($0) } }
+            if ["t", "t0", "t1", "start", "end"].contains(k), let n = x as? NSNumber { return NSNumber(value: n.int64Value + by) }
+            return x
+        }
+        return try JSONDecoder().decode(DayRec.Analysis.self, from: JSONSerialization.data(withJSONObject: moved(JSONSerialization.jsonObject(with: d))))
+    }
+    private static func saved(_ e: DayStore.Entry) -> DayRec.Analysis? {
+        (try? Data(contentsOf: e.url.deletingPathExtension().appendingPathExtension("json"))).flatMap { try? JSONDecoder().decode(DayRec.Analysis.self, from: $0) }
+    }
+    private func book() -> MomentsBook { MomentsBook(dir: dir, runs: Self.site.net.runs, config: Self.site.params.moments!, result: Self.saved) }
+
+    private func open(_ date: String, running: DayStore.Entry? = nil) async -> DateDay {
+        let t = Self.site.terrain
+        return await DateDay.load(date, DateDay.entries(dir, date: date), running: running?.start, result: { Self.saved($0) }, elev: { t.elev($0, $1) })
+    }
+    private func rows(_ d: DateDay) -> [DayScreen.Row] { d.rows(runs: Self.site.runs, places: []).flatMap(\.rows) }
+    private func disk() throws -> [String: Data] {
+        try Dictionary(uniqueKeysWithValues: FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).map { ($0.lastPathComponent, try Data(contentsOf: $0)) })
+    }
+
+    // MARK: one recording: today's page
+
+    private func text(_ r: TL.Row) -> String {
+        switch r {
+        case .lift(let t, let n, let k, let m, let rise, let q): return "\(t) lift \(n) \(k ?? "-") \(m) \(rise ?? -1) queue \(q)"
+        case .queue(let t, let m): return "\(t) queue \(m)"
+        case .walk(let t, let d): return "\(t) walk \(d)"
+        case .rest(let t, let m, let k): return "\(t) break \(m) \(k)"
+        case .descent(let d, let stops, let top, let gap):
+            return "\(d.t0) descent \(d.t1) \(d.runs.joined(separator: ",")) \(d.distM) \(d.dropM) \(d.maxKmh ?? -1) stops \(stops) top \(top) gap \(gap ?? -1) hole \(d.gap) \(d.holeMinutes)"
+        }
+    }
+
+    /// What today's page of a recording is made of: the numbers, the timeline's rows, the story's moments, the lines and the summary it shares.
+    private func page(_ e: DayStore.Entry, _ rowsOf: (DayRec.DayModel.Day, [DayRec.Segment], DayPaint.Day) -> [TL.Row], _ paintOf: (DayJournal.Day, [DayRec.Segment]) -> DayPaint.Day) throws -> String {
+        let r = try XCTUnwrap(Self.saved(e)), day = DayRec.DayModel.build(r, zone: TimeZone(identifier: "Asia/Tbilisi")!)
+        let paint = paintOf(try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url))), r.segments), s = day.summary
+        var out = ["numbers \(s.start) \(s.end) \(s.descents) \(s.lifts) \(s.dropM) \(s.distM) \(s.maxKmh ?? -1) \(s.maxAt ?? -1) hours \(TL.hours(startMs: s.start, endMs: s.end))"]
+        out += rowsOf(day, r.segments, paint).map(text)
+        let m = try XCTUnwrap(book().story(e, sample: false, skiDays: Day(2027, 1, 11)!...Day(2027, 1, 14)!))
+        let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys]
+        out.append("story " + String(decoding: try enc.encode(m), as: UTF8.self))
+        let sum = paint.lines.reduce(Float(0)) { $1.xy.reduce($0, +) }
+        out.append("share lines \(paint.lines.count) lifts \(paint.lifts.count) points \(paint.points) sum \(Int(sum)) track \(paint.track.t.count) \(paint.t0) \(paint.t1)")
+        return out.joined(separator: "\n") + "\n"
+    }
+
+    /// day-page-golden.txt was written by the page's code as it was before the rows moved out of `DayRidgePage` (25.12.2026), over
+    /// the example day (`full_day`) and two more reference logs.
+    func testOneRecordingIsTheSamePage() async throws {
+        var got = ""
+        for (n, d, h, m) in [("full_day", 11, 9, 30), ("queue_and_hut", 12, 10, 0), ("run_short_stop", 13, 23, 58)] {
+            let e = try put(n, d, h, m)
+            let alone = await open("2027-01-\(d)")
+            XCTAssertEqual(alone.page, .one, n)
+            got += "== \(n)\n" + (try page(e, { TL.rows(day: $0, segs: $1, paint: $2, runs: Self.site.runs, places: [], topAt: $0.summary.maxAt) }, { DayPaint.of($0, segments: $1) }))
+        }
+        let golden = Repo.root.appendingPathComponent("app/ios/Packages/GudiCore/Tests/GudiDomainTests/Golden/day-page-golden.txt")
+        XCTAssertEqual(got.split(separator: "\n"), try String(contentsOf: golden, encoding: .utf8).split(separator: "\n"))
+    }
+
+    // MARK: several
+
+    func testTheDayIsReadAndNothingIsWritten() async throws {
+        let a = try put("full_day", 11, 9, 30), b = try put("queue_and_hut", 11, 17)
+        let before = try disk()
+        XCTAssertNotNil(before[MomentsBook.historyFile]); XCTAssertNotNil(before["\(a.start).moments.json"])
+        for _ in 0..<2 {
+            let d = await open("2027-01-11"), all = rows(d), n = try XCTUnwrap(d.numbers)
+            XCTAssertEqual(d.page, .merged); XCTAssertTrue(d.ready)
+            let ra = Self.saved(a)!.stats!, rb = Self.saved(b)!.stats!
+            XCTAssertEqual(n.descents, ra.descents + rb.descents); XCTAssertEqual(n.dropM, ra.dropM + rb.dropM, accuracy: 0.01)
+            // no line of one recording reaches into the other
+            let end = DayScreen.span(d.recs[0]).to, next = DayScreen.span(d.recs[1]).from
+            XCTAssertTrue(d.paint.lines.allSatisfy { $0.t.last! <= end || $0.t.first! >= next })
+            XCTAssertEqual(d.paint.track.t, d.paint.track.t.sorted()); XCTAssertNotNil(d.paint.track.at(n.maxAt!))
+            XCTAssertEqual(all.filter { if case .own(_, .descent(_, _, true, _)) = $0 { return true }; return false }.count, 1, "one top speed")
+            XCTAssertEqual(all.filter { if case .seam = $0 { return true }; return false }.count, 1)
+        }
+        XCTAssertEqual(try disk(), before, "opening a day, twice, changes no file: not the moments, not their counters")
+    }
+
+    func testARecordingDeleted() async throws {
+        let a = try put("run_single", 12, 9), b = try put("full_day", 12, 10, 30), c = try put("queue_and_hut", 12, 17, 30)
+        let up = DayUploadStore(dir: dir)
+        var mark = DayUploadStore.Mark(); mark.begun = true
+        XCTAssertTrue(up.save(mark, b.start)); XCTAssertTrue(up.save(.init(), c.start))
+        let three = await open("2027-01-12"), before = try disk()
+        RecordingDelete.delete(b.start, dir: dir)
+        let after = try disk()
+        XCTAssertFalse(after.keys.contains { $0.hasPrefix("\(b.start)") }, "nothing is left of it")
+        XCTAssertEqual(up.pendingDeletes(), [mark.recId], "its row on the server, and only its")
+        XCTAssertEqual(after.filter { $0.key != "upload-deletes.json" }, before.filter { !$0.key.hasPrefix("\(b.start)") }, "nothing else is written")
+        // put together again from what is left: the same as read afresh
+        let two = three.without(b.start.description), fresh = await open("2027-01-12")
+        XCTAssertEqual(two.recs.map(\.id), [a, c].map { String($0.start) }); XCTAssertEqual(two.page, .merged)
+        XCTAssertEqual(two.numbers, fresh.numbers); XCTAssertEqual(rows(two), rows(fresh)); XCTAssertEqual(two.pieces, fresh.pieces)
+        XCTAssertLessThan(two.numbers!.descents, three.numbers!.descents)
+        let one = two.without(String(a.start))
+        XCTAssertEqual(one.page, .one); XCTAssertEqual(one.without(String(c.start)).page, .closed)
+        RecordingDelete.delete(b.start, dir: dir)
+        XCTAssertEqual(try disk(), after, "twice is harmless")
+    }
+
+    func testOneThatIsNotAnalysed() async throws {
+        let a = try put("full_day", 13, 9, 30), b = try put("run_single", 13, 17, analysed: false)
+        let failed = await open("2027-01-13")
+        XCTAssertEqual(failed.recs.map(\.state), [.ok, .failed]); XCTAssertTrue(failed.whole)
+        XCTAssertEqual(failed.numbers?.descents, Self.saved(a)!.stats!.descents)
+        // being recorded: its beginning only, and it was not analysed here
+        let now = await open("2027-01-13", running: b)
+        guard case .unread(let u)? = rows(now).last else { return XCTFail("no row") }
+        XCTAssertEqual(u.rec.state, .running); XCTAssertNil(u.to); XCTAssertTrue(now.whole)
+        XCTAssertNil(Self.saved(b))
+        // nothing of the date is analysed: no number at all
+        _ = try put("run_single", 14, 9, analysed: false); _ = try put("run_single", 14, 12, analysed: false)
+        let none = await open("2027-01-14")
+        XCTAssertNil(none.numbers); XCTAssertEqual(none.paint.points, 0); XCTAssertTrue(none.pieces.isEmpty); XCTAssertEqual(rows(none).filter { if case .unread = $0 { return true }; return false }.count, 2)
+    }
+
+    /// Collects what happens, from the loader's closures.
+    private final class Log: @unchecked Sendable {
+        private let lock = NSLock(); private var xs: [String] = []
+        func add(_ s: String) { lock.withLock { xs.append(s) } }
+        var all: [String] { lock.withLock { xs } }
+    }
+
+    /// One recording after another, and while it is slow the day so far is shown, the rest waiting in their places (DD65).
+    func testTheyAreReadOneAtATimeAndShownAsTheyCome() async throws {
+        for h in [9, 12, 15] { try put("run_single", 11, h) }
+        let es = DateDay.entries(dir, date: "2027-01-11"), log = Log(), t = Self.site.terrain
+        @Sendable func n(_ s: Int64) -> Int { es.firstIndex { $0.start == s }! }
+        let d = await DateDay.load("2027-01-11", es, running: nil, slowMs: 0, result: { log.add("result \(n($0.start))"); return Self.saved($0) }, elev: { t.elev($0, $1) },
+                                   journal: { u in log.add("read \(n(Int64(u.deletingPathExtension().lastPathComponent)!))"); return (try? Data(contentsOf: u)).flatMap(DayJournal.read) },
+                                   soon: { d in log.add("show " + d.recs.map(\.state.rawValue).joined(separator: " ") + " \(d.whole) \(d.numbers?.descents ?? -1)") })
+        XCTAssertEqual(log.all, ["result 0", "read 0", "read 1", "read 2", "show ok pending pending false 1", "result 1", "read 1", "show ok ok pending false 2", "result 2", "read 2"])
+        XCTAssertEqual(d.recs.map(\.state), [.ok, .ok, .ok]); XCTAssertTrue(d.whole)
+    }
+
+    func testSixRecordingsDrawNoMoreThanOne() async throws {
+        for h in stride(from: 8, through: 18, by: 2) { try put("full_day", 14, h) }
+        let d = await open("2027-01-14")
+        XCTAssertEqual(d.parts.count, 6)
+        XCTAssertLessThanOrEqual(d.paint.points, DayPaint.maxPoints); XCTAssertLessThanOrEqual(d.paint.track.t.count, 6 * (DayPaint.trackMax + 1))
+        XCTAssertEqual(d.numbers?.descents, 6 * d.parts[0].rec.descents)
+    }
+
+    /// The day began before the flight: its hours are of its own zone, and the time between them is the real one.
+    func testTwoTimeZones() async throws {
+        try put("run_single", 10, 10, tz: "Asia/Jerusalem"); try put("run_single", 10, 18)
+        let d = await open("2027-01-10")
+        XCTAssertEqual(d.recs.map(\.tz), ["Asia/Jerusalem", "Asia/Tbilisi"])
+        let seams = rows(d).compactMap { r -> DayScreen.Seam? in if case .seam(let s) = r { return s }; return nil }
+        XCTAssertEqual(seams.count, 1)
+        let a = DayScreen.span(d.recs[0]), b = DayScreen.span(d.recs[1])
+        XCTAssertEqual(seams[0].minutes, Int((b.from - a.to + 30_000) / 60_000))
+        func min(_ s: String) -> Int { let p = s.split(separator: ":").map { Int($0)! }; return p[0] * 60 + p[1] }
+        XCTAssertEqual(Double(min(seams[0].to) - min(seams[0].at) - seams[0].minutes), 120, accuracy: 1, "the clock moves two hours")
+        XCTAssertEqual(d.pieces.first(where: \.seam)?.minutes, seams[0].minutes)
+    }
+}
