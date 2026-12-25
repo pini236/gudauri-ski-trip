@@ -21,9 +21,9 @@ Standing rule from the same message: any question or decision that needs Pini is
 | A11 | Khada and the old Snow Park chair stay on the map until removal is certain. MTA's inventory lists no Khada lift; OSM still draws both. Removal is his call | Keep until certain | They stay. |
 | A12 | **CLOSED (DECISIONS 17.6):** fixed on the server 21.12, no board needed. | n/a | n/a |
 | A13 | **CLOSED (DECISIONS 17.9):** decided 31.10.2026 (insights voice). | n/a | n/a |
-| A14 | ru and ka texts (days list, privacy, screens) are unread by a speaker. Is there a reader? | Find one | Ships unread. |
+| A14 | **CLOSED (DECISIONS 24):** ru and ka texts approved as they are, no speaker read them, no reader is sought. | n/a | n/a |
 | A16 | **ANSWERED 25.12 06:21Z (DECISIONS 18):** a recording that starts after 00:00 belongs to the new day; one that starts before midnight and ends after belongs to the previous day, with what is after midnight shown last. The "Night" label was not decided by him; the team decides (no new label for now) | done: fix in both day pages | n/a |
-| A17 | End screen of the example day: a small "Example" tag and the length shown 3:28:18 where the design shows 3:05 (hours and minutes). Reported by the builders, not seen by the manager on a phone | Follow the design, no tag, hours and minutes | Stays as built. |
+| A17 | **CLOSED (DECISIONS 24):** he did not understand the question and neither approved nor declined; the approved boards already draw the end screen with no "Example" tag at the top and the length without seconds, so both phones are fitted to the boards (the manager's reading, not his approval); the tag on the example day's own card stays. Small fix attached to the next lane that touches the end screen. | Fit to boards | n/a |
 | A18 | ANSWERED 25.12 08:32 Israel (DECISIONS 19): iPhone "delete everything" waits until the current round of fixes closes (next item after the round, not "after the trip"). Builder findings are in `docs/ROADMAP.md` | Answered | Closed. |
 | A19 | Found by reading (not reproduced): Android `DayStore.deleteAll()` (`DayLog.kt:239`, called from `DayList.kt:316`) deletes every day file including a recording in progress. User-initiated, two taps. Cheapest guard: hide the line while recording, in `DayList.kt` (no recorder file) | Fix in a small Android commit, separate from the iPhone button | Stays. |
 | A20 | ANSWERED 25.12 08:33 Israel (DECISIONS 20): the iPhone day-screen mountain waits until the current round of fixes closes, second after "delete everything"; both are in `docs/ROADMAP.md`, "Right after the current round of fixes" | Answered | Closed. |
@@ -62,5 +62,5 @@ Older items from earlier rounds stay in `docs/STATUS.md`, "Everything waiting fo
 - A10: the phone test before the flight is theirs. The manager gives exact steps when a build exists.
 - A12: closed. The server fix of 21.12 made the status job run all day, so the "opening was planned" text stays only when there is no fresh report. Reopen only on evidence that users still see it.
 - A13: closed, stale: Pini chose the insights voice on 31.10.2026.
-- A14: unclear end of his message; the sending session confirms with him. Stays open.
+- A14: closed 25.12 06:42Z (DECISIONS 24): ru and ka approved as they are.
 - A8, A9: he does the Apple and Google Play consoles himself and asked for a detailed Hebrew step-by-step guide for each question: `docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md` (written 25.12.2026, not checked against the consoles; open: Fitness label, the card line, Apple age answer for location sharing is YES now).

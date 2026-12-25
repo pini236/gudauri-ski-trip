@@ -299,3 +299,11 @@ Final text (he): `נתוני הגלישה לפי המיקום נשמרים אצ�
 - Rule 7: a visible change goes on the design canvas first; the days designer draws the recording card with the line (he, en, ru, ka, normal and large text, the link) and Pini sees the exact board before any code. Then one lane: Android adds the key to `i18n/strings.json` and the card, the iPhone follows; both phones with the same version. Not built.
 - WAITING A7 is closed as to wording; the remaining steps are the board and the build.
 
+
+## 24. ru and ka texts approved as they are (A14); the end screen follows the approved boards (A17), 25.12.2026 08:42 Israel time (06:42Z; relayed by the data session, cited tag, answering the sending session's two questions of 06:41Z)
+
+His words: `מאשר את הנוסחים ולא הבנתי את השאלה הראשוננ` ("I approve the texts, and I did not understand the first question").
+
+- **A14 closed.** The Russian and Georgian texts are approved as they are. He knows no speaker of either language read them; no reader is sought. Shipped unread, as before.
+- **A17: he did not understand the question and neither approved nor declined.** The sending session's reasoning, which the manager adopts as a reading, not as his approval: the approved boards already draw the end screen without an "Example" tag at the top and with the length as hours and minutes without seconds (3:05 style, so 3:28, not 3:28:18). By his rule of 08:09 ("what follows from what was already approved, the team decides"), both phones are fitted to the boards and he is not asked again. The tag on the example day's own card stays.
+- Owner: a small fix on the next lane that touches the end screen anyway (Android: the lane that touches `EmptyEnd.kt` or the end screens; iPhone: the lane that touches `DayEndViews.swift`). Not a separate session, not a separate build. Not built.
