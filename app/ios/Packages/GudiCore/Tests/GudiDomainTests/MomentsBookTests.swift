@@ -96,6 +96,19 @@ final class MomentsBookTests: XCTestCase {
         XCTAssertEqual(trip(try show(ms(14, 9)))?["days"], .num(2))
     }
 
+    /// The book asks the journal itself where it was: a day with no reading in Gudauri is counted, and sets no best.
+    func testARecordingOutsideGudauriSetsNoBest() throws {
+        try record(ms(11, 9), "run_single"); try pass(ski(11, 14))
+        let best = try XCTUnwrap(MomentsBook.history(dir)).best
+        XCTAssertFalse(best.isEmpty)
+        try record(ms(12, 9), "full_day", inside: false); try pass(ski(11, 14))
+        let after = try XCTUnwrap(MomentsBook.history(dir))
+        XCTAssertEqual(after.best, best); XCTAssertEqual(after.days, 2)
+        try record(ms(13, 9), "full_day"); try pass(ski(11, 14))
+        XCTAssertGreaterThan(try XCTUnwrap(MomentsBook.history(dir)?.best["longest_m"]), best["longest_m"] ?? 0)
+        XCTAssertTrue(try show(ms(13, 9)).items.contains { $0.key == "record" && $0.p["what"] == .str("longest_m") })
+    }
+
     func testTwoRecordingsOnTheLastDay() throws {
         try record(ms(13, 9), "shared_tatra")
         _ = try show(ms(13, 9))

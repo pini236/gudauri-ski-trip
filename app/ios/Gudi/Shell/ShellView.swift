@@ -1374,7 +1374,7 @@ struct ShellView: View {
         case "noride": shell.dayEnd = .noDescent(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
         case "noride-in": shell.dayEnd = .noDescent(.init(elapsed: "12:04", endClock: "08:53", located: true, inResort: true))
         case "noride-none": shell.dayEnd = .noDescent(.init(elapsed: "7:12", endClock: "08:53", located: false, inResort: false))
-        case "noride-away": shell.dayEnd = .noDescent(.init(elapsed: "3:05:00", endClock: "13:20", located: true, inResort: false, away: .init(descents: 6, dropM: 1840)))
+        case "noride-away": shell.dayEnd = .noDescent(.init(elapsed: "3:05", endClock: "13:20", located: true, inResort: false, away: .init(descents: 6, dropM: 1840)))
         case "rundone-gap": shell.dayEnd = .runDone(.init(start: 0, name: "", kmh: 0, minutes: 6, km: 0, avgKmh: 0, dropM: 410, why: nil, gapMinutes: 6))
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
         default: break

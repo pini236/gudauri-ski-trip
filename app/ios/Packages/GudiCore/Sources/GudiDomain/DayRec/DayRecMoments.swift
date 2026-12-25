@@ -355,8 +355,10 @@ extension DayRec {
 
     /// The history after this day: first time of each run and colour, the personal bests, the first and the last day, and
     /// (when the app passes "your trip") the trip so far. Never a position.
+    /// `inside`: the recording has a reading in Gudauri; one that has none sets no personal best (Pini, 25.12.2026;
+    /// tools/dayrec/awaymoments.py), and all the rest is as for any day.
     public static func update(_ history: History, _ r: Analysis, _ runs: [String: RunInfo], _ M: MomentConfig,
-                              trip: TripKey? = nil) -> History {
+                              trip: TripKey? = nil, inside: Bool = true) -> History {
         var h = history
         h.v = History.version
         let day = r.mode == "day"
@@ -373,13 +375,13 @@ extension DayRec {
             h.prev = sum
             if h.first == nil { h.first = sum }
         }
-        if let st = steepest(r, runs, M), Double(st.deg) > (h.best["steep_deg"] ?? -1) { h.best["steep_deg"] = Double(st.deg) }
+        if inside, let st = steepest(r, runs, M), Double(st.deg) > (h.best["steep_deg"] ?? -1) { h.best["steep_deg"] = Double(st.deg) }
         for (k, t) in done(r, runs, M) {
             if h.runs[k] == nil { h.runs[k] = t }
             if let c = runs[k]?.color, !c.isEmpty { h.colors[c] = min(t, h.colors[c] ?? t) }
         }
         for (k, v) in dayBests(r) {
-            guard let v else { continue }
+            guard inside, let v else { continue }
             if !day && !runRecords.contains(k) { continue }
             if h.best[k] == nil || v > h.best[k]! { h.best[k] = v }
         }
@@ -387,9 +389,9 @@ extension DayRec {
     }
 
     public static func moments(_ r: Analysis, history: History?, runs: [String: RunInfo], _ M: MomentConfig,
-                               trip: TripKey? = nil) -> Moments {
+                               trip: TripKey? = nil, inside: Bool = true) -> Moments {
         let history = history ?? History()
-        let newH = update(history, r, runs, M, trip: trip)
+        let newH = update(history, r, runs, M, trip: trip, inside: inside)
         var items: [Moment] = []
         let end = r.end ?? 0
         let ds = descents(r)

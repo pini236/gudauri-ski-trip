@@ -268,9 +268,10 @@ object Moments {
     /**
      * The history after this day: first time of each run and colour, the personal bests, the first and the last day's totals,
      * and the trip so far. Never a position. [trip] is {start, last, day} of "your trip" (the app knows it), or null; the trip
-     * totals restart when start changes.
+     * totals restart when start changes. [inside]: the recording has a reading in Gudauri; one that has none sets no personal best
+     * (Pini, 25.12.2026; tools/dayrec/awaymoments.py), and all the rest is as for any day.
      */
-    fun update(history: JSONObject, res: JSONObject, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null): JSONObject {
+    fun update(history: JSONObject, res: JSONObject, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null, inside: Boolean = true): JSONObject {
         val h = JSONObject().put("v", HISTORY_V).put("days", history.optInt("days", 0))
             .put("runs", copy(history.optJSONObject("runs"))).put("colors", copy(history.optJSONObject("colors"))).put("best", copy(history.optJSONObject("best")))
             .put("first", history.opt("first") ?: JSONObject.NULL).put("prev", history.opt("prev") ?: JSONObject.NULL) // a v1 history has neither: none yet
@@ -290,13 +291,13 @@ object Moments {
             if (h.isNull("first")) h.put("first", JSONObject(prev.toString()))
         }
         val hr = h.getJSONObject("runs"); val hc = h.getJSONObject("colors"); val hb = h.getJSONObject("best")
-        steepest(res, runs, M)?.let { st -> if (st.deg > hb.optInt("steep_deg", -1)) hb.put("steep_deg", st.deg) }
+        if (inside) steepest(res, runs, M)?.let { st -> if (st.deg > hb.optInt("steep_deg", -1)) hb.put("steep_deg", st.deg) }
         for ((k, t) in done(res, runs, M)) {
             if (!hr.has(k)) hr.put(k, t)
             val c = runs[k]?.color
             if (c != null) hc.put(c, if (hc.has(c)) minOf(t, hc.getLong(c)) else t)
         }
-        for ((k, v) in dayBests(res)) {
+        if (inside) for ((k, v) in dayBests(res)) {
             if (v == null || (!day && k !in RUN_RECORDS)) continue
             if (!hb.has(k) || v > hb.getDouble(k)) hb.put(k, v)
         }
@@ -307,10 +308,10 @@ object Moments {
         fun json(): JSONObject = JSONObject().put("key", key).put("t", t).put("seed", seed(key, t)).put("p", p)
     }
 
-    /** {moments, items, story, share, theme, history}. [history] null is a skier with none; [trip] is {start, last, day} of "your trip". */
-    fun moments(res: JSONObject, history: JSONObject?, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null): JSONObject {
+    /** {moments, items, story, share, theme, history}. [history] null is a skier with none; [trip] is {start, last, day} of "your trip"; [inside] changes only the history ([update]). */
+    fun moments(res: JSONObject, history: JSONObject?, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null, inside: Boolean = true): JSONObject {
         val hist = history ?: emptyHistory()
-        val newh = update(hist, res, runs, M, trip)
+        val newh = update(hist, res, runs, M, trip, inside)
         val items = ArrayList<Item>()
         val end = if (res.has("end") && !res.isNull("end")) res.getLong("end") else 0L
         val ds = descents(res)

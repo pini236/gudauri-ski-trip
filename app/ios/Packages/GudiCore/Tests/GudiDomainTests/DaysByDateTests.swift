@@ -67,33 +67,69 @@ final class DaysByDateTests: XCTestCase {
         }
     }
 
-    /// D9: the numbers "in a day" are of the biggest date.
+    /// A saved day with what the fixture says of a recording, as its analysis and its moments would.
+    private func saved(_ o: [String: Any]) -> Records.SavedDay {
+        let r = rec(o), longest = (o["longest_m"] as? NSNumber)?.doubleValue ?? 0
+        var stats = ["descents": Double(r.descents), "drop_m": r.dropM, "ski_dist_m": r.distM]
+        stats["max_kmh"] = r.maxKmh
+        return .init(id: r.id, start: r.start, isDay: o["mode"] as! String == "day", stats: stats,
+                     descents: (0..<r.descents).map { .init(t0: Int64($0), t1: Int64($0), distM: $0 == 0 ? longest : 0, runs: []) },
+                     items: (o["steep_deg"] as? NSNumber).map { [.init(key: "steepest", deg: $0.intValue, run: "x")] } ?? [])
+    }
+    private func recordRows(_ c: [String: Any]) -> [Records.Row] {
+        let os = RulesFixture.objs(c["recordings"])
+        return Records.byDate(best: (c["best"] as! [String: Any]).compactMapValues { ($0 as? NSNumber)?.doubleValue }, recs: os.map(rec),
+                              days: os.filter { $0["state"] as! String == "ok" }.map(saved))
+    }
+
+    /// D9 and rule 10: the numbers "in a day" are of the biggest date, and only from Gudauri.
     func testEveryRecordsCase() throws {
         let cases = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["records"])
-        XCTAssertGreaterThanOrEqual(cases.count, 10)
+        XCTAssertGreaterThanOrEqual(cases.count, 15)
         inEveryZone {
             for c in cases {
-                let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec), best = c["best"] as! [String: Any], expect = c["expect"] as! [String: Any]
-                let saved = recs.filter { $0.state == .ok }.map { Records.SavedDay(id: $0.id, start: $0.start) }
-                let before = Records.order.map { what -> Records.Row in
-                    let old: Double? = best.keys.contains(what) ? (best[what] as? NSNumber)?.doubleValue : 7
-                    return Records.Row(what: what, value: old)
-                }
-                for (b, a) in zip(before, Records.byDate(before, recs: recs, days: saved)) {
-                    let at = "\(n) \(b.what)"
-                    guard let w = expect[b.what] as? [String: Any] else {
-                        XCTAssertEqual(a.value, 7, at); XCTAssertNil(a.date, at)   // a record of one descent: as it was
-                        continue
-                    }
-                    let value = (w["value"] as? NSNumber)?.doubleValue
+                let rows = recordRows(c), expect = c["expect"] as! [String: Any]
+                XCTAssertEqual(rows.map(\.what), Records.order)
+                for a in rows {
+                    guard let w = expect[a.what] as? [String: Any] else { continue }
+                    let at = "\(c["name"]!) \(a.what)", value = (w["value"] as? NSNumber)?.doubleValue
                     XCTAssertEqual(a.value == nil, value == nil, at)
                     XCTAssertEqual(a.value ?? 0, value ?? 0, accuracy: 0.051, at)
                     XCTAssertEqual(a.date?.date, w["date"] as? String, at)
-                    XCTAssertEqual(a.fresh, w["fresh"] as! Bool, at)
-                    XCTAssertEqual(a.day?.id, a.date?.recs.first { $0.state == .ok && $0.descents > 0 }?.id, at)
+                    XCTAssertEqual(a.date != nil && a.fresh, w["fresh"] as! Bool, at)
+                    if let d = a.date { XCTAssertEqual(a.day?.id, d.recs.first { $0.state == .ok && $0.descents > 0 }?.id, at) }
                 }
             }
         }
+    }
+
+    /// Rule 10: the records of one descent, only from Gudauri.
+    func testTheRecordsOfADescentAreFromGudauri() throws {
+        let cases = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["of_descent"])
+        XCTAssertGreaterThanOrEqual(cases.count, 11)
+        inEveryZone {
+            for c in cases {
+                let rows = recordRows(c)
+                for (what, w) in c["expect"] as! [String: [String: Any]] {
+                    let r = rows.first { $0.what == what }
+                    XCTAssertEqual(r?.value, (w["value"] as? NSNumber)?.doubleValue, "\(c["name"]!) \(what)")
+                    XCTAssertEqual(r?.day?.id, w["id"] as? String, "\(c["name"]!) \(what)")
+                }
+            }
+        }
+    }
+
+    /// A descent in a hole has no measured length, so it neither holds nor drops the longest descent.
+    func testAHoleIsNotTheLongestDescent() {
+        let hole = Records.SavedDay(id: "a", start: 1, descents: [.init(t0: 0, t1: 1, distM: 5000, runs: [], gap: true), .init(t0: 2, t1: 3, distM: 900, runs: [])])
+        XCTAssertEqual(Records.here(["longest_m": 5000], ours: [], outside: [hole])["longest_m"], 5000)
+        XCTAssertEqual(Records.here([:], ours: [hole], outside: [])["longest_m"], 900)
+    }
+
+    /// DD25, DD29: with seconds only under an hour.
+    func testTheLengthOnTheEndScreen() {
+        XCTAssertEqual([12, 724, 3_599, 3_600, 12_498, 43_559].map { DaysByDate.length(ms: $0 * 1000) }, ["0:12", "12:04", "59:59", "1:00", "3:28", "12:05"])
+        XCTAssertEqual(DaysByDate.length(ms: -5), "0:00")
     }
 
     private func check(_ got: [DaysByDate.DateCard], trip t: DaysByDate.Trip, _ c: [String: Any]) {

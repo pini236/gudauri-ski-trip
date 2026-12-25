@@ -29,7 +29,8 @@ struct DayRidgePage: View {
     var runs: RunsAndLifts?
     var onShare: () -> Void = {}
     var onOpenDescent: (DayRec.DayModel.Descent) -> Void = { _ in }
-    /// QA only: scroll to this percent of the rows when the page opens (the scrolled strip's shot).
+    /// QA only: scroll to this percent of the rows when the page opens (the scrolled strip's shot); 101: to the end, 102: to the
+    /// first head with a date.
     var qaScrollTo: Int?
     /// By date (`DayOfDate`): the page ends with a line that deletes the recording (board DD23).
     var onDelete: (() -> Void)?
@@ -41,10 +42,11 @@ struct DayRidgePage: View {
     @State private var heroGone = false
 
     private enum Entry: Identifiable {
-        case head(part: Int, descents: Int)
+        /// `date`: of the rows after midnight, by date only.
+        case head(part: Int, date: String?, descents: Int)
         case row(index: Int, TL.Row)
         var id: String {
-            switch self { case .head(let p, _): return "h\(p)"; case .row(let i, _): return "r\(i)" }
+            switch self { case .head(let p, let d, _): return "h\(d ?? String(p))"; case .row(let i, _): return "r\(i)" }
         }
     }
 
@@ -59,13 +61,23 @@ struct DayRidgePage: View {
     /// The rows by the chapter of the day (before 12:00, from 12:00), each chapter with its head.
     private func entries(_ rows: [TL.Row]) -> [Entry] {
         var out: [Entry] = []
+        // by date: what came after midnight is last, under its date (DECISIONS 18, DD62); off, as before, by the hour alone. A recording
+        // that does not cross midnight has the same heads both ways (`DateDayTests`)
+        if DaysByDate.on {
+            var i = 0
+            for h in DayScreen.heads(rows, day: DayUploadSummary.day(start: data.day.summary.start, tz: tbilisi.identifier), t: { $0.t0 }, tz: { _ in tbilisi.identifier }) {
+                out.append(.head(part: h.part, date: h.date, descents: h.rows.filter { if case .descent = $0 { return true }; return false }.count))
+                for r in h.rows { out.append(.row(index: i, r)); i += 1 }
+            }
+            return out
+        }
         var part = -1
         for (i, r) in rows.enumerated() {
             let p = Self.part(r.t0)
             if p != part {
                 part = p
                 let n = rows.filter { Self.part($0.t0) == p }.filter { if case .descent = $0 { return true }; return false }.count
-                out.append(.head(part: p, descents: n))
+                out.append(.head(part: p, date: nil, descents: n))
             }
             out.append(.row(index: i, r))
         }
@@ -92,7 +104,12 @@ struct DayRidgePage: View {
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40).frame(maxWidth: 560)
                 }
-                .onAppear { if let q = qaScrollTo { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(q > 100 ? "end" : "r\(max(rows.count * q / 100, 0))", anchor: q > 100 ? .bottom : .top) } } }
+                .task {
+                    guard let q = qaScrollTo else { return }
+                    let dated = entries.first { if case .head(_, .some, _) = $0 { return true }; return false }?.id
+                    let to: (String, UnitPoint) = q == 102 ? (dated ?? "end", .center) : q > 100 ? ("end", .bottom) : ("r\(max(rows.count * q / 100, 0))", .top)
+                    await QaScroll.go(proxy, to.0, to.1)
+                }
                 .overlay(alignment: .top) {
                     if heroGone {
                         RidgeStrip(paint: data.paint, elev: data.elev, ramp: ramp,
@@ -123,7 +140,8 @@ struct DayRidgePage: View {
 
     @ViewBuilder private func entry(_ e: Entry) -> some View {
         switch e {
-        case .head(let p, let n): ChapterHead(title: p == 0 ? S.appDayMorning : S.appDayNoon, descents: n)
+        case .head(let p, let date, let n):
+            if let date { DateHead(date: date, descents: n) } else { ChapterHead(title: p == 0 ? S.appDayMorning : S.appDayNoon, descents: n) }
         case .row(let i, let r):
             row(r).id("r\(i)").onAppear { visible.insert(r.t0) }.onDisappear { visible.remove(r.t0) }
         }
@@ -184,6 +202,20 @@ struct DayRidgePage: View {
         let d = Date(timeIntervalSince1970: Double(data.day.summary.start) / 1000)
         let p = cal.dateComponents([.day, .month, .year], from: d)
         return "\(p.day ?? 0).\(p.month ?? 0).\(p.year ?? 0)"
+    }
+}
+
+/// QA only: scrolls to a row of a lazy page. The rows on the way get their heights only when they are drawn, so one jump can stop short:
+/// it is said again until it has settled.
+enum QaScroll {
+    @MainActor static func go(_ proxy: ScrollViewProxy, _ id: String, _ at: UnitPoint, until seen: () -> Bool = { true }) async {
+        var settled = 0
+        for _ in 0..<24 where settled < 3 {
+            try? await Task.sleep(for: .milliseconds(300))
+            if Task.isCancelled { return }
+            proxy.scrollTo(id, anchor: at)
+            if seen() { settled += 1 }
+        }
     }
 }
 

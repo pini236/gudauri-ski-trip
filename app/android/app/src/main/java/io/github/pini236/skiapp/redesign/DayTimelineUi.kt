@@ -51,7 +51,9 @@ import io.github.pini236.skiapp.dayrec.ui.titleOf
 import java.util.Locale
 
 /** The colours a row draws with, by the page's day or night. */
-internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val glass: Color, val night: Boolean) {
+internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val glass: Color, val night: Boolean,
+                        /** False: no line runs through the row (the last one of a recording that another follows, DD53). */ val line: Boolean = true) {
+    fun noLine() = TlColors(ink, muted, rule, glass, night, line = false)
     val amber = Color(0xFFE2B13C)
     val acc = Color(0xFF7C5BD8)
     /** The page behind the timeline (DayRidge, DayStory). */
@@ -126,7 +128,7 @@ internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor
         Text(time, Modifier.width(timeWidth()).padding(top = 8.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
         Box(Modifier.width(38.dp).fillMaxHeight1().drawBehind {
             val x = size.width / 2
-            if (!hollow) drawLine(spineColor, Offset(x, 0f), Offset(x, size.height), 2.5.dp.toPx(),
+            if (!hollow && c.line) drawLine(spineColor, Offset(x, 0f), Offset(x, size.height), 2.5.dp.toPx(),
                 pathEffect = if (dotted) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 5.dp.toPx())) else null, cap = StrokeCap.Round)
         }, contentAlignment = Alignment.TopCenter) {
             // [outline]: nothing was recorded here, so the node is a dashed ring (board DD63)

@@ -140,6 +140,23 @@ final class DayRecMomentsTests: XCTestCase {
         }
     }
 
+    /// tools/fixtures/dayrec-moments-away.json (tools/dayrec/awaymoments.py, synthetic): outside Gudauri no personal best is written.
+    func testARecordingOutsideSetsNoBest() throws {
+        let (_, _, runs, M) = try load()
+        let chains = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-moments-away.json"))) as! [String: Any]
+        let all = chains["chains"] as! [[String: Any]]
+        XCTAssertGreaterThanOrEqual(all.count, 3)
+        for c in all {
+            var h = DayRec.History()
+            for (i, s) in (c["steps"] as! [[String: Any]]).enumerated() {
+                let got = DayRec.moments(try analysis(s["final"]!), history: h, runs: runs, M, inside: s["inside"] as! Bool)
+                let diff = Self.diff(s["expected"]!, try json(got), "")
+                XCTAssertNil(diff, "\(c["name"]!) [\(i)]: \(diff ?? "")")
+                h = got.history
+            }
+        }
+    }
+
     func testTheLiftCards() throws {
         let (fx, _, _, M) = try load()
         for c in fx["lift_cards"] as! [[String: Any]] {

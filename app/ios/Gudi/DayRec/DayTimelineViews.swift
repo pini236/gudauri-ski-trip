@@ -157,6 +157,12 @@ struct ChapterHead: View {
     }
 }
 
+private struct TlLineKey: EnvironmentKey { static let defaultValue = true }
+extension EnvironmentValues {
+    /// False: no spine through the row (the last one of a recording that another follows, DD53).
+    var tlLine: Bool { get { self[TlLineKey.self] } set { self[TlLineKey.self] = newValue } }
+}
+
 /// One row on the spine: time column, node, content (board DT1). `dotted` draws the spine through it as dots.
 struct TimelineLine<Content: View>: View {
     let time: String
@@ -166,10 +172,11 @@ struct TimelineLine<Content: View>: View {
     let dotted: Bool
     /// Nothing was recorded here, so the node is a dashed ring (board DD63).
     var outline = false
-    /// Between the recordings of a date (boards DD53, DD65): a plain ring, and no spine through it.
+    /// Between the recordings of a date (boards DD54, DD65, DD67): a plain ring, and no spine through it.
     var apart = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dts
+    @Environment(\.tlLine) private var line
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -177,7 +184,7 @@ struct TimelineLine<Content: View>: View {
                 .padding(.top, 8).environment(\.layoutDirection, .leftToRight)
             ZStack(alignment: .top) {
                 Canvas { ctx, size in
-                    if apart { return }
+                    if apart || !line { return }
                     var p = Path(); p.move(to: CGPoint(x: size.width / 2, y: 0)); p.addLine(to: CGPoint(x: size.width / 2, y: size.height))
                     ctx.stroke(p, with: .color(spine), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dotted ? [2, 5] : []))
                 }

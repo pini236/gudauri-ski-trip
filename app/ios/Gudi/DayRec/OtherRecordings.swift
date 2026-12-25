@@ -185,6 +185,6 @@ extension DaysByDate {
     /// How long a recording was, from its first reading to its last (with none: from its start to its closing line).
     static func length(_ r: Rec) -> String {
         let a = r.first ?? r.start
-        return DayRec.LiveNumbers.elapsed(ms: max(0, (r.end ?? r.stopAt ?? a) - a))
+        return length(ms: (r.end ?? r.stopAt ?? a) - a)
     }
 }
