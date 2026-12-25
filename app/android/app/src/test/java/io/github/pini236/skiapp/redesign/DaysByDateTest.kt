@@ -333,6 +333,8 @@ class DaysByDateTest {
     @Test fun anOldRecordingWithNoDescentsIsNotToday() {
         val z = ZoneId.of("Asia/Tbilisi")
         fun ms(t: String) = LocalDateTime.parse(t).atZone(z).toInstant().toEpochMilli()
+        // DD25, DD29: with seconds only under an hour
+        assertEquals(listOf("0:12", "12:04", "59:59", "1:00", "3:28", "12:05"), listOf(12L, 724L, 3_599L, 3_600L, 12_498L, 43_559L).map { EmptyRules.length(it * 1000) })
         assertTrue(EmptyRules.today(ms("2027-01-12T08:53"), ms("2027-01-12T23:59"), z))
         assertFalse(EmptyRules.today(ms("2027-01-12T23:59"), ms("2027-01-13T00:01"), z))
         val said = EmptyRules.dated(ms("2027-01-12T08:41"), ms("2027-01-12T08:53"), z, Locale.ENGLISH)
