@@ -139,6 +139,8 @@ struct RootView: View {
     private var qaTextSize: DynamicTypeSize? {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
+        case "xl": .xLarge
+        case "xxl": .xxLarge
         case "xxxl": .xxxLarge
         case "ax2": .accessibility2
         case "ax3": .accessibility3

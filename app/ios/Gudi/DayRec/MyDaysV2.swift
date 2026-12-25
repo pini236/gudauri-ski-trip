@@ -149,7 +149,7 @@ private struct TripCard: View {
     let t: TripCardValues
     /// One column per day, oldest first; the newest bold (MY1).
     var bars: [Float] = []
-    /// The words of the list by date (DD2): "days" and Android's word for descents, and two rows from text scale 1.3.
+    /// The words of the list by date (DD2): "days" and Android's word for descents, and two rows from text scale 1.3, or where a word would be broken.
     var byDate = false
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
@@ -162,7 +162,7 @@ private struct TripCard: View {
         ]
         VStack(alignment: .leading, spacing: 10) {
             GudiText(S.appDaysTripTitle, 18, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-            if dts.isAccessibilitySize || (byDate && dts >= .xxxLarge) {
+            if dts.isAccessibilitySize || (byDate && StatColumns.tripInTwoRows(cells.map(\.1), dts)) {
                 VStack(spacing: 10) {
                     HStack(alignment: .top) { cell(cells[0]); cell(cells[1]) }
                     HStack(alignment: .top) { cell(cells[2]); cell(cells[3]) }
