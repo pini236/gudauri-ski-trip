@@ -17506,6 +17506,42 @@
     "ka"
    ]
   },
+  "app.day_unrec": {
+   "he": "{t} בלי הקלטה",
+   "en": "{t} not recorded",
+   "ru": "{t} без записи",
+   "ka": "{t} ჩანაწერის გარეშე",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD53: the row between two recordings; {t} is app.rec_minutes or app.md_dur_h",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.day_recs": {
+   "he": "ההקלטות של היום",
+   "en": "Recordings of the day",
+   "ru": "Записи за день",
+   "ka": "დღის ჩანაწერები",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD60: the title of the list at the end of the timeline",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_rec_delete": {
+   "he": "מחיקת ההקלטה",
+   "en": "Delete recording",
+   "ru": "Удалить запись",
+   "ka": "ჩანაწერის წაშლა",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD23: the last line of the page of one recording",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.day_loading": {
    "he": "מעבד את היום…",
    "en": "Processing your day…",
