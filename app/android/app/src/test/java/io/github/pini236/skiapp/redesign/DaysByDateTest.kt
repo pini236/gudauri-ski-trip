@@ -34,7 +34,8 @@ class DaysByDateTest {
     private fun JSONObject.dblOrNull(k: String): Double? = if (isNull(k)) null else getDouble(k)
     private fun rec(o: JSONObject) = DaysByDate.Rec(o.getString("id"), o.getLong("start"), o.longOrNull("first"), o.longOrNull("end"), o.str("tz"),
         DaysByDate.State.valueOf(o.getString("state").uppercase()), o.getBoolean("inside"), o.getInt("descents"), o.getDouble("drop_m"), o.getDouble("dist_m"),
-        o.dblOrNull("max_kmh"), o.longOrNull("cut_at"), o.getBoolean("record"))
+        o.dblOrNull("max_kmh"), o.longOrNull("cut_at"), o.getBoolean("record"),
+        if (o.has("stop_at")) o.longOrNull("stop_at") else null)
 
     /** The phone's own time zone never moves a recording: the same results wherever it is. */
     private fun inEveryZone(run: () -> Unit) {
@@ -74,6 +75,29 @@ class DaysByDateTest {
             assertEquals(n, w.getDouble("drop_m"), t.dropM, .051); assertEquals(n, w.getDouble("dist_m"), t.distM, .051)
             val bars = w.getJSONArray("bars"); assertEquals(n, bars.length(), t.bars.size)
             t.bars.forEachIndexed { i, b -> assertEquals(n, bars.getDouble(i), b, .051) }
+            assertEquals(n, c.getJSONArray("shown").strings(), recs.filterNot(DaysByDate::hidden).map { it.id })
+            assertEquals(n, c.getJSONArray("other").strings(), DaysByDate.other(recs).map { it.id })
+        }
+    }
+
+    /** Part A2: what stays in the list, what goes behind "Other recordings", and what its rows say. */
+    @Test fun whatIsHidden() = inEveryZone {
+        val cases = fix.getJSONArray("hide").objs()
+        assertTrue(cases.size >= 20)
+        for (c in cases) {
+            val n = c.getString("name")
+            val recs = c.getJSONArray("recordings").objs().map(::rec)
+            val kept = recs.filterNot(DaysByDate::hidden)
+            val got = DaysByDate.dates(kept); val want = c.getJSONArray("dates").objs()
+            assertEquals(n, want.map { listOf<Any?>(it.getString("date"), it.getJSONArray("ids").strings(), it.getString("show"), it.getInt("descents"), it.str("from"), it.str("to"), it.str("to_date"), it.longOrNull("cut_at")) },
+                got.map { listOf<Any?>(it.date, it.recs.map { r -> r.id }, it.show.name.lowercase(), it.descents, it.from, it.to, it.toDate, it.cutAt) })
+            val other = DaysByDate.other(recs)
+            assertEquals(n, c.getInt("count"), other.size)
+            assertEquals(n, c.getJSONArray("other").objs().map { listOf<Any?>(it.getString("id"), it.getString("date"), it.getString("where"), it.getInt("descents"), it.str("from"), it.str("to"), it.str("to_date"), it.intOrNull("minutes")) },
+                other.map { listOf<Any?>(it.id, it.date, it.where.name.lowercase(), it.descents, it.from, it.to, it.toDate, it.minutes) })
+            // hiding moves no count
+            assertEquals(n, c.getJSONObject("trip").getInt("days"), DaysByDate.trip(recs).days)
+            assertEquals(n, DaysByDate.trip(recs).dates, DaysByDate.trip(kept).dates)
         }
     }
 
@@ -134,6 +158,56 @@ class DaysByDateTest {
         assertEquals(1, list.days)
         // off: as before, a recording is a day
         assertEquals(legacy(files), DaysByDate.count(files, now, by = false))
+    }
+
+    /** From the files: no real ski day is ever hidden, whatever happened to its result. */
+    @Test fun whatTheFilesHide() {
+        val dir = tmp.newFolder()
+        val d = LocalDate.of(2027, 1, 12)
+        fun hides(f: File, running: Boolean = false) = DaysByDate.hidden(read(f, running))
+        val ski = move(dir, "run_single", d.atTime(9, 0)).also(::analyse)
+        assertFalse(hides(ski)); assertTrue(DaysByDate.anyInside(ski))
+        val lift = move(dir, "lift_basic", d.atTime(11, 0))
+        assertFalse("not analysed", hides(lift))
+        analyse(lift)
+        assertTrue("analysed, no descents", hides(lift)); assertFalse("being recorded now", hides(lift, running = true))
+        assertEquals(DaysByDate.Where.IN, DaysByDate.other(listOf(read(lift))).single().where)
+        // a result of an older analysis is "not analysed" until it is made again, both ways: not hidden, not counted
+        for (f in listOf(ski, lift)) {
+            val old = JSONObject(DayStore.resultOf(f).readText()).put("analysis", p.analysis - 1)
+            val r = DaysByDate.of(f, DayLog.read(f), old, false, false, analysis = p.analysis)
+            assertEquals(DaysByDate.State.PENDING, r.state); assertFalse(DaysByDate.hidden(r)); assertFalse(DaysByDate.counts(r)); assertEquals(0, r.descents)
+        }
+        assertEquals(DaysByDate.State.OK, DaysByDate.of(ski, DayLog.read(ski), JSONObject(DayStore.resultOf(ski).readText()), false, false, analysis = p.analysis).state)
+        // the same descents far from Gudauri
+        val far = File(dir, "day-${d.atTime(13, 0).atZone(ZoneId.of("Asia/Tbilisi")).toInstant().toEpochMilli()}.jsonl")
+        val by = far.name.removePrefix("day-").removeSuffix(".jsonl").toLong() - read(ski).start
+        far.writeText(ski.readLines().filter { it.isNotBlank() }.joinToString("\n", postfix = "\n") { l ->
+            val o = JSONObject(l)
+            for (k in listOf("start", "t", "t0")) if (o.has(k)) o.put(k, o.getLong(k) + by)
+            if (o.has("la")) o.put("la", o.getDouble("la") + 1.0)
+            o.toString()
+        })
+        analyse(far)
+        assertFalse(DaysByDate.anyInside(far)); assertTrue(hides(far))
+        DaysByDate.other(listOf(read(far))).single().let { assertEquals(DaysByDate.Where.OUT, it.where); assertEquals(read(far).descents, it.descents) }
+    }
+
+    /** No location at all is said of a log that was read whole, and only of a closed one. */
+    @Test fun aLogWithNoLocation() {
+        val dir = tmp.newFolder()
+        val at = LocalDate.of(2026, 12, 23).atTime(16, 2).atZone(ZoneId.of("Asia/Tbilisi")).toInstant().toEpochMilli()
+        val head = "" + JSONObject().put("v", 1).put("tz", "Asia/Tbilisi").put("start", at).put("mode", "day") + "\n" + JSONObject().put("ev", "start").put("t", at) + "\n"
+        val stop = "" + JSONObject().put("ev", "stop").put("t", at + 432_000).put("reason", "user") + "\n"
+        fun log(name: String, text: String) = File(dir, "day-$name.jsonl").also { it.writeText(text) }
+        val none = log("$at", head + stop)
+        assertEquals(null, DayAnalysis.write(analyzer, p.analysis, none))
+        val o = DaysByDate.other(listOf(read(none))).single()
+        assertEquals(listOf<Any?>(DaysByDate.Where.NONE, "16:02", "16:09", 7), listOf<Any?>(o.where, o.from, o.to, o.minutes))
+        for (f in listOf(log("1", head), log("2", head + "{\"t\":1,\"la\":42.4\n" + stop), log("3", ""), log("4", stop))) {
+            val r = read(f)
+            assertEquals(f.name, DaysByDate.State.FAILED, r.state); assertFalse(f.name, DaysByDate.hidden(r))
+        }
     }
 
     @Test fun oneRecordingSaysWhatItsCardSaidBefore() {

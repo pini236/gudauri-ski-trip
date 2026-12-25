@@ -148,7 +148,9 @@ object Redesign {
         }
         val p = pending.value
         if (p != null) { RunDoneCard(file, p, scene, mode, haptics, onAgain = { RunDone.clear(ctx); onAgain() }, onClose = { RunDone.clear(ctx); pending.value = null; onBack() }); return true }
-        DayMountain(file, sample, scene, mode, haptics, onSample = onSample, onBack = onBack)
+        val mountain = @Composable { DayMountain(file, sample, scene, mode, haptics, onSample = onSample, onBack = onBack) }
+        // by date (part A2): a recording with no reading in Gudauri ends in its own screen, and one opened from the list says its date
+        if (DaysByDate.on() && !sample) OtherDay(file, id, scene, mode, haptics, onSample, onBack, mountain) else mountain()
         return true
     }
 
