@@ -28,7 +28,12 @@ private struct DayRidgeRoute: View {
     let start: Int64, sample: Bool
     @Environment(AppModel.self) private var model
     var body: some View {
-        DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
+        // by date (step B): the day of the recording's date; one recording is the same page
+        if DaysByDate.on, !sample {
+            DayOfDate(start: start, onShare: { model.go(.story($0)) }, onBack: { model.back() })
+        } else {
+            DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
+        }
     }
 }
 private struct StoryRoute: View {
@@ -73,6 +78,11 @@ actor DayEngine {
         let r = a.final(day, holes: true)
         if let d = try? JSONEncoder().encode(r) { try? d.write(to: file, options: .atomic) }
         return r
+    }
+
+    /// Leaves nothing of a recording that was deleted.
+    func forget(_ start: Int64, dir: URL) {
+        if !FileManager.default.fileExists(atPath: dir.appendingPathComponent("\(start).jsonl").path) { RecordingDelete.delete(start, dir: dir) }
     }
 
     /// The day so far, for the recording's own screens: without the descents that only a hole shows, and never saved, so what they draw
@@ -484,10 +494,14 @@ extension DaysScreen {
 }
 
 extension DayStore {
+    /// The user's delete of one recording (the day of a date, "Other recordings"): its own files and its server row
+    /// (`RecordingDelete`), and the last shared video, whichever recording it was of. No other recording is touched.
     @MainActor static func deleteDay(_ e: Entry) {
-        // the server's copy, if any, is owed a deletion (queued, sent now or later)
-        DayUploadStore(dir: DayRecorder.folder).deleting(e.start)
-        (try? DayStore(dir: DayRecorder.folder))?.delete(e)
+        let dir = e.url.deletingLastPathComponent(), start = e.start
+        RecordingDelete.delete(start, dir: dir)
+        try? FileManager.default.removeItem(at: ShareVideo.file)
+        // a result that was being worked out while it was deleted is written after it: the same delete again, behind it
+        Task { await DayEngine.shared.forget(start, dir: dir) }
         DayUploadCenter.shared.kick()
     }
     @MainActor static func deleteAll() {

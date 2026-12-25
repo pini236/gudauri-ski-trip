@@ -220,3 +220,48 @@ His words: `כן, שיתקן` (answering "should the clock always count from the
 ## 15. F1 leftovers: not now, 24.12.2026 22:34Z (relayed by the data session, `prev_id` shown, so genuine)
 
 Asked whether to also fix (1) the saved day's length (end screen and "My days", first to last reading, `Analyzer.kt:283`, touches analysis files and re-runs old days) and (2) the Android clocks counting from the resume tap after a kill. His words: `לא עכשיו`. Both stay as they are; the live clock fix of section 14 stands. Kept in `docs/ROADMAP.md` small items.
+
+## 16. Records only from Gudauri; no row for a plain gap, 25.12.2026 06:18:49Z (relayed by the data session, `prev_id` shown, so genuine; answers A2 and A1)
+
+His words (Hebrew, verbatim): `שיאים רק מ גודאורי ופער בין הקלטות או אין מה להציג שלא יופיע אלא אם כן יש סיבה שההקלטה לא הצליחה או ריקה כמו הסיבה שרשומה על הקלטה ריקה או ללא מיקום וכו'`.
+
+- **A2:** records come only from Gudauri descents, the same rule on both phones (needs one fixture case; Android owns `tools/fixtures/days-by-date.json` and `days.py`, additive).
+- **A1:** a gap between two recordings of one date with nothing to say shows NO row. A row appears only when a recording lies in the gap that did not work (failed, empty, no location), and it carries the reason in the words "Other recordings" already uses ("no descents", "no location received"). No new text.
+- The data session's reading (not yet confirmed by him): this also drops the plain row "35 min not recorded" (DD53). The tag for a cut recording (DD54) is a reason and stays. The seam in the ridge graph was not mentioned and stays as approved. Everything is behind the dark flag, so it is reversible until the flip.
+- Changes an approved board (rule 7): the days designer updates the boards first (DD53 dropped, DD67 closed or adapted, the reason row drawn with existing strings). Code order: Android fixture and code first (`day-screen.json` and `dayscreen.py` drop the plain gap, keep the reason row; `days.py` Gudauri-only records), then iPhone step B and A2 read the same fixtures. Not built yet.
+
+## 17. The morning decisions of 25.12.2026 (Israel time 08:09 to 08:18; relayed by the data session, all with `prev_id` shown, so genuine), consolidated
+
+The data session asked (Pini's Allow, 06:26Z) that every decision and answered question of this round is recorded here, with his words, the time, what it changes and which session owns it. Times below are Israel time, UTC in brackets.
+
+| No. | Time | Pini's words (Hebrew, shortened where marked) | What it decides and changes | Owner |
+|---|---|---|---|---|
+| 17.1 | 08:09 (06:09Z) | `אם זה רק להוסיף כפתור ולפנות ל-API שכבר קיים, אז תוסיף, למה לא?` | Conditional yes to iPhone "delete everything". It turned out to be more than a button: the existing `deleteAll` leaves each recording's story file, and deletes a recording being made now; the iPhone boards do not draw it. **Not decided whether before or after the flight (WAITING A18).** Manager recommends after the trip; the cheap Android guard (A19, hide the line while recording) is a separate small commit. | manager decides; A2 iPhone builder `session_017QrNw8p4GJL6dos4wUUwRr` if built |
+| 17.2 | 08:09 (06:09Z) | `ויום בלי שום רגע לספר עליו, לא יודע, אנחנו קבענו התנהגות, אם יש משהו שנגזר ממה שקבענו, הוא אמור להחליט על הדבר הזה` | What follows from decided behaviour, the team decides. So a day with nothing to tell keeps today's behaviour (the story page with its theme and no items, as one recording with none), improvement after the trip (`docs/ROADMAP.md`). | manager; no code |
+| 17.3 | 08:11 (06:11Z) | `שמירה בשרת כל 15 דקות.` (and, in the sending session's reading, with the new version and the `/privacy` deploy, after the architect) | The 15-minute save goes live with the new version and the `/privacy` deploy, after the architect's re-read (done: follow-up 19 GO). **The live apply (migration, history version, `private.limits()` check, `api`) is a separate step that needs his explicit word**; the app flags flip only after `/privacy` is live and, on iPhone, a green Mac app-test run on `main` (follow-up 17). `server/CONTRACT.md` line changes in the flip commit (architect's wording). | manager (server apply), builders (flip commit), architect (re-read done) |
+| 17.4 | 08:11 (06:11Z) | `אין תאריך חיתוך, זה הולך לצאת בזמן, הכל טוב.` | No cut-off date for the days-by-date list and the merged day screen (A3 closed). The manager tells him at once if anything endangers the board. | manager |
+| 17.5 | 08:11 (06:11Z) | `בדיקה בטלפון לפני הטיסה אנחנו נעשה.` | The phone test before the flight is his; the manager gives exact steps when a build exists (A10). | manager |
+| 17.6 | 08:11 (06:11Z) | `הכפתור העליון, איפה כתוב שהפתיחה מתוכננת? ... לפני כמה ימים היה לנו תיקון כזה שהיה בשרת.` | The top-pill text is fixed on the server since 21.12 (the status job runs all day); no board needed (A12 closed). Reopen only on evidence that users still see "opening was planned". | manager |
+| 17.7 | 08:11 (06:11Z) | `אפל ... גוגל פליי ... אני אטפל. רק תבקש לנו שיכין הנחיות מפורטות לכל דבר ודבר` | He fills the Apple and Google Play consoles himself, from a detailed Hebrew guide: `docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md` (written, sent; architect follow-up 20 decided Fitness on both stores). Open inside it: the recording-card line wording (his). | manager |
+| 17.8 | 08:18 (06:18Z) | see section 16 | Records only from Gudauri, same rule on both phones. | Android fixture owner (media builder, after its merge), then both phones |
+| 17.9 | 08:18 (06:18Z) | see section 16; and, for the tone of the day story (A13), his choice of 31.10.2026 | No row for a plain gap between recordings, a reason row only when a recording did not work. The tone question (A13) was decided on 31.10.2026 and is closed. | designer (boards done), Android then iPhone |
+
+**Still open (after this note):** the label for a recording after midnight (A16), the end screen of the example day (A17), "delete everything" before or after the flight (A18, A19), ru and ka texts unread by a speaker (A14), the redrawn gap boards and two designer calls (sent 06:25Z), and new: add the mountain to the daily screen on the iPhone, before the flight or after the trip (A20).
+
+## 18. A recording across midnight: which day, and where its rows go, 25.12.2026 08:21 Israel time (06:21Z; relayed by the data session with his Allow; the quoted words are the sending session's copy, not a cited tag)
+
+His words as copied by the sending session: `אם הוא הקליט אחרי 00:00 בלילה זה באמת שייך ליום החדש שהתחיל וצריך להיות מוצג ביום החדש שהתחיל אבל אם הוא התחיל את ההקלטה ב 23:00 וסיים אותה אחרי 00:00 זה שייך ליום הקודם ואמור להיות מוצג בהתאם אחרון`.
+
+- A recording that STARTS after 00:00 belongs to the new day and is shown in it. A recording that starts before midnight and ends after belongs to the previous day (start date, the rule already set for days by date, board `DD62`), and what happened after midnight is shown last in that day.
+- Changes the one-recording page too: today's day chapters sort by hour of day, so rows after midnight of an evening recording show at the TOP under "Morning". They must go to the end of the day. This is a fix to today's page on both phones, with a golden case for a single recording across midnight (the architect's condition 3 said such a day keeps today's page unchanged; this reverses that, so he is told).
+- **Not decided by him: a "Night" label for a recording that starts at 00:12.** What follows from the rule is the team's call (his 08:09 message): no new label and no new text for now; such a recording sits under "Morning" in its own new-day page until a "Night" label is designed (`docs/ROADMAP.md`, small items). WAITING A16 closed.
+- Owner: Android day model and page (media builder after its merge, in the same follow-up as sections 16), then the iPhone step B builder `session_017QrNw73jxwsp6ucK37P1MX`. Not built yet.
+
+## 19. iPhone "delete everything" waits until the current round of fixes closes (A18), 25.12.2026 08:32 Israel time (06:32Z; relayed by the data session, cited tag, no `prev_id` shown but the sending note says it answers A18)
+
+His words: `תדחה את מחיקת הכל לאחרי שנסיים עם סבב התיקונים הנוכחי`.
+
+- The iPhone "delete everything" button is deferred. It is NOT "after the trip": it is the next item in the queue the moment the current round of fixes closes (the sending session's reading, which I follow; if he meant later, he will say).
+- What the builder found and what the item must handle when it starts (also in `docs/ROADMAP.md`, first item after the round): the existing `deleteAll` leaves each recording's `<start>.moments.json` (use the shared per-recording delete), does not skip a recording in progress (hide the line while recording), and the iPhone boards do not draw it (only Android `DD1`), so a small board comes first (rule 7).
+- Owner when it starts: the A2 iPhone builder `session_017QrNw8p4GJL6dos4wUUwRr`, or a fresh Opus 5.6 session under D21. Nothing built. WAITING A18 closed.
+- A19 (Android: "delete everything" removes a recording in progress) is a separate small fix and is not touched by this answer. A20 clarified by the sending session: the missing picture is the Android day screen's mountain picture on the iPhone day screen; he has not said before or after the flight.

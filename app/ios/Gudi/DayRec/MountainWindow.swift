@@ -51,8 +51,7 @@ struct WinData: @unchecked Sendable {
     }
 
     static func paint(_ day: DayJournal.Day, segments: [DayRec.Segment]) -> DayPaint.Day {
-        let pts = day.points.map { DayPaint.Pt(t: $0.t, x: Float(Geo.x($0.lon)), y: Float(Geo.y($0.lat)), kmh: $0.spd.map { $0 * 3.6 }) }
-        return DayPaint.build(pts, segments.map { DayPaint.Seg(type: $0.type, t0: $0.t0, t1: $0.t1) })
+        DayPaint.of(day, segments: segments)
     }
 }
 

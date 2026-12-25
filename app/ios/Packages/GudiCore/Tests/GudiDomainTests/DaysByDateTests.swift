@@ -38,7 +38,7 @@ final class DaysByDateTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(cases.count, 26)
         inEveryZone {
             for c in cases {
-                let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec)
+                let recs = RulesFixture.objs(c["recordings"]).map(rec)
                 check(DaysByDate.dates(recs), trip: DaysByDate.trip(recs), c)
             }
         }
@@ -112,7 +112,7 @@ final class DaysByDateTests: XCTestCase {
             XCTAssertEqual(g.cutAt, i64(w["cut_at"]), at)
             var opened: String?
             DaysByDate.open(g) { opened = $0.id }
-            XCTAssertEqual(opened, g.recs[0].id, "\(at) opens its first recording until step B")
+            XCTAssertEqual(opened, (g.recs.first { $0.state != .ok || DaysByDate.counts($0) } ?? g.recs[0]).id, "\(at) opens by the first that is in its day")
         }
         let w = c["trip"] as! [String: Any]
         XCTAssertEqual(t.days, RulesFixture.int(w["days"]), n); XCTAssertEqual(t.dates, w["dates"] as! [String], n)
@@ -239,7 +239,7 @@ final class DaysByDateTests: XCTestCase {
     }
 
     /// Opening the list, "Other recordings" or an end screen reads what is saved: it never runs the moments' counters. And the app deletes a
-    /// recording only where the user does it: the old list, and the two taps of the end screen.
+    /// recording only where the user does it: the old list, the day of a date, and the two taps of the end screen.
     func testTheScreensOnlyRead() throws {
         let app = Repo.root.appendingPathComponent("app/ios/Gudi")
         for f in ["DayRec/DatesList.swift", "DayRec/OtherRecordings.swift", "DayRec/DayEndViews.swift", "Shell/ShellDayEnd.swift"] {
@@ -251,7 +251,7 @@ final class DaysByDateTests: XCTestCase {
             let n = try String(contentsOf: u, encoding: .utf8).components(separatedBy: "DayStore.deleteDay(").count - 1
             if n > 0 { calls.append("\(u.lastPathComponent) \(n)") }
         }
-        XCTAssertEqual(calls.sorted(), ["DayRecScreens.swift 1", "OtherRecordings.swift 1", "ShellView.swift 1"])
+        XCTAssertEqual(calls.sorted(), ["DayOfDate.swift 1", "DayRecScreens.swift 1", "OtherRecordings.swift 1", "ShellView.swift 1"])
     }
 
     func testDeletingOneRecordingLeavesTheOtherOfItsDate() throws {

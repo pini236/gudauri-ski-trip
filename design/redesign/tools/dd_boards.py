@@ -44,7 +44,6 @@ LANG = ('he', 'en', 'ru', 'ka')
 NEW = [  # key, status, he, en, ru, ka
     ('app.day_records', 'changed, both phones', 'השיאים', 'Records', 'Рекорды', 'რეკორდები'),
     ('app.md_recs', 'new, plural', 'one: הקלטה אחת · two, other: {n} הקלטות', 'one: 1 recording · other: {n} recordings', 'one: {n} запись · few: {n} записи · many: {n} записей · other: {n} записи', '{n} ჩანაწერი'),
-    ('app.day_unrec', 'new ({t} = app.rec_minutes or app.md_dur_h)', '{t} בלי הקלטה', '{t} not recorded', '{t} без записи', '{t} ჩანაწერის გარეშე'),
     ('app.day_recs', 'new', 'ההקלטות של היום', 'Recordings of the day', 'Записи за день', 'დღის ჩანაწერები'),
     ('app.md_rec_none', 'new', 'בלי ירידות', 'No descents', 'Без спусков', 'დაშვებების გარეშე'),
     ('app.md_other', 'new', 'הקלטות אחרות', 'Other recordings', 'Другие записи', 'სხვა ჩანაწერები'),
@@ -58,6 +57,7 @@ NEW = [  # key, status, he, en, ru, ka
 ]
 NV = {r[0][4:]: dict(zip(LANG, r[2:])) for r in NEW}
 OLD = dict(  # shipped strings used on the boards (i18n/strings.json, unchanged)
+    day_unrec=('{t} בלי הקלטה', '{t} not recorded', '{t} без записи', '{t} ჩანაწერის გარეშე'),  # dropped 25.12.2026, on the dropped board DD53B only
     title=('ימי הגלישה שלי', 'My ski days', 'Мои дни катания', 'ჩემი სათხილამურო დღეები'), title_i=('הימים שלי', 'My days', 'Мои дни', 'ჩემი დღეები'),
     trip=('גודאורי · ינואר 2027', 'Gudauri · January 2027', 'Гудаури · январь 2027', 'გუდაური · იანვარი 2027'),
     trip_i=('הטיול שלי על ההר', 'My trip on the mountain', 'Моя поездка на горе', 'ჩემი მოგზაურობა მთაზე'),
@@ -393,7 +393,15 @@ def hole(tm, mn, m, L):
 def seam(tm, a, b, t, L, cut=False):
     return tl(tm, NOFF, 'background: var(--bg); border: 2px solid var(--mut); color: var(--mut)', '<b class="f15">%s</b><span class="f13 mut">%s</span>%s' % (T('day_unrec', L, t=t), hrs(a, b), '<span class="tag cut">%s</span>' % T('cut', L, t=a) if cut else ''), 'no')
 def head(k, n, L): return '<div style="display: flex; gap: 8px; align-items: baseline; padding: 14px 0 8px" class="mut"><b class="f13">%s</b><span class="f12">%s</span></div>' % (T(k, L) if k in OLD else k, (ndesc(1, L) if n == 1 else T('ndesc', L, n=n)) if n else '')
-def rows(a, b, L, night=False, cut=False, heads=True):
+OFFC = 'background: var(--bg); border: 2px solid var(--mut); color: var(--mut)'
+def cutrow(t, L): return tl(t, NOFF, OFFC, '<span class="tag cut" style="align-self: flex-start">%s</span>' % T('cut', L, t=t), 'no')
+def why(a, b, key, L):
+    """a recording between two shown ones that has nothing to show: its reason, in the words of Other recordings, and its hours"""
+    return tl(a, NOFF, OFFC, '<b class="f15">%s</b><span class="f13 mut">%s</span>' % (T(key, L), hrs(a, b)) if key else '<b class="f15">%s</b>' % hrs(a, b), 'no')
+def ends(o):
+    """the last row of a recording: no line leads from it to the next recording"""
+    i = o.rfind('<i class="', 0, o.rfind('<span class="nd"')); j = o.index('</i>', i); return o[:i] + '<i class="no">' + o[j:] + '<div style="height: 12px"></div>'
+def rows(a, b, L, night=False, cut=False, heads=True, old=False):
     """the timeline between two moments of the sample day"""
     ev = [(d['a'], 'd', d) for d in DAY['desc']] + [(o['a'], 'l', o) for o in DAY['other'] if o['type'] == 'lift'] + [(5662, 's', None)]; o = ''; noon = False
     qs = [(q['b'], (q['b'] - q['a']) // 60) for q in DAY['other'] if q['kind'] == 'queue']
@@ -403,7 +411,8 @@ def rows(a, b, L, night=False, cut=False, heads=True):
         if not a <= t <= b: continue
         if k == 'd': o += drow(hhmm(t), x, L, night)
         elif k == 'l': q = next((m for e, m in qs if 0 <= t - e < 5), 0); o += lrow(hhmm(t - q * 60 if q > 1 else t), x['name'], (x['b'] - x['a']) // 60, x['rise'], L, q if q > 1 else 0)
-        else: o += seam('11:04', '11:04', '11:39', T('mins', L, n=35), L, cut)
+        elif old: o += seam('11:04', '11:04', '11:39', T('mins', L, n=35), L, cut)
+        else: o = ends(o) + (cutrow('11:04', L) if cut else '')
     return o
 class Day(P):
     def fn(s, v): return '<div class="fn">%s</div>' % ''.join('<div><b>%s</b><span class="f12 mut">%s</span></div>' % x for x in v)
@@ -420,9 +429,9 @@ class Day(P):
     def ridge(s, w, h, cut=False):
         L = s.L; dn = '5545' if s.pf == 'i' else n0(5545, L)
         return s.pg(w, h, s.fn([(12, T('desc', L)), ('31.3', T('kmski', L)), (dn, T('down', L)), ('2.9', T('hours', L))]) + chart(w - 32, 176, s.night, L=L) + s.legend() + s.where() + rows(0, 1700, L, s.night))
-    def mid(s, w, h, cut=False):
+    def mid(s, w, h, cut=False, old=False):
         st = '<div style="position: absolute; top: %dpx; left: 16px; right: 16px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(10,25,45,.12); padding: 4px 10px; z-index: 2">%s</div>' % (88 if s.pf == 'a' else 114, chart(w - 54, 46, s.night, big=False, win=(4638, 8700)))
-        return s.wrap(s.rtitle() + st + '<div style="position: relative; padding: %dpx 16px 40px">%s</div>' % (160 if s.pf == 'a' else 188, rows(4600, 9300, s.L, s.night, cut)), w, h, hero=False)
+        return s.wrap(s.rtitle() + st + '<div style="position: relative; padding: %dpx 16px 40px">%s</div>' % (160 if s.pf == 'a' else 188, rows(4600, 9300, s.L, s.night, cut, old=old)), w, h, hero=False)
     def recs(s, arm=-1, rs=None):
         L = s.L; o = ''
         for k, x in enumerate(rs or D11['recs']): o += '<div class="rr"><span class="x" style="display: flex; flex-direction: column; gap: 2px"><b class="f15">%s</b><span class="f13 mut">%s · %s %s</span></span><button class="dl f15%s">%s</button></div>' % (hrs(x['a'], x['b'], x['nxt']), ndesc(x['n'], L), n0(x['m'], L), T('down', L), ' arm' if k == arm else '', T('delq' if k == arm else 'dele', L))
@@ -457,7 +466,7 @@ class Day(P):
         return s.wrap(pic + s.top_('13.1.2027', '11:40–12:20') + '<div class="pan" style="display: flex; flex-direction: column; gap: 10px"><span class="grab" style="align-self: center"></span><b class="f24">%s</b><div style="display: flex; gap: 20px">%s</div></div>' % (T('daytitle', L), nums), AW, AH, hero=False)
     def pending(s, w, h):
         """one recording of the date is not analysed yet: the day shows the other one, its numbers are of what is known"""
-        L = s.L; b = s.fn([(6, T('desc', L)), ('17.2', T('kmski', L)), (n0(3165, L), T('down', L)), ('1.6', T('hours', L))]) + rows(4600, 5500, L) + seam('11:04', '11:04', '11:39', T('mins', L, n=35), L)
+        L = s.L; b = s.fn([(6, T('desc', L)), ('17.2', T('kmski', L)), (n0(3165, L), T('down', L)), ('1.6', T('hours', L))]) + ends(rows(4600, 5500, L))
         b += tl('11:39', '<path d="M12 4a8 8 0 1 0 8 8"/>', 'background: var(--bg); border: 2px solid var(--mut); color: var(--mut)', '<b class="f15">%s</b><span class="f13 mut">%s</span>' % (T('loading', L), hrs('11:39', '12:58')), 'no')
         rr = s.recs(rs=D11['recs'][:1]).rsplit('</div>', 1)[0] + '<div class="rr"><b class="f15">%s</b><button class="dl f15">%s</button></div></div>' % (hrs('11:39', '12:58'), T('dele', L))
         return s.wrap(s.rtitle(share=False) + '<div style="position: relative; padding: 96px 16px 40px">%s</div>' % (b + rr), w, h, hero=False)
@@ -498,6 +507,16 @@ def dd66():
     nn = c('ההתראה, אנדרואיד') + ''.join(nt(l, '%s · %s %s' % (T('gaplen', l, min=6), n0(410, l), T('down', l))) for l in LANG) + c('בלי השינוי היה כתוב כאן (לא נכון):') + nt('he', 'מחוץ למסלולים · — קמ״ש · 6:00')
     return '<div class="W" dir="rtl" style="width: 1400px; height: 900px"><h2 style="margin-bottom: 14px">ירידה אחת, כולה בלי קליטה: מה כתוב בסוף</h2><div style="display: flex; gap: 60px; align-items: flex-start">%s</div></div>' % (
         col(c('הכרטיס, אנדרואיד') + ph, 330) + col(c('הכרטיס, אייפון') + ip + '<p class="cap">בלי ״הסרט״ ובלי ״שיתוף״: אין קו להראות.</p>', 370) + col(nn, 383))
+def dd67():
+    """between two shown recordings: a row only when a recording there has nothing to show, and it says why"""
+    def box(L, body): return '<div class="Q ad" dir="%s" lang="%s" style="width: 383px; background: #F2F5F9; border-radius: 16px; box-sizing: border-box; padding: 14px 12px 6px">%s</div>' % ('rtl' if L == 'he' else 'ltr', L, body)
+    d = DAY['desc']; up, dn = (lambda L: ends(lrow('10:58', 'Goodaura', 6, 544, L))), (lambda L: drow('12:04', d[6], L))
+    non, loc = (lambda L: why('11:20', '11:45', 'md_rec_none', L)), (lambda L: why('11:20', '11:45', 'md_loc_none', L))
+    c1 = frame(box('he', up('he') + non('he') + dn('he')), 'באמצע הייתה הקלטה בלי ירידות', 383) + frame(box('he', loc('he')), 'באמצע הייתה הקלטה בלי מיקום', 383) + frame(box('he', why('11:20', '11:45', '', 'he')), 'החישוב של ההקלטה נכשל: רק השעות, כמו שאושר', 383)
+    c2 = frame(box('he', up('he') + dn('he')), 'לא הייתה הקלטה באמצע: אין שורה', 383) + frame(box('he', ends(lrow('10:58', 'Goodaura', 6, 544, 'he')) + cutrow('11:04', 'he') + dn('he')), 'ההקלטה הראשונה נקטעה: התגית נשארת', 383)
+    c3 = ''.join(frame(box(l, non(l) + loc(l)), n, 383) for l, n in (('en', 'English'), ('ru', 'Русский'), ('ka', 'ქართული')))
+    col = lambda x: '<div style="display: flex; flex-direction: column; gap: 22px">%s</div>' % x
+    return '<div class="W" dir="rtl" style="width: 1340px; height: 800px"><h2 style="margin-bottom: 14px">בין שתי הקלטות: שורה רק כשיש סיבה</h2><div style="display: flex; gap: 40px; align-items: flex-start">%s</div></div>' % (col(c1) + col(c2) + col(c3))
 def frame(inner, label, w):
     return '<div style="display: flex; flex-direction: column; gap: 8px; width: %dpx; flex: none"><p class="cap" style="min-height: 46px"><b>%s</b></p>%s</div>' % (w, label, inner)
 def cardbox(p, inner, h=0): return '<div class="Q %sd" dir="rtl" lang="he" style="width: 383px; background: none; overflow: visible; display: flex; flex-direction: column; gap: 10px">%s</div>' % (p.pf, inner)
@@ -511,7 +530,7 @@ def dd00():
             ('לחיצה על הכרטיס', 'פותחת הקלטה אחת', 'פותחת את כל היום: סרט, ציר זמן, סיפור ושיתוף אחד'),
             ('תאריך עם הקלטה אחת', '', 'כמו היום (DD59), ועוד שורת מחיקה בסוף העמוד (DD23)'),
             ('״ימים״ בכרטיס הטיול ובתפריט', 'סופר הקלטות', 'סופר תאריכים שיש בהם ירידה'),
-            ('זמן בין שתי הקלטות', '', 'מסומן ״35 דק׳ בלי הקלטה״, ולא נספר'),
+            ('זמן בין שתי הקלטות', '', 'לא נספר, ואין עליו שורה. שורה מופיעה רק כשהייתה שם הקלטה שאין בה מה להציג, עם הסיבה (DD67)'),
             ('בלי ירידות, או מחוץ לגודאורי', 'אנדרואיד מציג, אייפון מסתיר', 'בשורה ״הקלטות אחרות״ בתחתית הרשימה')]
     t = '<table><tr><th style="width: 25%%"></th><th style="width: 34%%">היום</th><th>החדש</th></tr>%s</table>' % ''.join('<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>' % r for r in rows_)
     one = lambda r, w: dict(d=(2027, 1, 11), win=w, recs=[r])
@@ -573,6 +592,7 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD63': ('ירידה בלי קליטת GPS (DD63)', 1340, 700, dd63),
     'DD64': ('יום שכל הירידות בו בלי קליטה (DD64)', AW, AH, da.onlyhole),
     'DD66': ('ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה (DD66)', 1400, 900, dd66),
+    'DD67': ('בין שתי הקלטות: שורה רק כשיש סיבה (DD67)', 1340, 800, dd67),
     'DD12': ('הקלטות אחרות · אנדרואיד (DD12)', AW, AH, lambda: a.others(AW, AH)),
     'DD13': ('הקלטות אחרות · אייפון (DD13)', IW, IH, lambda: i.others(IW, IH)),
     'DD14': ('הקלטות אחרות · לילה (DD14)', AW, AH, lambda: an.others(AW, AH)),
@@ -598,6 +618,7 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD7': ('ירד, לא לבנות · הרשימה בלי מסך יום מאוחד, אנדרואיד (DD7)', AW, 1530, lambda: a.lst(A1, AW, 1530, rows=True)),
     'DD8': ('ירד, לא לבנות · אייפון (DD8)', IW, 1430, lambda: i.lst(A1, IW, 1430, rows=True)),
     'DD28': ('ירד, לא לבנות · אחרי ״עצירה״, בלי ״הקלטות אחרות״ (DD28)', AW, AH, lambda: a.end(AW, AH, a1=True)),
+    'DD53B': ('ירד, לא לבנות · השורה ״35 דק׳ בלי הקלטה״ (DD53B)', AW, AH, lambda: da.mid(AW, AH, old=True)),
     'DD9': ('ירד, לא לבנות · הכרטיס עם שורות, בכל המצבים (DD9)', 1760, 990, dd9),
     'DD40': ('הרשימה מול האפליקציה האמיתית (DD40)', 1760, 860, dd40),
     'DD41': ('הטקסטים בארבע שפות (DD41)', 1760, 1000, dd41),
@@ -605,11 +626,11 @@ BOARDS = {  # code: (title, w, h, fn)
 ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3', 'DD4']), ('', ['DD6']),
         ('2 · מסך היום: כל ההקלטות של התאריך יחד', ['DD50', 'DD51', 'DD52', 'DD53', 'DD54', 'DD55', 'DD56', 'DD57', 'DD58']), ('', ['DD59']),
         ('3 · מחיקה', ['DD60', 'DD60B', 'DD61', 'DD23', 'DD24']),
-        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66']),
+        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66', 'DD67']),
         ('5 · הקלטות אחרות: בלי ירידות, מחוץ לגודאורי, בלי מיקום', ['DD12', 'DD13', 'DD14', 'DD20', 'DD21', 'DD22', 'DD29', 'DD15', 'DD16']),
         ('6 · אחרי ״עצירה״, כשאין ירידות', ['DD25', 'DD26', 'DD27']),
         ('7 · שפות וטקסט גדול', ['DD30', 'DD31', 'DD32', 'DD33', 'DD34', 'DD34B', 'DD35', 'DD36', 'DD37', 'DD38']),
-        ('8 · ירד, לא לבנות: גיבוי בלי מסך יום', ['DD7', 'DD8', 'DD28']), ('', ['DD9']),
+        ('8 · ירד, לא לבנות: גיבוי בלי מסך יום, והשורה על זמן בלי הקלטה', ['DD7', 'DD8', 'DD28', 'DD53B']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
 

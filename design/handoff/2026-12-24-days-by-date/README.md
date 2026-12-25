@@ -1,6 +1,6 @@
 # Days by date: the list and the merged day screen (A1, A2, step B): design handoff
 
-Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD66`. Design only, nothing is built. **Approved by Pini, 24.12.2026** (his words: section 11 of the DECISIONS file below).
+Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD67`. Design only, nothing is built. **Approved by Pini, 24.12.2026** (his words: section 11 of the DECISIONS file below).
 Brief: `docs/handoff/2026-12-24-days-by-date/BRIEF.md`; decisions D5 to D8 in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
 Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. The list and the day screen ship together. "Biggest day" per date is NOT decided (D9) and is not drawn.
 
@@ -14,6 +14,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 2. The bottom entry is `הקלטות אחרות`.
 3. A descent with no GPS signal shows only its minutes and the metres down (`DD63`, `DD66`).
 4. **No fallback.** `DD7`, `DD8`, `DD9` and `DD28` are dropped, do not build them. If the merged day screen is not ready, the list stays exactly as it is today.
+5. (25.12.2026) No row for time with no recording; a row only for a recording there with nothing to show, with its reason. `DD53B` is the dropped row, do not build it; `app.day_unrec` is not needed.
 5. The same words on both phones (his two comments on the canvas, `DD1` and `DD2`):
    - The number of descents always has its word. Android's date card says `9 ירידות` (`app.md_runs`, exists in four languages), not `9`. The numbers wrap to a second line when they do not fit; nothing is cut.
    - iPhone uses the word of `app.md_runs` under its number in the trip card and the date card, in place of `app.rec_runs`, so singular, Russian and English (`runs`) match Android.
@@ -39,11 +40,12 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - Mountain (`DD50`): all lines, one card, one top speed pin.
 - Film (`DD51`): one film; it jumps from the end of one recording to the start of the next. No line is drawn between them.
 - The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with the length above it; no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
-- Timeline (`DD53`, `DD58`): in the seam a row `35 min not recorded` with its hours, hollow node, no spine line. If the earlier recording was cut, its cut tag sits here (`DD54`).
+- Timeline (`DD53`, `DD54`, `DD58`; **changed by Pini, 25.12.2026**, DECISIONS section 16): **time with no recording gets no row.** The last row of the earlier recording has no spine line down (no line joins two recordings) and 12 of extra space follows it. If the earlier recording was cut, a row at its end time holds only the cut tag (`app.md_cut`), hollow node with the slash, no hours. The ridge seam is unchanged, its length above it included.
+- **A recording between two shown ones that has nothing to show (`DD67`)** gets a row at its start time: its reason as the title, its own hours under it, hollow node with the slash, no line, not a button. No descents: `app.md_rec_none`. No location: `app.md_loc_none`. No string exists for a failed analysis, so it stays as approved in `DD65`: its hours only, in the title's place. Still being analysed: `app.day_loading`, as in `DD65`. A recording outside Gudauri that has descents worked, so it gets no row. Such a recording before the first or after the last shown one gets no row (it is in Other recordings); a failed or unfinished one always has its row. Two of them: two rows. Never counted, the film and the ridge ignore it. No new string.
 - Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
 - After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
 - One recording of the date not analysed yet (`DD65`): the day opens with the others, the numbers are of what is known, and in its place in the timeline a row says `app.day_loading` with its hours; it fills in when ready. If its analysis failed: its hours only. It is in `Recordings of the day` with `Delete` in both cases. Film, story and share wait until no recording is being analysed.
-- A recording of the date with no descents is not in the day; it is in Other recordings.
+- A recording of the date with no descents is not in the day (except the one row above); it is in Other recordings.
 - After Stop, the day of the recording opens, with everything of that date in it.
 
 **A descent with no GPS signal (`DD63`, `DD64`)**
@@ -104,6 +106,8 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD63 | ירידה בלי קליטת GPS |
 | DD64 | יום שכל הירידות בו בלי קליטה |
 | DD66 | ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה |
+| DD67 | בין שתי הקלטות: שורה רק כשיש סיבה |
+| DD53B | ירד, לא לבנות · השורה ״35 דק׳ בלי הקלטה״ |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
 | DD14 | הקלטות אחרות · לילה |
@@ -141,7 +145,6 @@ ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app
 |---|---|---|---|---|---|
 | `app.day_records` | changed, both phones | השיאים | Records | Рекорды | რეკორდები |
 | `app.md_recs` | new, plural | one: הקלטה אחת · two, other: {n} הקלטות | one: 1 recording · other: {n} recordings | one: {n} запись · few: {n} записи · many: {n} записей · other: {n} записи | {n} ჩანაწერი |
-| `app.day_unrec` | new ({t} = app.rec_minutes or app.md_dur_h) | {t} בלי הקלטה | {t} not recorded | {t} без записи | {t} ჩანაწერის გარეშე |
 | `app.day_recs` | new | ההקלטות של היום | Recordings of the day | Записи за день | დღის ჩანაწერები |
 | `app.md_rec_none` | new | בלי ירידות | No descents | Без спусков | დაშვებების გარეშე |
 | `app.md_other` | new | הקלטות אחרות | Other recordings | Другие записи | სხვა ჩანაწერები |

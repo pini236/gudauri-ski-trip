@@ -1,0 +1,28 @@
+# The day of a date with several recordings (step B, boards DD57, DD58, DD54, DD60B, DD62, DD65, DD23; off in the app): made-up recordings
+# cut from the example day, read by the real loader into the real page. Run with `-f shots=dateday`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+dd-warm he day 0 dateday:two
+dd-two-he-day he day 0 dateday:two
+dd-two-he-night he night 0 dateday:two
+dd-two-ru-day ru day 0 dateday:two
+dd-two-he-ax2 he day 0 dateday:two+text=ax2
+dd-seam-he-day he day 0 dateday:two:seam
+dd-seam-ru-xxxl ru day 0 dateday:two:seam+text=xxxl
+dd-cut-he-night he night 0 dateday:cut:seam
+dd-midnight-he-day he day 0 dateday:midnight:midnight
+dd-midnight-ru-day ru day 0 dateday:midnight:midnight
+dd-hold-he-day he day 0 dateday:two:hold
+dd-hold-seam-he-day he day 0 dateday:two:hold:seam
+dd-six-en-day en day 0 dateday:six
+dd-end-he-day he day 0 dateday:two:end
+dd-end-armed-he-day he day 0 dateday:two:end:armed
+dd-end-ru-ax2 ru day 0 dateday:two:end+text=ax2
+# a three-recording day with the middle one deleted by the real delete: the numbers and the rows of the two that are left
+dd-three-he-day he day 0 dateday:three
+dd-three-end-he-day he day 0 dateday:three:end
+dd-deleted-he-day he day 0 dateday:three:delete
+dd-deleted-end-he-day he day 0 dateday:three:delete:end
+# one recording: today's page with the delete line at its end, and the example beside it with none (DD59, DD23)
+dd-one-he-day he day 0 dateday:one
+dd-one-end-he-day he day 0 dateday:one:end
+dd-sample-he-day he day 0 dayrec3:ridge

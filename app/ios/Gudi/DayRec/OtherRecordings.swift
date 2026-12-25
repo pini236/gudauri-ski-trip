@@ -158,11 +158,18 @@ struct DayOrOther<Page: View>: View {
             Screen(title: "") {
                 OtherEnd(elapsed: DaysByDate.length(r), located: r.first != nil, inResort: r.first == nil ? nil : r.inside,
                          away: r.descents > 0 ? OtherEnd.Away(descents: r.descents, dropM: r.dropM) : nil, when: DatesText.when(DaysByDate.other(r)), later: true,
-                         onBack: { model.back() }, onSample: {}, onDelete: { DayStore.deleteDay(e); model.back() })
+                         onBack: { model.back() }, onSample: {}, onDelete: { delete(e) })
             }
         case nil:
             ZStack { ski.colors.snow.ignoresSafeArea(); ProgressView(S.appDayLoading) }.task { found = await find() }
         }
+    }
+
+    private func delete(_ e: DayStore.Entry) {
+        DayStore.deleteDay(e)
+        // the question about a cut day goes with it
+        if let rec = model.dayRecorder, rec.isCut, (try? DayStore(dir: DayRecorder.folder))?.interrupted() == nil { rec.dismissState() }
+        model.back()
     }
 
     private func find() async -> Found {
