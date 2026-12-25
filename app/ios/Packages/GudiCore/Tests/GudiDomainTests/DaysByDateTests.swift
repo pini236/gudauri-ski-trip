@@ -316,19 +316,16 @@ final class DaysByDateTests: XCTestCase {
     }
 }
 
-/// The dark launch: while `DaysByDate.enabled` is false the list is today's, so the texts it shares keep today's words; the commit
-/// that turns it on (with step B green on both phones) changes them, to the words of
-/// design/handoff/2026-12-24-days-by-date/README.md. One without the other fails here. Android's `DaysByDateFlagTest`.
+/// The texts the list by date shares with the Android list (flipped on in Android, 25.12.2026): the iPhone does not use
+/// `app.day_records` (an Android-only key), so these words stay by date whatever the iPhone's own flag says. Android's
+/// `DaysByDateFlagTest` holds the same words.
 final class DaysByDateFlagTests: XCTestCase {
-    func testTheSharedTextsGoWithTheFlag() throws {
+    func testTheSharedTextsAreByDate() throws {
         let all = try RulesFixture.loadAt("i18n/strings.json")["strings"] as! [String: Any]
-        let today = [
-            "app.day_records": ["השיאים שלך", "Your records", "Ваши рекорды", "თქვენი რეკორდები"],
-        ]
         let byDate = [
             "app.day_records": ["השיאים", "Records", "Рекорды", "რეკორდები"],
         ]
-        for (k, want) in DaysByDate.enabled ? byDate : today {
+        for (k, want) in byDate {
             let e = all[k] as! [String: Any]
             XCTAssertEqual(["he", "en", "ru", "ka"].map { e[$0] as? String }, want, k)
         }

@@ -1370,7 +1370,7 @@ dayrec_kill() {
   dayrec_kill_case between close
   # both days are in "my days"
   mark; qa "--es qa.redesign day --es qa.tab days"
-  if waitlog "redesign days 2 " 60; then sleep 2; shot dayrec-kill-days; else fail "dayrec kill: my days does not show the two days"; fi
+  if waitlog "redesign dates [1-9][0-9]* days [1-9][0-9]* recordings 2 " 60; then sleep 2; shot dayrec-kill-days; else fail "dayrec kill: my days does not show the two recordings"; fi
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
   [ -z "$DAYREC_FEED" ] || kill "$DAYREC_FEED" 2> /dev/null
 }
@@ -2337,12 +2337,6 @@ list_drag() {
     note "a drag over the list opened a day, closing it ($k)"; mark; adb shell input keyevent 4; seen "redesign day closed" 60 || true; sleep 2
   done
 }
-# the list by date is switched off only by the list itself: sent before it is on the screen, the mountain gets the command and
-# the switch stays on for the next scene (run 51723452356)
-by_date_off() {
-  mark; qa "--es qa.redesign day --es qa.tab days"; seen "redesign da\(ys\|tes\) [0-9]" 60 || true
-  mark; qa "--es qa.redesign bydate:off"; seen "redesign days [0-9]" 120 || note "the list by date may still be on"
-}
 
 # the frame times of the same three drags over the list that is on the screen: list_frames <name>
 list_frames() {
@@ -2354,8 +2348,8 @@ list_frames() {
 }
 
 # My days by date (A1, design/handoff/2026-12-24-days-by-date), behind DaysByDate.ENABLED: the synthetic logs of the
-# reference tool put on chosen dates, first with the switch off (today's list), then on. Boards DD1, DD3, DD6, DD35, DD36.
-# Every recording is synthetic. Leaves the phone without recordings and with the switch off.
+# reference tool put on chosen dates. The list by date is on for everyone since 25.12.2026, so there is no switch-off part any
+# more. Boards DD1, DD3, DD6, DD35, DD36. Every recording is synthetic. Leaves the phone without recordings.
 days_by_date() {
   local tmpd fxl f; tmpd=$(mktemp -d); fxl="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures/dayrec-logs"
   # a busy app carries the wipe out seconds later, and then takes the first logs copied below with it: wait until it has
@@ -2393,14 +2387,10 @@ PYTHON
   done
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$')" = 13 ] || fail "days by date: the 13 synthetic recordings are not all on the phone before the list opens"
   mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"
-  waitlog "redesign days 13 mountain" 240 || fail "days by date: today's list did not show the 13 recordings"
-  sleep 2; shot redesign-dates-off; memlog "days by date: switch off"; list_frames "switch off"
-  list_drag 900 2100 1500 4 # back to the top: the two lists share the scroll
-  mark; qa "--es qa.redesign bydate"
-  if waitlog "redesign dates 4 days 4 recordings 3,1,1,6 mountain" 120; then sleep 2; shot redesign-dates-day; memlog "days by date: switch on"
+  if waitlog "redesign dates 4 days 4 recordings 3,1,1,6 mountain" 240; then sleep 2; shot redesign-dates-day; memlog "days by date: the list"
   else fail "days by date: the list by date did not show 4 dates and 4 days"; fi
   waitlog "redesign dates others 2" 10 || fail "days by date: not 2 other recordings"
-  list_frames "switch on"; shot redesign-dates-day-2
+  list_frames "the list"; shot redesign-dates-day-2
   list_drag 1900 700 2500 3; sleep 1; shot redesign-dates-day-3; memlog "days by date: the end of the list"
   # at the end of the list the date with six recordings is the card over the entry of the other recordings and the sample day
   mark; adb shell input tap 540 1455; waitlog "redesign date open 2027-01-09 of 6" 60 || fail "days by date: the date with 6 recordings was not touched"
@@ -2427,7 +2417,6 @@ PYTHON
   mark; qa "--es qa.redesign menu"; sleep 4; shot redesign-dates-menu; qa "--es qa.redesign menu:off"; sleep 1
   # opening and counting wrote nothing: 13 logs are still there
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$')" = 13 ] || fail "days by date: a recording is missing"
-  by_date_off
   qa "--es qa.dayrec wipe"; qa "--es qa.group none --es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
@@ -2475,8 +2464,7 @@ PYTHON
   or_count() { adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$'; }
   or_put list
   # DD15: no ski days, only others: the sample, and the entry under it
-  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"; waitlog "redesign days 4 mountain" 240 || fail "other recordings: today's list did not show 4 recordings"
-  mark; qa "--es qa.redesign bydate"; waitlog "redesign dates 0 days 0 recordings  mountain" 120 || fail "other recordings: a recording that is not a ski day is still in the list"
+  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"; waitlog "redesign dates 0 days 0 recordings  mountain" 240 || fail "other recordings: a recording that is not a ski day is still in the list"
   waitlog "redesign dates others 4" 10 || fail "other recordings: the entry does not say 4"; sleep 2; shot redesign-others-empty
   # DD12: the entry touched, its four rows, by day and at night
   mark; adb shell input tap 540 1350; waitlog "redesign others open 4" 30 || { fail "other recordings: the entry was not touched"; qa "--es qa.redesign others"; }
@@ -2520,7 +2508,6 @@ PYTHON
   mark; qa "--es qa.redesign others:off"; sleep 1; mark; qa "--es qa.redesign records"; waitlog "redesign records .* mountain" 90 || fail "other recordings: the records did not open in English"; sleep 2; shot redesign-others-records-en; qa "--es qa.redesign records:off"; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   [ "$(or_count)" = 7 ] || fail "other recordings: 7 recordings were left alone, not all are there"
-  by_date_off
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
@@ -2626,7 +2613,7 @@ PYTHON
   by_date_on 5 || true; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
   mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:end"; waitlog "redesign place one recording rest" 15 || fail "day of a date: no delete on the page of one recording"; sleep 1; shot redesign-date-one-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-  by_date_off; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
 # The film, the story and the share of a date with several recordings (boards DD51, DD55, DD56), behind the same switch: one of
@@ -2703,7 +2690,7 @@ PYTHON
   dm_film "sample"; adb shell input keyevent 4; sleep 5; memlog "film: sample closed"
   # what was saved beside the recordings is as it was: the film, the story and the share only read it
   [ -n "$was" ] && [ "$(dm_moments)" = "$was" ] || fail "media of a date: the saved moments changed"
-  by_date_off; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
 redesign5() {
@@ -2769,8 +2756,10 @@ rd_nosignal() {
     sleep 8; shot redesign-nosignal-day
     rd_none "the day with no signal" "מ׳ למטה" "היום בדקה" "הסיפור" "שיתוף" "ק״מ"
     mark; tap $((W / 2)) $((H - $(dp 90)))
-    if waitlog "redesign day ridge" 15; then sleep 2; shot redesign-nosignal-ridge; rd_none "the timeline with no signal" "דק׳ בלי קליטה" "שיתוף" "ק״מ"
-      adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-nosignal-rows
+    if waitlog "redesign d\(ay\|ate\) ridge" 15; then sleep 2; shot redesign-nosignal-ridge; rd_none "the timeline with no signal" "דק׳ בלי קליטה" "שיתוף" "ק״מ"
+      # to the end by a command, never by a swipe past it: this page now holds two recordings and is longer than the screen, and
+      # dragging it past its end froze the emulator 3 times of 3 (run 51781147149; the cause is not known, and only this page did it)
+      mark; qa "--es qa.redesign ridge:end"; waitlog "redesign day ridge end" 15 || fail "redesign: the timeline with no signal did not go to its end"; sleep 2; shot redesign-nosignal-rows
     else fail "redesign: the card of a day with no signal did not open the timeline"; fi
   else fail "redesign: the day with no signal did not open as one"; fi
   qa "--es qa.tab home"; waitlog "redesign day closed" 15; sleep 1
@@ -2779,8 +2768,9 @@ rd_nosignal() {
   rd_replay replay
   mark; qa "--es qa.tab days/$RID"; waitlog "redesign live day drawn" 90 || fail "redesign: the day of a run that lost its end was not drawn"
   sleep 3; shot redesign-hole-day
-  mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 15 || fail "redesign: the timeline of a run that lost its end did not open"
-  sleep 1; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-hole-chip
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign d\(ay\|ate\) ridge" 15 || fail "redesign: the timeline of a run that lost its end did not open"
+  # by a command here too. The run with the chip began last (09:37:45), so its card is the last row, over the recordings of the day
+  sleep 1; mark; qa "--es qa.redesign ridge:end"; waitlog "redesign day ridge end" 15 || fail "redesign: the timeline of a run that lost its end did not go to its end"; sleep 2; shot redesign-hole-chip
   [ -n "$(where 'דק׳ בלי קליטה')" ] || fail "redesign: no chip for the minutes with no signal"
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
 }
@@ -2927,7 +2917,7 @@ redesign4() {
   mark; qa "--es qa.dayrec replay"; waitlog "dayrec replay analysis=" 180 || fail "redesign: the sample day was not recorded for my days"
   d=2027-01-11
   mark; qa "--es qa.mode day --es qa.trip '{\"v\":1,\"out\":{\"date\":\"$d\",\"flight\":\"\",\"from\":\"TLV\",\"to\":\"TBS\"},\"ski\":{\"from\":\"$d\",\"to\":\"$d\"}}' --es qa.tab days"
-  if waitlog "redesign days [1-9][0-9]* mountain" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
+  if waitlog "redesign dates [1-9][0-9]* days .* mountain" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
   # completion part 1 (P05): your records, from the card at the top of my days (the replayed day counts; the example day does not)
   mark; qa "--es qa.redesign records"; if waitlog "redesign records [1-6] mountain" 40; then sleep 2; shot redesign-records; else fail "redesign: the records did not show on the mountain"; fi
   qa "--es qa.redesign records:off"; sleep 1
@@ -2965,10 +2955,10 @@ redesign4() {
     local farid; farid=$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | sed -n 's/^day-\([0-9]*\)\.jsonl$/\1/p' | tail -1)
     if [ -z "$farid" ]; then fail "redesign: the dismissed recording was deleted"; else
       mark; qa "--es qa.redesign day --es qa.tab days/$farid"
-      waitlog "redesign day no runs" 30 || fail "redesign: the day with no descent did not open as one"
+      waitlog "redesign \(day no runs\|empty end saved out\)" 30 || fail "redesign: the day with no descent did not open as one"
       sleep 3; shot redesign-rec-far-day
       adb shell run-as "$PKG" ls "files/dayrec/day-$farid.jsonl" > /dev/null 2>&1 || fail "redesign: opening the day with no descent deleted it"
-      mark; qa "--es qa.tab days"; waitlog "redesign days 1 " 30 || fail "redesign: the day with no descent is not in my days"
+      mark; qa "--es qa.tab days"; waitlog "redesign dates others 1" 30 || fail "redesign: the day with no descent is not behind Other recordings"
       sleep 2; shot redesign-rec-far-days
     fi
   else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
