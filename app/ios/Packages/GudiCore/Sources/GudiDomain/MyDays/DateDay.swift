@@ -29,7 +29,7 @@ public struct DateDay: Sendable {
     /// Nil: nothing of the date is analysed.
     public let numbers: DayScreen.Numbers?
     public let whole: Bool
-    /// Film, story and share have something to show, and no recording waits for its analysis.
+    /// Film, story and share have something to show, and no recording waits for its analysis or is being made (`DateMedia`).
     public let ready: Bool
     public let pieces: [DayScreen.Piece]
     /// All the lines, none joining two recordings, and one track in time order to find a place by its time.
@@ -47,7 +47,7 @@ public struct DateDay: Sendable {
         page = DayScreen.page(recs)
         numbers = DayScreen.numbers(recs, Dictionary(uniqueKeysWithValues: parts.compactMap { p in p.result.map { (p.rec.id, $0) } }))
         whole = DayScreen.whole(recs)
-        ready = whole && numbers.map { !$0.holeOnly } ?? false
+        ready = DateMedia.ready(recs, numbers)
         pieces = DayScreen.chart(recs)
         paint = Self.joined(parts.filter { $0.day != nil }.map(\.paint))
     }

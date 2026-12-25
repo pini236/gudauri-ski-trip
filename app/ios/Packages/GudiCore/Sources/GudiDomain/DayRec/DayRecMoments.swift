@@ -554,8 +554,15 @@ extension DayRec {
             }
             add("trip", end, p)
         }
+        let c = choose(items, M)
+        return Moments(moments: M.version, items: c.items, story: c.story, share: c.share, theme: theme(c.items, descents: ds.count, M), history: newH)
+    }
+
+    /// The choice alone: the items by time, the indexes of the story, and the shared moment's. It reads and writes no history. A date
+    /// with several recordings is chosen by it too (`DateMedia`).
+    static func choose(_ given: [Moment], _ M: MomentConfig) -> (items: [Moment], story: [Int], share: Int?) {
         func prio(_ m: Moment) -> Double { M.priority[m.key] ?? 0 }
-        items = items.enumerated().sorted { a, b in
+        let items = given.enumerated().sorted { a, b in
             let x = a.element, y = b.element
             if x.t != y.t { return x.t < y.t }
             if prio(x) != prio(y) { return prio(x) > prio(y) }
@@ -592,14 +599,14 @@ extension DayRec {
         story.sort()
         for k in M.storyLast { story += items.indices.filter { items[$0].key == k } }   // outside story_max, at the end
         let share = rank.first { !M.shareExclude.contains(items[$0].key) }
-        return Moments(moments: M.version, items: items, story: story, share: share, theme: theme(items, ds, M), history: newH)
+        return (items, story, share)
     }
 
     /// The theme of the day, for the title of the story: progress (the first of a colour ever, or the longest descent a
     /// record), explore (new runs), endurance (a record of descents, drop or distance), favorite, easy (up to two
     /// descents), else steady. A speed record never sets the theme.
-    static func theme(_ items: [Moment], _ ds: [Segment], _ M: MomentConfig) -> String? {
-        if ds.isEmpty { return nil }
+    static func theme(_ items: [Moment], descents: Int, _ M: MomentConfig) -> String? {
+        if descents == 0 { return nil }
         func what(_ m: Moment) -> String? { if case .str(let w)? = m.p["what"] { return w }; return nil }
         if items.contains(where: { m in
             if m.key == "first_color", case .bool(true)? = m.p["first_ever"] { return true }
@@ -611,7 +618,7 @@ extension DayRec {
         }) { return "explore" }
         if items.contains(where: { $0.key == "record" && daySum.contains(what($0) ?? "") }) { return "endurance" }
         if items.contains(where: { $0.key == "favorite" }) { return "favorite" }
-        if ds.count <= 2 { return "easy" }
+        if descents <= 2 { return "easy" }
         return "steady"
     }
 
