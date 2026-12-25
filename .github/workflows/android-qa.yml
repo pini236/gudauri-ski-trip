@@ -129,6 +129,14 @@ jobs:
           path: |
             app/android/app/build/outputs/apk/preview/debug/app-preview-debug.apk
             app/android/app/build/outputs/apk/preview/release/app-preview-release.apk
+      - name: R8 mapping of the release build, to read a release-only crash (its stack is in R8 names)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: r8-mapping
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: warn
+          path: app/android/app/build/outputs/mapping/**/mapping.txt
       - name: The store APK (only when the part storesmoke is planned)
         if: contains(steps.plan.outputs.parts, 'storesmoke')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
