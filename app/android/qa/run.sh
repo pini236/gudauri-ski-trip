@@ -2791,7 +2791,9 @@ bydate() {
 # closing one starts nothing, and that without the accept button the recording starts and the card comes again. Real touches, no server
 rec_card_stop() { # the recording started from the card runs, and is stopped
   waitlog "dayrec start$" 30 || fail "recording card: no recording after $1"
-  sleep 2; mark; qa "--es qa.dayrec stop"; waitlog "dayrec stop user" 20 || fail "recording card: the recording after $1 did not stop"
+  # a place sent before the GPS listens is dropped, and the emulator's own (California) makes the next tap "far from the mountain"
+  local i; for i in 1 2 3 4 5; do geo 42.482631 44.483401; sleep 1; done
+  mark; qa "--es qa.dayrec stop"; waitlog "dayrec stop user" 20 || fail "recording card: the recording after $1 did not stop"
   qa "--es qa.tab home"; sleep 1
 }
 rec_card() {
@@ -2806,14 +2808,19 @@ rec_card() {
   sleep 2; shot rec-card-start
   [ -n "$(where 'להקליט רק בטלפון')" ] && [ -n "$(where 'מדיניות הפרטיות')" ] || fail "recording card: the start card has no second button or no policy link"
   # the first button accepts, and the system's location question follows
-  mark; tapText "מתחילים" && waitlog "redesign rec card accepted" 10; sleep 2; shot rec-card-system
+  mark; tapText "מתחילים" && waitlog "redesign rec card accepted" 10; sleep 6; shot rec-card-system
   adb shell input keyevent KEYCODE_BACK; sleep 1; qa "--es qa.dayrec blocked:"; qa "--es qa.dayrec unaccept"
   adb shell settings put system font_scale 2.0; sleep 3
   mark; qa "--es qa.dayrec ask"; waitlog "redesign rec first" 20; sleep 2; shot rec-card-start-big
   for md in 'מתחילים' 'להקליט רק בטלפון' 'מדיניות הפרטיות'; do [ -n "$(where "$md")" ] || fail "recording card: '$md' is not on the screen in large text"; done
   qa "--es qa.dayrec card:off"; sleep 1
+  # the same card in English, in the largest text (the longest button)
+  adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec first" 20; sleep 2; shot rec-card-start-big-en; qa "--es qa.dayrec card:off"; sleep 1
   # location allowed, not accepted: the card before a recording, in large text and then in the usual one
   adb shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION; adb shell pm grant "$PKG" android.permission.ACCESS_COARSE_LOCATION
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20; sleep 2; shot rec-card-again-big-en; qa "--es qa.dayrec card:off"
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20; sleep 2; shot rec-card-again-big; qa "--es qa.dayrec card:off"
   adb shell settings put system font_scale 1.0; sleep 3
   mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20 || fail "recording card: it did not come with the location allowed and the line not accepted"
