@@ -646,7 +646,7 @@ ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3'
         ('8 · ירד, לא לבנות: גיבוי בלי מסך יום, והשורה על זמן בלי הקלטה', ['DD7', 'DD8', 'DD28', 'DD53B']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
-import dd_start  # DD70 to DD85, the recording card
+import dd_start  # DD70 to DD89, the recording card
 _b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
 
 def page(code):
