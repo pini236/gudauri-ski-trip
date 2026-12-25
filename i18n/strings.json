@@ -26044,6 +26044,33 @@
     "ka"
    ]
   },
+  "app.md_recs": {
+   "he": {
+    "one": "הקלטה אחת",
+    "two": "{n} הקלטות",
+    "other": "{n} הקלטות"
+   },
+   "en": {
+    "one": "1 recording",
+    "other": "{n} recordings"
+   },
+   "ru": {
+    "one": "{n} запись",
+    "few": "{n} записи",
+    "many": "{n} записей",
+    "other": "{n} записи"
+   },
+   "ka": {
+    "one": "{n} ჩანაწერი",
+    "other": "{n} ჩანაწერი"
+   },
+   "where": "app/android, app/ios",
+   "note": "my days by date 24.12.2026 (DD1), approved: a date with several recordings, after its hours",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.md_km": {
    "he": "ק״מ גלישה",
    "en": "Skiing km",

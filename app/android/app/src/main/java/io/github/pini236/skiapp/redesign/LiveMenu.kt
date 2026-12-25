@@ -121,10 +121,7 @@ internal fun BoxScope.MenuSheet(
     // my days: how many, and the ski distance summed from the saved results (the same files the days list reads)
     val daysInfo by produceState(0 to 0.0) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {
-            val files = io.github.pini236.skiapp.dayrec.DayRec.store(ctx).days()
-            var m = 0.0
-            for (f in files) runCatching { m += org.json.JSONObject(io.github.pini236.skiapp.dayrec.DayStore.resultOf(f).readText()).optJSONObject("stats")?.optDouble("ski_dist_m", 0.0) ?: 0.0 }
-            files.size to m
+            DaysByDate.count(io.github.pini236.skiapp.dayrec.DayRec.store(ctx).days(), io.github.pini236.skiapp.dayrec.DayRec.current)
         }.getOrDefault(0 to 0.0) } }
     val days = daysInfo.first
     // the group tile's circles: the members of my first group, from the phone's copy (no wait on the network)

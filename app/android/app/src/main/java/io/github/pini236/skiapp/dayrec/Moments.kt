@@ -467,9 +467,9 @@ object Moments {
         if (day) tomorrow(res, hist, runs, M, doneToday, qp)?.let { add("tomorrow", end, it) }
         // the end of the trip, on its last ski day (from its second day)
         val tr = newh.optJSONObject("trip")
-        if (day && ds.isNotEmpty() && trip != null && trip.optBoolean("last", false) && tr != null && tr.get("start") == trip.get("start") && tr.getInt("days") >= I.getInt("trip_min_days")) {
+        if (day && ds.isNotEmpty() && trip != null && trip.optBoolean("last", false) && tr != null && tr.get("start") == trip.get("start") && trip.optInt("days", tr.getInt("days")) >= I.getInt("trip_min_days")) {
             val tRuns = tr.getJSONObject("runs")
-            val p = JSONObject().put("days", tr.getInt("days")).put("drop", rnd(tr.getDouble("drop_m"))).put("done", tRuns.length()).put("first", tr.getJSONObject("first"))
+            val p = JSONObject().put("days", trip.optInt("days", tr.getInt("days"))).put("drop", rnd(tr.getDouble("drop_m"))).put("done", tRuns.length()).put("first", tr.getJSONObject("first"))
             if (tRuns.length() > 0) {
                 val (run, n) = tRuns.keys().asSequence().map { it to tRuns.getInt(it) }.sortedWith(compareBy({ -it.second }, { it.first })).first()
                 if (n >= 2) p.put("run", run).put("n", n)

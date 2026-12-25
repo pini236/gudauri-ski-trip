@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by index) that show the summary once this one has been added; view: what the screens get after the last recording: the keys of the items, and the indexes of story and share into them.",
+ "about": "The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets (with days added: the one count, days.py, over what is on the phone then, the old_recordings of older totals included); totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by index) that show the summary once this one has been added; view: what the screens get after the last recording: the keys of the items, and the indexes of story and share into them.",
  "ski_days": {
   "first": "2027-01-11",
   "last": "2027-01-14"
@@ -85,6 +85,7 @@
       "last": false,
       "day": "2027-01-11"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -132,6 +133,7 @@
       "last": false,
       "day": "2027-01-12"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -188,6 +190,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 3,
      "totals": {
       "start": "2027-01-11",
       "days": 3,
@@ -321,6 +324,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -368,6 +372,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -491,6 +496,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -608,6 +614,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -655,6 +662,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -723,6 +731,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -845,6 +854,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -961,6 +971,7 @@
       "last": false,
       "day": "2027-01-12"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1048,6 +1059,7 @@
       "last": false,
       "day": "2027-01-12"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1128,6 +1140,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -1244,6 +1257,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1331,6 +1345,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1417,6 +1432,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1464,6 +1480,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -1589,6 +1606,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -1670,6 +1688,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1717,6 +1736,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -1842,6 +1862,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -1932,6 +1953,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -1979,6 +2001,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2049,6 +2072,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2120,6 +2144,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -2167,6 +2192,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2237,6 +2263,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2312,6 +2339,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -2359,6 +2387,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -2409,6 +2438,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2540,6 +2570,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -2587,6 +2618,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2710,6 +2742,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2827,6 +2860,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -2874,6 +2908,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -2997,6 +3032,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -3114,6 +3150,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 1,
      "totals": {
       "start": "2027-01-11",
       "days": 1,
@@ -3161,6 +3198,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -3282,6 +3320,7 @@
      "start": 1799989200000,
      "tz": "Asia/Tbilisi",
      "trip": null,
+     "days": 2,
      "totals": {
       "start": "2027-01-11",
       "days": 2,
@@ -3371,6 +3410,18 @@
     },
     "first": {}
    },
+   "old_recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799643600000,
+     "tz": "Asia/Tbilisi"
+    },
+    {
+     "final": "run_single",
+     "start": 1799730000000,
+     "tz": "Asia/Tbilisi"
+    }
+   ],
    "recordings": [
     {
      "final": "full_day",
@@ -3381,6 +3432,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 3,
      "totals": {
       "start": "2027-01-11",
       "days": 3,
@@ -3468,6 +3520,7 @@
       "last": false,
       "day": "2027-01-13"
      },
+     "days": 3,
      "totals": {
       "start": "2027-01-11",
       "days": 3,
@@ -3548,6 +3601,7 @@
       "last": true,
       "day": "2027-01-14"
      },
+     "days": 4,
      "totals": {
       "start": "2027-01-11",
       "days": 4,

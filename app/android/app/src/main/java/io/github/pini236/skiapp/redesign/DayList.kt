@@ -11,6 +11,8 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
@@ -106,12 +109,18 @@ internal class ListedDay(val file: File, val id: String, val date: LocalDate, va
 /** One day card: the day, its window on the mountain, its speed strip and its tag (P.24, MY1 and MY2). */
 private class Card(val d: ListedDay, val win: WinData?, val strip: IntArray, val tag: MyDaysRules.Tag)
 
+/** One date's card ([DaysByDate]): its recordings read together, the lines of all of them in one window and one strip. */
+private class DateItem(val c: DaysByDate.DateCard, val win: WinData?, val strip: IntArray)
+/** The list by date: the cards, the newest first, and the trip card's numbers. */
+private class Dates(val items: List<DateItem>, val trip: DaysByDate.Trip)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> Unit, onBack: () -> Unit, scene: io.github.pini236.skiapp.map.MapScene? = null,
                      onRecord: () -> Unit = {}) {
     // your records (completion part 1, P05 and P06), from the row under the trip card
     var records by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(RedesignQa.seq) { when (RedesignQa.cmd) { "records" -> records = true; "records:off" -> records = false } }
+    LaunchedEffect(RedesignQa.seq) { when (RedesignQa.cmd) { "records" -> records = true; "records:off" -> records = false; "bydate" -> DaysByDate.qa = true; "bydate:off" -> DaysByDate.qa = false } }
     if (records) { RecordsScreen(mode, scene, haptics, onOpenDay = { records = false; onOpen(it) }, onRecord = { records = false; onRecord() }) { records = false }; return }
     BackHandler { onBack() }
     val ctx = LocalContext.current
@@ -124,18 +133,22 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
     val red = Color(0xFFD1342B)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // a card per date (DaysByDate), or as before a card per recording
+    val byDate = DaysByDate.on()
     var version by remember { mutableStateOf(0) }
+    var dates by remember { mutableStateOf<Dates?>(null) }
     var cards by remember { mutableStateOf<List<Card>?>(null) }
     var mountain by remember { mutableStateOf<StoryVideo.Mountain?>(null) }
     var sampleWin by remember { mutableStateOf<WinData?>(null) }
     var recRows by remember { mutableStateOf<List<Records.Row>>(emptyList()) }
     var sure by remember { mutableStateOf<String?>(null) }
     var swiped by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(version, night, scene) {
+    LaunchedEffect(version, night, scene, byDate) {
         val words = MomentText.Words(ctx, locale, group = true)
         val loaded = withContext(Dispatchers.IO) {
             val files = DayRec.store(ctx).days().asReversed()
-            val listedAll = files.map { f -> listed(ctx, f, zone, locale, words) }
+            val listedAll = if (byDate) emptyList() else files.map { f -> listed(ctx, f, zone, locale, words) }
+            val read = if (byDate) files.map { f -> readRecording(ctx, f) } else emptyList()
             val best = runCatching { MomentsStore.history(files.firstOrNull()?.parentFile ?: ctx.filesDir).optJSONObject("best") }.getOrNull() ?: JSONObject()
             val rows = Records.rows(best, savedDays(files))
             val recordDay = rows.firstOrNull { it.what == "max_kmh" }?.day?.id
@@ -150,14 +163,29 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 val res = sf?.let { JSONObject(it.readText()) }
                 if (res == null) null else WinData(faint, projectDay(m, dayLines(SampleDay.file(ctx), res)))
             }.getOrNull()
-            Triple(list, rows, Triple(m, sw, Unit))
+            val recs = read.map { it.rec(DaysByDate.idOf(it.file) == recordDay) }
+            val lines = read.associate { DaysByDate.idOf(it.file) to it.lines }
+            val perDate = if (!byDate) null else Dates(DaysByDate.dates(recs).map { c ->
+                val all = c.recs.flatMap { lines[it.id].orEmpty() }
+                DateItem(c, if (m == null) null else WinData(faint, DaysByDate.thin(projectDay(m, all))), MyDaysRules.strip(all))
+            }, DaysByDate.trip(recs))
+            Triple(list, rows, Triple(m, sw, perDate))
         }
+        dates = loaded.third.third
         cards = loaded.first; recRows = loaded.second; mountain = loaded.third.first; sampleWin = loaded.third.second
-        Qa.log("redesign days ${loaded.first.size} ${if (loaded.third.first != null) "mountain" else "plain"}")
+        loaded.third.third?.let { d -> Qa.log("redesign dates ${d.items.size} days ${d.trip.days} recordings ${d.items.joinToString(",") { it.c.recs.size.toString() }} ${if (loaded.third.first != null) "mountain" else "plain"}") }
+        if (!byDate) Qa.log("redesign days ${loaded.first.size} ${if (loaded.third.first != null) "mountain" else "plain"}")
     }
     val list = cards
     val real = list.orEmpty().filter { it.d.sm != null }
-    val sum = MyDaysRules.sum(real.map { Triple(it.d.sm!!.descents, it.d.sm.dropM, it.d.sm.distM) })
+    val trip = dates?.trip
+    val sum = if (trip != null) MyDaysRules.TripSum(trip.days, trip.descents, trip.dropM, trip.distM / 1000.0)
+        else MyDaysRules.sum(real.map { Triple(it.d.sm!!.descents, it.d.sm.dropM, it.d.sm.distM) })
+    // a recording's delete: two taps, and only by the user
+    val remove = { id: String, file: () -> File ->
+        if (sure == id) { DayRec.store(ctx).delete(file()); if (byDate) io.github.pini236.skiapp.dayrec.upload.DayUpload.deleted(ctx); sure = null; swiped = null; version++; Qa.log("redesign days deleted") }
+        else { sure = id; haptics.tick(.3f) }
+    }
     val img = remember(mountain) { mountain?.img?.asImageBitmap() }
     Box(Modifier.fillMaxSize().background(bg)) {
         // the painted mountain under a light veil (the v91 rule: the picture fills the screen)
@@ -168,7 +196,8 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 dstSize = androidx.compose.ui.unit.IntSize((vw * cover).toInt(), (vh * cover).toInt()))
             drawRect(if (night) Color(0xCC0A1322) else Color(0xCCF2F5F9))
         }
-        val empty = list != null && list.isEmpty()
+        val shown = dates?.items?.size ?: list?.size // the cards on the screen; null while they load
+        val empty = shown == 0
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 72.dp, bottom = if (empty) 96.dp else 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // MY3: before the first day, the sample day in a large window that opens it
@@ -186,8 +215,8 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 }
             }
             // MY1: the trip card: month, four numbers, one column per day, and the records row
-            if (real.isNotEmpty()) item {
-                val newest = real.first().d.date
+            if (sum.days > 0) item {
+                val newest = trip?.let { LocalDate.parse(it.dates.last()) } ?: real.first().d.date
                 val month = DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(newest)
                 val cap = k.ink2
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, k.line, RoundedCornerShape(22.dp)).padding(16.dp),
@@ -207,11 +236,10 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                         }
                     }
                     // one column per day, oldest first in reading order; the height is the metres down, the newest day bold
-                    val chrono = real.reversed()
-                    val bars = MyDaysRules.bars(chrono.map { it.d.sm!!.dropM })
+                    val bars = MyDaysRules.bars(trip?.bars ?: real.reversed().map { it.d.sm!!.dropM })
                     Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-                        chrono.forEachIndexed { i, c ->
-                            val newestCol = i == chrono.size - 1
+                        bars.indices.forEach { i ->
+                            val newestCol = i == bars.size - 1
                             Box(Modifier.weight(1f).fillMaxHeight(bars[i]).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                                 .background(if (newestCol) k.acc else k.acc.copy(alpha = .38f)))
                         }
@@ -223,12 +251,21 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, k.line, RoundedCornerShape(16.dp))
                         .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign records card"); records = true }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.app_day_records), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
-                        if (rec.isNotEmpty()) {
+                        // by date: the title is whole and the chips wrap when the text is large (DD35), under the title at the largest (DD36)
+                        val under = byDate && LocalDensity.current.fontScale >= 1.6f
+                        val chips: @Composable () -> Unit = {
                             if (top != null) RecChip("${LiveNumbers.maxKmh(top.value)} ${stringResource(R.string.app_md_unit_kmh)}", k)
                             if (drop != null) RecChip("${metres(drop.value!!)} ${stringResource(R.string.app_rec_m_down)}", k)
                         }
-                        Box(Modifier.weight(1f))
+                        if (under) Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.app_day_records), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { chips() }
+                        } else Text(stringResource(R.string.app_day_records), if (byDate) Modifier else Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
+                        if (byDate) { if (!under) FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { chips() } } else if (rec.isNotEmpty()) {
+                            if (top != null) RecChip("${LiveNumbers.maxKmh(top.value)} ${stringResource(R.string.app_md_unit_kmh)}", k)
+                            if (drop != null) RecChip("${metres(drop.value!!)} ${stringResource(R.string.app_rec_m_down)}", k)
+                        }
+                        if (!byDate) Box(Modifier.weight(1f))
                         Text(if (rtl) "‹" else "›", fontFamily = Gudi, fontSize = 20.sp, color = cap)
                     }
                 }
@@ -238,13 +275,18 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 DayCard(c, mountain, night, k, glass, red, ramp, rtl, locale, zone, open = swiped == c.d.id, asked = sure == c.d.id,
                     onSwipe = { o -> swiped = if (o) c.d.id else null; sure = null; if (o) haptics.tick(.2f) },
                     onOpen = { onOpen(c.d.id) },
-                    onDelete = {
-                        if (sure == c.d.id) { DayRec.store(ctx).delete(c.d.file); sure = null; swiped = null; version++; Qa.log("redesign days deleted") }
-                        else { sure = c.d.id; haptics.tick(.3f) }
-                    })
+                    onDelete = { remove(c.d.id) { c.d.file } })
+            }
+            // or one card per date (DD1): the whole card opens the date; a swipe deletes only where the date is one recording
+            items(dates?.items.orEmpty(), key = { it.c.date }) { x ->
+                val one = x.c.recs.singleOrNull()?.takeIf { it.state != DaysByDate.State.RUNNING }?.id
+                DateCard(x, mountain, night, k, glass, red, ramp, rtl, locale, swipes = one != null, open = one != null && swiped == one, asked = one != null && sure == one,
+                    onSwipe = { o -> swiped = if (o) one else null; sure = null; if (o) haptics.tick(.2f) },
+                    onOpen = { Qa.log("redesign date open ${x.c.date} of ${x.c.recs.size}"); DaysByDate.open(x.c, onOpen) },
+                    onDelete = { one?.let { id -> remove(id) { DayRec.store(ctx).newFile(id.toLong()) } } })
             }
             // MY2: the sample day at the end, dimmed, under its note
-            if (list != null && list.isNotEmpty()) item {
+            if (shown != null && shown > 0) item {
                 val sa = stringResource(R.string.app_empty_sample_a11y)
                 Column(Modifier.fillMaxWidth().alpha(.72f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.app_md_sample_note), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
@@ -257,7 +299,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     }
                 }
             }
-            if (!list.isNullOrEmpty()) item {
+            if (shown != null && shown > 0) item {
                 val all = sure == ALL
                 Text(stringResource(if (all) R.string.app_days_delete_all_sure else R.string.app_days_delete_all),
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) {
@@ -356,6 +398,69 @@ private fun DayCard(c: Card, mountain: StoryVideo.Mountain?, night: Boolean, k: 
     }
 }
 
+/** A date's card (DD1, DD6): as [DayCard], with the sums of its recordings, how many there are, and the end's date after midnight. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DateCard(x: DateItem, mountain: StoryVideo.Mountain?, night: Boolean, k: SheetInk, glass: Color, red: Color, ramp: IntArray, rtl: Boolean, locale: Locale,
+                     swipes: Boolean, open: Boolean, asked: Boolean, onSwipe: (Boolean) -> Unit, onOpen: () -> Unit, onDelete: () -> Unit) {
+    val dens = LocalDensity.current
+    val reveal = with(dens) { 112.dp.toPx() }
+    val dir = if (rtl) 1f else -1f
+    var drag by remember(open) { mutableFloatStateOf(if (open) reveal else 0f) }
+    val c = x.c
+    val dayText = DateTimeFormatter.ofPattern("EEE · d.M", locale).format(LocalDate.parse(c.date))
+    val many = if (c.recs.size > 1) pluralStringResource(R.plurals.app_md_recs, c.recs.size, c.recs.size) else null
+    val hours = "\u2066" + c.from + (c.to?.let { "–$it" } ?: "") + "\u2069" + (c.toDate?.let { " (\u2066" + DateTimeFormatter.ofPattern("d.M", locale).format(LocalDate.parse(it)) + "\u2069)" } ?: "")
+    val numbers = c.show == DaysByDate.Show.NUMBERS
+    val a11y = listOfNotNull(if (numbers) pluralStringResource(R.plurals.app_md_card_a11y, c.descents, dayText, metres(c.dropM), c.descents) else "$dayText, $hours", many).joinToString(", ")
+    // the window is drawn once into its own layer: a date with many recordings has thousands of short lines, and the scroll moves the picture only
+    val once = Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    // from 1.6 the window goes above the text (DD36, DD38)
+    val stack = dens.fontScale >= 1.6f
+    val body: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(dayText, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
+            Text(if (many != null) "$hours · $many" else hours, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
+            if (numbers) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(pluralStringResource(R.plurals.app_md_runs, c.descents, c.descents), Modifier.alignByBaseline(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink)
+                    Text(metres(c.dropM) + " " + stringResource(R.string.app_rec_m_down), Modifier.alignByBaseline(), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
+                    // descents with no signal have no distance (DD63): no "0.0 km"
+                    if (c.distM > 0) Text("%.1f".format(Locale.ROOT, c.distM / 1000) + " " + stringResource(R.string.app_run_km), Modifier.alignByBaseline(), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
+                }
+                SpeedStrip(x.strip, ramp)
+            } else if (c.show == DaysByDate.Show.NONE) Text(stringResource(R.string.app_day_empty), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
+            if (c.record || c.cutAt != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (c.record) Tag(stringResource(R.string.app_md_rt_speed), k.acc, k)
+                c.cutAt?.let { Tag(stringResource(R.string.app_md_cut, DaysByDate.hm(it, c.cutTz)), Color(if (night) 0xFFFFB454 else 0xFFB45F06), k) }
+            }
+        }
+    }
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
+        if (drag > 0f) Box(Modifier.matchParentSize().background(red.copy(alpha = .14f)), contentAlignment = if (rtl) Alignment.CenterStart else Alignment.CenterEnd) {
+            Text(stringResource(if (asked) R.string.app_days_delete_sure else R.string.app_days_delete),
+                Modifier.width(112.dp).fillMaxHeight().clickable(role = Role.Button) { onDelete() }.padding(horizontal = 10.dp, vertical = 12.dp),
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = red)
+        }
+        Row(Modifier.offset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
+            .border(1.dp, k.line, RoundedCornerShape(20.dp))
+            .draggable(rememberDraggableState { dx -> drag = (drag + dir * dx).coerceIn(0f, reveal) }, Orientation.Horizontal, enabled = swipes,
+                onDragStopped = { val o = drag > reveal / 2; drag = if (o) reveal else 0f; onSwipe(o) })
+            .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }
+            .clickable { if (drag > 0f) { drag = 0f; onSwipe(false) } else onOpen() }
+            .padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (stack) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MountainWindow(mountain, x.win, night, once.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
+                body(Modifier.fillMaxWidth())
+            } else {
+                MountainWindow(mountain, x.win, night, once.size(104.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
+                body(Modifier.weight(1f))
+            }
+            Text(if (rtl) "‹" else "›", fontFamily = Gudi, fontSize = 20.sp, color = k.ink2)
+        }
+    }
+}
+
 @Composable
 private fun Tag(text: String, colour: Color, k: SheetInk) {
     Text(text, Modifier.clip(RoundedCornerShape(10.dp)).background(colour.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 2.dp),
@@ -371,6 +476,18 @@ private fun SpeedStrip(bands: IntArray, ramp: IntArray) {
         val w = size.width / cells.size
         for (i in cells.indices) drawRect(Color(0xFF000000.toInt() or ramp[cells[i].coerceIn(0, ramp.size - 1)]), Offset(i * w, 0f), androidx.compose.ui.geometry.Size(w + 1f, size.height))
     }
+}
+
+/** One recording for the list by date, read off the main thread; the readings are not kept, only its lines. */
+private class ReadRecording(val file: File, val rec: (Boolean) -> DaysByDate.Rec, val lines: List<DayPaint.Line>)
+
+private fun readRecording(ctx: android.content.Context, f: File): ReadRecording {
+    // the one being recorded now is not analysed here: half a day is not a result
+    val running = f == DayRec.current
+    val result = if (running) null else runCatching { DayAnalysis.ensure(ctx, f) }.getOrNull()?.let { r -> runCatching { JSONObject(r.readText()) }.getOrNull() }
+    val day = runCatching { DayLog.read(f) }.getOrNull() ?: DayLog.Day(JSONObject(), emptyList(), emptyList(), 0)
+    val plain = DaysByDate.of(f, day, result, running, record = false)
+    return ReadRecording(f, { record -> if (record) plain.asRecord() else plain }, if (result == null) emptyList() else dayLines(f, result))
 }
 
 /** One recorded day for the list: its date in Gudauri, the result's numbers, its runs, its head and its lines (or none, cut). */

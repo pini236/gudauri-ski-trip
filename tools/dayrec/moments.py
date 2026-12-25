@@ -225,7 +225,7 @@ def moments(res, history, runs, M, trip=None):
     """{moments, items, story, share, theme, history}. items: [{key, t, seed, p}], each p numbers and names only; the
     places (fastest, fall) carry 'at' {lat, lon}, shown on the phone's own map and never in the share picture.
     trip: {start, last, day} of "your trip" (start: its first ski day, a key; last: today is its last ski day; day: the date
-    this recording began, tripdays.py), or None."""
+    this recording began; days: the trip's days by the one count, days.py, for the end-of-trip summary; tripdays.py), or None."""
     history = history or empty_history()
     newh = update(history, res, runs, M, trip)
     items = []
@@ -370,8 +370,8 @@ def moments(res, history, runs, M, trip=None):
             add('tomorrow', end, tm)
     # the end of the trip, on its last ski day (from its second day)
     tr = newh.get('trip')
-    if day and ds and trip and trip.get('last') and tr and tr['start'] == trip['start'] and tr['days'] >= I['trip_min_days']:
-        p = {'days': tr['days'], 'drop': int(round(tr['drop_m'])), 'done': len(tr['runs']), 'first': tr['first']}
+    if day and ds and trip and trip.get('last') and tr and tr['start'] == trip['start'] and trip.get('days', tr['days']) >= I['trip_min_days']:
+        p = {'days': trip.get('days', tr['days']), 'drop': int(round(tr['drop_m'])), 'done': len(tr['runs']), 'first': tr['first']}
         if tr['runs']:
             run, n = min(tr['runs'].items(), key=lambda kv: (-kv[1], kv[0]))
             if n >= 2:

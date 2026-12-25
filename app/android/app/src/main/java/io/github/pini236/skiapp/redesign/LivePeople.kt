@@ -558,7 +558,7 @@ private fun BoxScope.MeScreen(p: People, ui: PeopleUi, k: SheetInk) {
         // my days (S10): the first row, in a box of its own with the accent's edge, only once there is a day (the sample not counted)
         val ctx = LocalContext.current
         val days by androidx.compose.runtime.produceState(0) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { io.github.pini236.skiapp.dayrec.DayRec.store(ctx).days().size }.getOrDefault(0) } }
+            runCatching { DaysByDate.count(io.github.pini236.skiapp.dayrec.DayRec.store(ctx).days(), io.github.pini236.skiapp.dayrec.DayRec.current).first }.getOrDefault(0) } }
         LaunchedEffect(days) { Qa.log("redesign people me days $days") }
         if (days > 0) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(k.surf.copy(alpha = 1f))
             .border(1.5.dp, k.acc, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 4.dp)) {

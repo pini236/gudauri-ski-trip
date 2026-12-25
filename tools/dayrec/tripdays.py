@@ -15,6 +15,9 @@ date, not a recording, and the end-of-trip summary is shown once.
    (no descent in it, a single run, not analysed yet) does not take the summary away, or it would be shown nowhere.
 5. shown: hiding takes the item itself out of `items` (the story page lists every item outside `story` under "more from
    today", so an index taken out of `story` alone would bring it back there), and renumbers `story` and `share`.
+6. The day count the summary says is not counted here: it is days.trip (days-by-date.json, the ONE count, architect follow-up
+   12) over the recordings on the phone when the moment is made, passed to the engine as trip['days']. A saved moment keeps
+   its number. trip.days and by_day in the history stay as the running totals of the other parts.
 
 Every recording here is synthetic (the finals of dayrec-cases.json placed at chosen start times).
 """
@@ -25,6 +28,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 import build
+import days
 import moments
 from summary import day_of
 
@@ -86,20 +90,32 @@ SCENARIOS = [
 DATES = [('2027-01-14T00:00', TZ), ('2027-01-14T23:59', TZ), ('2027-01-15T00:00', TZ), ('2027-01-13T23:59', TZ), ('2027-01-14T09:00', None), ('2027-01-14T23:59', 'Asia/Jerusalem'), ('2027-01-11T00:00', TZ), ('2027-01-10T23:59', TZ)]
 
 
+def on_phone(i, final, start, tz):
+    """A recording as days.py knows it, from its result; these finals are all in Gudauri."""
+    return days.rec_of(str(i), start, tz, final)
+
+
+# the recordings behind OLD: the phone that wrote those totals has them
+OLD_RECORDINGS = [('shared_tatra', '2027-01-11T09:00', TZ), ('run_single', '2027-01-12T09:00', TZ)]
+
+
 def play(old, recs, finals, runs, M):
     """The recordings one after another, as they end: [{..., trip, totals, summary, shown}]; shown: the names (indexes) of
     the recordings that show the summary once this one has been added."""
     h = moments.empty_history()
     if old:
         h['trip'] = old
+    phone = [on_phone('old%d' % i, finals[f], at(b, z), z) for i, (f, b, z) in enumerate(OLD_RECORDINGS)] if old else []
     done, out = [], []
     for final, began, tz in recs:
         start = at(began, tz)
         trip = trip_key(start, tz, SKI_DAYS)
-        o = moments.moments(finals[final], h, runs, M, trip)
+        phone.append(on_phone(len(done), finals[final], start, tz))
+        n = days.trip(phone, SKI_DAYS)['days']
+        o = moments.moments(finals[final], h, runs, M, dict(trip, days=n) if trip else None)
         h = o['history']
         done.append({'start': start, 'tz': tz, 'moments': o})
-        out.append({'final': final, 'start': start, 'tz': tz, 'trip': trip, 'totals': h['trip'],
+        out.append({'final': final, 'start': start, 'tz': tz, 'trip': trip, 'days': n, 'totals': h['trip'],
                     'summary': next((x['p'] for x in o['items'] if x['key'] == 'trip'), None),
                     'shown': [i for i, r in enumerate(done) if summary_shown(r, done)]})
     for r, x in zip(done, out):
@@ -118,13 +134,14 @@ def fixture():
         'about': 'The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the '
                  'rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of '
                  'a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used '
-                 'for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; '
+                 'for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets (with days added: the one count, days.py, '
+                 'over what is on the phone then, the old_recordings of older totals included); '
                  'totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by '
                  'index) that show the summary once this one has been added; view: what the screens get after the last '
                  'recording: the keys of the items, and the indexes of story and share into them.',
         'ski_days': SKI_DAYS,
         'dates': [{'start': at(t, z), 'tz': z, 'trip': trip_key(at(t, z), z, SKI_DAYS)} for t, z in DATES],
-        'scenarios': [{'name': n, 'old_trip': old, 'recordings': play(old, recs, finals, base.runs, P['moments'])} for n, old, recs in SCENARIOS],
+        'scenarios': [{'name': n, 'old_trip': old, **({'old_recordings': [{'final': f, 'start': at(b, z), 'tz': z} for f, b, z in OLD_RECORDINGS]} if old else {}), 'recordings': play(old, recs, finals, base.runs, P['moments'])} for n, old, recs in SCENARIOS],
     }
 
 
