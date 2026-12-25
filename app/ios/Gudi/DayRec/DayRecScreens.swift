@@ -8,9 +8,11 @@ import GudiDomain
     switch r {
     case .record: RecordScreen()
     case .days: MyDaysScreen()
+    case .others: OtherRecordingsScreen()
     // I3 session 6: a day opens on the ridge page (I8c), its share on the story flow (I9), the records on their page; the old
     // `DayScreen` stays in the file for the replay's sake
-    case .day(let start): DayRidgeRoute(start: start, sample: false)
+    // by date, a recording that is not a ski day has its own end in place of the ridge page (`OtherRecordings.swift`)
+    case .day(let start): if DaysByDate.on { DayOrOther(start: start) { DayRidgeRoute(start: start, sample: false) } } else { DayRidgeRoute(start: start, sample: false) }
     case .daySample: DayRidgeRoute(start: 0, sample: true)
     case .story(let start): StoryRoute(start: start, sample: false)
     case .storySample: StoryRoute(start: 0, sample: true)

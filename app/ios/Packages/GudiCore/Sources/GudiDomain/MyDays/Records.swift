@@ -40,8 +40,33 @@ public enum Records {
     public struct Row: Sendable {
         public var what: String, value: Double?, day: SavedDay?, runs: [String]
         public var at: (lat: Double, lon: Double)?, atT: Int64?, fresh: Bool
-        public init(what: String, value: Double? = nil, day: SavedDay? = nil, runs: [String] = [], at: (lat: Double, lon: Double)? = nil, atT: Int64? = nil, fresh: Bool = false) {
-            self.what = what; self.value = value; self.day = day; self.runs = runs; self.at = at; self.atT = atT; self.fresh = fresh
+        /// By date (D9): the date's card, whose sum this is; `day` is then its first recording with a descent.
+        public var date: DaysByDate.DateCard?
+        public init(what: String, value: Double? = nil, day: SavedDay? = nil, runs: [String] = [], at: (lat: Double, lon: Double)? = nil, atT: Int64? = nil, fresh: Bool = false,
+                    date: DaysByDate.DateCard? = nil) {
+            self.what = what; self.value = value; self.day = day; self.runs = runs; self.at = at; self.atT = atT; self.fresh = fresh; self.date = date
+        }
+    }
+
+    /// The numbers "in a day" by date (tools/dayrec/days.py `records`, rule 9; Pini, 24.12.2026): the biggest date in place of the
+    /// biggest recording. A bigger record of the history stays as `rows` has it. The other rows are of one descent: as they are.
+    public static func byDate(_ rows: [Row], recs: [DaysByDate.Rec], days: [SavedDay]) -> [Row] {
+        // oldest first
+        let cards = Array(DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) }).reversed()).filter { $0.descents > 0 }
+        return rows.map { r -> Row in
+            let size: (DaysByDate.DateCard) -> Double
+            switch r.what {
+            case "drop_m": size = { $0.dropM }
+            case "descents": size = { Double($0.descents) }
+            case "ski_dist_m": size = { $0.distM }
+            default: return r
+            }
+            // the first of equal ones
+            guard let top = cards.max(by: { size($0) < size($1) }), size(top) > 0 else { return r }
+            if let v = r.value, v > size(top) + 0.05 { return r }
+            let newest = top.date == cards.last?.date && cards.dropLast().allSatisfy { size($0) < size(top) }
+            let first = top.recs.first { $0.state == .ok && $0.descents > 0 }?.id
+            return Row(what: r.what, value: size(top), day: days.first { $0.id == first }, fresh: newest, date: top)
         }
     }
 

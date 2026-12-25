@@ -107,7 +107,7 @@ struct RootView: View {
                         case .group: GroupScreen()
                         case .trip: TripFormScreen(live: true)
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
-                        case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: dayRecScreen(r)
+                        case .record, .days, .others, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: dayRecScreen(r)
                         case .groups(let g): GroupFlow(route: g)
                         }
                     }
