@@ -6,9 +6,11 @@ import GudiDomain
 /// recording is `RidgeChart`.
 private struct DateDraw {
     let d: DateDay, axis: DayScreen.Axis, lo: Float, hi: Float, top: CGFloat, bottom: CGFloat
+    /// Where the ground and the seams end, when it is under the lowest point.
+    let floor: CGFloat
 
-    init(_ d: DateDay, w: CGFloat, seam: Double, top: CGFloat, bottom: CGFloat) {
-        self.d = d; self.top = top; self.bottom = bottom
+    init(_ d: DateDay, w: CGFloat, seam: Double, top: CGFloat, bottom: CGFloat, floor: CGFloat? = nil) {
+        self.d = d; self.top = top; self.bottom = bottom; self.floor = floor ?? bottom
         axis = DayScreen.Axis(d.pieces, w: Double(w), seam: seam)
         lo = d.read.compactMap { $0.elev.min() }.min() ?? 0; hi = d.read.compactMap { $0.elev.max() }.max() ?? 1
     }
@@ -18,21 +20,23 @@ private struct DateDraw {
 
     /// The ground of each recording, then its lines: a stretch out of descents is one path (its dots never start again at a point), a
     /// descent is its whole path for the edge under it, then its colours by band. Edges are all under, so none covers a colour.
-    func tracks(_ ctx: GraphicsContext, ground: Color, up: (Path) -> Void, edge: ((Path) -> Void)? = nil, down: (Path, Int) -> Void) {
+    /// `until`: the lines go only up to this moment (the film's); the ground is always whole.
+    func tracks(_ ctx: GraphicsContext, ground: Color, until: Int64 = .max, up: (Path) -> Void, edge: ((Path) -> Void)? = nil, down: (Path, Int) -> Void) {
         var edges: [Path] = [], colours: [(Path, Int)] = []
         for p in d.read {
             let tr = p.paint.track
             guard tr.t.count >= 2, p.elev.count == tr.t.count else { continue }
             let q = tr.t.indices.map { CGPoint(x: px(tr.t[$0]), y: py(p.elev[$0])) }
-            var area = Path(); area.move(to: CGPoint(x: q[0].x, y: bottom))
+            var area = Path(); area.move(to: CGPoint(x: q[0].x, y: floor))
             for a in q { area.addLine(to: a) }
-            area.addLine(to: CGPoint(x: q[q.count - 1].x, y: bottom)); area.closeSubpath()
+            area.addLine(to: CGPoint(x: q[q.count - 1].x, y: floor)); area.closeSubpath()
             ctx.fill(area, with: .color(ground))
             func path(_ a: Int, _ b: Int) -> Path { var s = Path(); s.move(to: q[a]); for k in (a + 1)...b { s.addLine(to: q[k]) }; return s }
+            let last = min(tr.t.firstIndex { $0 > until } ?? q.count - 1, q.count - 1)
             /// The end of the lines from `i` that are alike.
-            func end(_ i: Int, _ alike: (Int) -> Bool) -> Int { var j = i + 1; while j < q.count - 1, alike(j) { j += 1 }; return j }
+            func end(_ i: Int, _ alike: (Int) -> Bool) -> Int { var j = i + 1; while j < last, alike(j) { j += 1 }; return j }
             var i = 0
-            while i < q.count - 1 {
+            while i < last {
                 let j = end(i) { tr.down[$0] == tr.down[i] }
                 if tr.down[i] {
                     edges.append(path(i, j))
@@ -49,7 +53,7 @@ private struct DateDraw {
     func seams(_ ctx: GraphicsContext, from top: CGFloat, _ c: Color) {
         for p in d.pieces where p.seam {
             for x in [px(p.from) + 1, px(p.to) - 1] {
-                var s = Path(); s.move(to: CGPoint(x: x, y: top)); s.addLine(to: CGPoint(x: x, y: bottom))
+                var s = Path(); s.move(to: CGPoint(x: x, y: top)); s.addLine(to: CGPoint(x: x, y: floor))
                 ctx.stroke(s, with: .color(c), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
         }
@@ -177,5 +181,49 @@ struct DateStrip: View {
             })
         })
         .accessibilityElement(children: .ignore).accessibilityLabel(S.appDtTitle).accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The ridge under the film of the date (board DD51), Android's `DateFilmPanel`: the ground of the recorded time, the lines up to the film's
+/// moment `now`, the seams, and a line at the moment. A drag moves the film, a tap stops it or lets it run.
+struct DateFilmStrip: View {
+    let d: DateDay
+    let now: Int64
+    let onSeek: (Int64) -> Void
+    let onTap: () -> Void
+    /// VoiceOver's swipe up (1) or down (-1).
+    let onStep: (Int) -> Void
+    @Environment(\.ski) private var ski
+
+    var body: some View {
+        let c = ski.colors, night = c.dark, ramp = night ? DayPaint.night : DayPaint.day
+        Canvas { ctx, size in
+            let g = DateDraw(d, w: size.width, seam: DayScreen.seamStrip, top: 8, bottom: size.height - 6, floor: size.height)
+            let up = Color(rgb: night ? DayPaint.liftNight : DayPaint.liftDay).opacity(0.7)
+            g.tracks(ctx, ground: Color(rgb: ramp[0]).opacity(0.35), until: now,
+                     up: { ctx.stroke($0, with: .color(up), style: StrokeStyle(lineWidth: 1, dash: [1.5, 3])) },
+                     down: { p, band in ctx.stroke(p, with: .color(Color(rgb: ramp[min(max(band, 0), ramp.count - 1)])), lineWidth: 2.2) })
+            g.seams(ctx, from: 6, c.ink.opacity(0.6))
+            var line = Path(); line.move(to: CGPoint(x: g.px(now), y: 0)); line.addLine(to: CGPoint(x: g.px(now), y: size.height))
+            ctx.stroke(line, with: .color(c.ink), lineWidth: 1.6)
+        }
+        .frame(height: 72).frame(maxWidth: .infinity)
+        .background(night ? Color.white.opacity(0.12) : Color(rgb: 0xF6F3FD))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .environment(\.layoutDirection, .leftToRight)
+        .overlay(GeometryReader { geo in
+            Color.clear.contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+                .gesture(DragGesture(minimumDistance: 6).onChanged { v in
+                    let w = Double(geo.size.width)
+                    onSeek(DayScreen.Axis(d.pieces, w: w, seam: DayScreen.seamStrip).time(min(max(Double(v.location.x), 0), w)))
+                })
+        }.environment(\.layoutDirection, .leftToRight))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appDayReplay)
+        .accessibilityValue(DaysByDate.hm(now, d.zone(now).identifier))
+        .accessibilityAdjustableAction { a in
+            switch a { case .increment: onStep(1); case .decrement: onStep(-1); @unknown default: break }
+        }
     }
 }
