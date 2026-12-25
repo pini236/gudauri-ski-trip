@@ -30,3 +30,5 @@ dm-film2-en-ax2 en day 0 dateday:two:film2+text=ax2
 # one recording, beside them: today's page and the example's story
 dm-one-he-day he day 0 dateday:one
 dm-sample-he-day he day 0 story:page
+# the replay of one recording opens with its dot
+dm-replay-one-he-day he day 0 replaysample

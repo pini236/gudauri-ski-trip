@@ -153,6 +153,15 @@ struct ReplayScreen: View {
         let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
         guard let url = entry?.url else { return }
         track = await Task.detached { DayTrack.read(url, max: 1500) }.value
+        await showDot()
+    }
+
+    /// The film opens with its dot: the mountain takes a moment to build and does not keep a dot from before, so it is given again.
+    private func showDot() async {
+        for _ in 0..<200 where map3d?.ready != true && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+        guard !Task.isCancelled, !playing else { return } // while it plays, every step gives the dot
+        map?.marker = nil; lookedAt = 0
+        try? await Task.sleep(for: .milliseconds(100))
         follow()
     }
 
@@ -164,12 +173,7 @@ struct ReplayScreen: View {
         let tr = await Task.detached { DayTrack.read(urls, max: 1500) }.value
         day = d; film = f; track = tr
         if let qaAt { at = qaAt * span }
-        // the mountain takes a moment to build and does not keep a dot from before: it is given again, so the film opens with it
-        for _ in 0..<200 where map3d?.ready != true { try? await Task.sleep(for: .milliseconds(100)) }
-        guard !Task.isCancelled else { return }
-        map?.marker = nil; lookedAt = 0
-        try? await Task.sleep(for: .milliseconds(100))
-        follow()
+        await showDot()
     }
 
     /// The dot on the mountain, and the camera after it (not on every reading).
