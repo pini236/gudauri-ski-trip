@@ -47,6 +47,12 @@ internal object DayScreen {
     fun inDay(recs: List<DaysByDate.Rec>): List<DaysByDate.Rec> =
         recs.sortedWith(compareBy({ it.start }, { it.id })).filter { it.state != DaysByDate.State.OK || DaysByDate.counts(it) }
 
+    /** Whether a recording that the day does not show lies, even in part, between two times (board DD67, not shown until it is approved). */
+    fun hidden(all: List<DaysByDate.Rec>, from: Long, to: Long): Boolean {
+        val mine = inDay(all).map { it.id }.toSet()
+        return all.any { it.id !in mine && span(it).first < to && span(it).last > from }
+    }
+
     fun page(inDay: List<DaysByDate.Rec>) = when (inDay.size) { 0 -> Page.CLOSED; 1 -> Page.ONE; else -> Page.MERGED }
 
     /** False while a recording waits for its analysis: film, story and share wait. */

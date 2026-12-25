@@ -25,6 +25,8 @@ Out, the screen:
    Not analysed: one row, `pending` | `failed` | `running`, with its hours (running: only when it began).
    seam: a row of its own kind between the end of what came before (the latest end so far) and the next recording's beginning,
    when they are at least a minute apart. min: whole minutes, half up (shown as h:mm from 60). cut: the recording that ended there had no closing line.
+   hidden: a recording that the day does not show (no descent, outside Gudauri, no reading) lies there, even in part, so "not
+   recorded" is not true of all of it (board DD67; the apps say nothing else for it until it is approved).
 5. heads: `morning` before 12:00 and `noon` from 12:00 on the day's date; before the first row of a later date a head with that
    date, and no morning or noon after it. A head comes when it changes; its count is the descents under it.
 6. chart, recorded time only: `block` (recordings that touch, overlap or are less than a minute apart are one block) and `seam`
@@ -66,6 +68,12 @@ def span(r):
 
 def in_day(recs):
     return [r for r in sorted(recs, key=lambda r: (r['start'], r['id'])) if r['state'] != 'ok' or days.counts(r)]
+
+
+def hidden(recs, a, b):
+    """Whether a recording that is not in the day lies, even in part, between two times."""
+    mine = {r['id'] for r in in_day(recs)}
+    return any(r['id'] not in mine and span(r)[0] < b and span(r)[1] > a for r in recs)
 
 
 def rows_of(res):
@@ -131,7 +139,7 @@ def numbers(ok, results):
     }
 
 
-def rows(date, rs, results, nums):
+def rows(date, rs, results, nums, recs):
     out, before = [], None  # before: the recording with the latest end so far
     for k, r in enumerate(rs):
         a, b = span(r)
@@ -139,7 +147,8 @@ def rows(date, rs, results, nums):
             e = span(before)[1]
             if a - e >= MIN:
                 out.append((e, k, {'kind': 'seam', 't': e, 'at': hm(e, before['tz']), 'to': hm(a, r['tz']), 'min': half_up((a - e) / MIN),
-                                   'cut': before['cut_at'] is not None and before['state'] != 'running', 'tz': before['tz']}))
+                                   'cut': before['cut_at'] is not None and before['state'] != 'running',
+                                   'hidden': hidden(recs, e, a), 'tz': before['tz']}))
         if r['state'] in NOT_ANALYSED:
             out.append((a, k, {'kind': r['state'], 'id': r['id'], 't': a, 'at': hm(a, r['tz']),
                                'to': None if r['state'] == 'running' or r['end'] is None else hm(b, r['tz']), 'tz': r['tz']}))
@@ -222,7 +231,7 @@ def screen(recs, results):
         return head
     date = day_of(rs[0]['start'], rs[0]['tz'])
     parts = chart(rs)
-    return {**head, 'whole': all(r['state'] != 'pending' for r in rs), 'rows': rows(date, rs, results, nums), 'chart': parts, 'axis': axis(parts),
+    return {**head, 'whole': all(r['state'] != 'pending' for r in rs), 'rows': rows(date, rs, results, nums, recs), 'chart': parts, 'axis': axis(parts),
             'list': [listed(r, date) for r in rs]}
 
 
@@ -335,6 +344,10 @@ OWN = [  # groups that days-by-date.json does not have; test_dayscreen.py checks
         own('a', D + '1T09:00', D + '1T09:30', RIDE), own('b', D + '1T11:00', D + '1T11:30', RIDE)], []),
     ('a header of another zone: its own hours', [
         own('a', D + '1T09:00', D + '1T09:30', RIDE, tz='Asia/Jerusalem'), own('b', D + '1T12:00', D + '1T12:30', RIDE)], []),
+    ('a recording with no descents inside the gap: the gap says so, and not once it is deleted', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T10:20', D + '1T10:40', []), own('c', D + '1T11:30', D + '1T12:30', RIDE)], ['b']),
+    ('a recording outside Gudauri that lies in the gap only in part', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T09:30', D + '1T10:20', RIDE, inside=False), own('c', D + '1T11:30', D + '1T12:30', RIDE)], []),
 ]
 
 

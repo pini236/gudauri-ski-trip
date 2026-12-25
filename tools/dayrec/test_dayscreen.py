@@ -35,7 +35,8 @@ class DayScreen(unittest.TestCase):
 
     def test_the_numbers_are_the_cards(self):
         for c in self.fx['cases']:
-            n, card = c['screen']['numbers'], days.dates(c['recordings'])[0]
+            # the card of the recordings that the day shows (part A2 takes the others off the card)
+            n, card = c['screen']['numbers'], days.dates(dayscreen.in_day(c['recordings']))[0]
             if n:
                 self.assertEqual([n[k] for k in ('descents', 'drop_m', 'dist_m', 'max_kmh')], [card[k] for k in ('descents', 'drop_m', 'dist_m', 'max_kmh')], c['name'])
 
@@ -102,6 +103,13 @@ class DayScreen(unittest.TestCase):
         c = self.by['three recordings, the middle one cut; then deleted one by one']
         self.assertEqual([s['page'] for s in c['after']], ['merged', 'one', 'closed'])
         self.assertEqual([r['cut'] for r in c['screen']['rows'] if r['kind'] == 'seam'], [False, True])
+        c = self.by['a recording with no descents inside the gap: the gap says so, and not once it is deleted']
+        self.assertEqual([[r['hidden'] for r in s['rows'] if r['kind'] == 'seam'] for s in [c['screen']] + c['after']], [[True], [False]])
+        self.assertEqual(c['screen']['ids'], ['a', 'c'])
+        c = self.by['a recording outside Gudauri that lies in the gap only in part']['screen']
+        self.assertEqual((c['ids'], [r['hidden'] for r in c['rows'] if r['kind'] == 'seam']), (['a', 'c'], [True]))
+        # the length and the words stay as they are until DD67 is approved
+        self.assertEqual([r['min'] for r in c['rows'] if r['kind'] == 'seam'], [90])
         self.assertFalse(self.by['one analysed and one not: the numbers known']['screen']['whole'])
         for c in self.fx['cases']:
             for r in c['recordings']:

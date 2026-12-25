@@ -75,6 +75,9 @@ class DayScreenTest {
         val rows = DayScreen.rows(rs) { r -> rowsOf(results.getValue(r.id), if (r.id == n?.maxId) n.maxAt else null) }
             .flatMap { g -> listOf("head ${g.date ?: if (g.part == 0) "morning" else "noon"} ${g.descents}") + g.rows.map { text(it) } }
         assertEquals(name, want.getJSONArray("rows").objs().map { text(it) }, rows)
+        val seams = DayScreen.rows(rs) { r -> rowsOf(results.getValue(r.id), null) }.flatMap { it.rows }.filterIsInstance<DayScreen.Seam>()
+        assertEquals("$name hidden", want.getJSONArray("rows").objs().filter { it.getString("kind") == "seam" }.map { it.getBoolean("hidden") },
+            seams.map { DayScreen.hidden(recs, it.t, it.t + it.minutes * 60_000L) })
         val pieces = DayScreen.chart(rs)
         assertEquals(name, want.getJSONArray("chart").objs().map { o -> listOf(o.getString("kind"), o.getLong("from"), o.getLong("to"), if (o.has("ids")) o.getJSONArray("ids").strings() else o.lng("min")?.toInt()) },
             pieces.map { p -> listOf(if (p.seam) "seam" else "block", p.from, p.to, if (p.seam) p.minutes else p.ids) })
@@ -91,7 +94,7 @@ class DayScreenTest {
 
     @Test fun everyCaseAndEveryDeleteInAnyPhoneZone() {
         val cases = fx.getJSONArray("cases").objs()
-        assertTrue(cases.size >= 23)
+        assertTrue(cases.size >= 25)
         for (zone in listOf("Asia/Tbilisi", "America/Los_Angeles", "Pacific/Auckland")) {
             TimeZone.setDefault(TimeZone.getTimeZone(zone))
             for (c in cases) {
