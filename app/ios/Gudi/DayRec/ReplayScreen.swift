@@ -100,15 +100,17 @@ struct ReplayScreen: View {
                 Spacer(minLength: 0)
                 Text(track == nil ? "" : time).font(ski.type.text(16, .bold)).foregroundStyle(c.muted)
             }
-            if let day { soFar(day.soFar(now)) }
-            Slider(value: $at, in: 0...span) { editing in if editing { playing = false } }
-                .disabled(track == nil)
-                .accessibilityLabel(S.appDayReplay)
-            Button {
-                if at >= span { at = 0 }
-                playing.toggle()
-                if playing { tick() }
-            } label: {
+            if let day, let film {
+                soFar(day.soFar(now))
+                // the ridge is what moves the film (board DD51), in the slider's place
+                DateFilmStrip(d: day, now: now, onSeek: { playing = false; at = Double(film.of($0)) }, onTap: toggle,
+                              onStep: { playing = false; at = min(max(at + Double($0) * span / 20, 0), span) })
+            } else {
+                Slider(value: $at, in: 0...span) { editing in if editing { playing = false } }
+                    .disabled(track == nil)
+                    .accessibilityLabel(S.appDayReplay)
+            }
+            Button(action: toggle) {
                 Text(playing ? S.appDayrecStop : S.appDayReplayPlay)
                     .font(ski.type.text(16, .bold)).foregroundStyle(c.ink)
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -121,6 +123,12 @@ struct ReplayScreen: View {
         .frame(maxWidth: .infinity)
         .background(c.paper)
         .overlay(alignment: .top) { Rectangle().fill(c.rule).frame(height: 1) }
+    }
+
+    private func toggle() {
+        if at >= span { at = 0 }
+        playing.toggle()
+        if playing { tick() }
     }
 
     /// By date (board DD51): the descents and the metres down so far.
@@ -145,6 +153,16 @@ struct ReplayScreen: View {
         let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
         guard let url = entry?.url else { return }
         track = await Task.detached { DayTrack.read(url, max: 1500) }.value
+        await showDot()
+    }
+
+    /// The film opens with its dot: the mountain takes a moment to build and does not keep a dot from before, so it is given again.
+    private func showDot() async {
+        guard map != nil, Map3DView.available else { return } // no mountain on this phone: nothing to wait for
+        for _ in 0..<200 where map3d?.ready != true && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+        guard !Task.isCancelled, !playing else { return } // while it plays, every step gives the dot
+        map?.marker = nil; lookedAt = 0
+        try? await Task.sleep(for: .milliseconds(100))
         follow()
     }
 
@@ -156,12 +174,7 @@ struct ReplayScreen: View {
         let tr = await Task.detached { DayTrack.read(urls, max: 1500) }.value
         day = d; film = f; track = tr
         if let qaAt { at = qaAt * span }
-        // the mountain takes a moment to build and does not keep a dot from before: it is given again, so the film opens with it
-        for _ in 0..<200 where map3d?.ready != true { try? await Task.sleep(for: .milliseconds(100)) }
-        guard !Task.isCancelled else { return }
-        map?.marker = nil; lookedAt = 0
-        try? await Task.sleep(for: .milliseconds(100))
-        follow()
+        await showDot()
     }
 
     /// The dot on the mountain, and the camera after it (not on every reading).

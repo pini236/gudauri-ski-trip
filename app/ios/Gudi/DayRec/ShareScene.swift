@@ -185,6 +185,10 @@ struct ShareScene: @unchecked Sendable {
         return [.font: GudiFace.uiFont(script, size: size, weight: weight, tabular: tabular), .foregroundColor: color]
     }
 
+    private func width(_ s: String, _ size: CGFloat, _ weight: CGFloat, tabular: Bool = false) -> CGFloat {
+        (s as NSString).size(withAttributes: attrs(s, size, weight, .white, tabular: tabular)).width
+    }
+
     private func text(_ s: String, at x: CGFloat, baseline: CGFloat, size: CGFloat, weight: CGFloat, color: UIColor, right: Bool, tabular: Bool = false) -> CGFloat {
         let a = attrs(s, size, weight, color, tabular: tabular)
         let sz = (s as NSString).size(withAttributes: a)
@@ -210,14 +214,21 @@ struct ShareScene: @unchecked Sendable {
         _ = text(words.place, at: right, baseline: foot, size: 11.5 * u, weight: 400, color: soft, right: true)
         let capY = foot - 11.5 * u - 8 * u
         let numY = capY - 11 * u - 2 * u
+        // words longer than the picture (Georgian) are drawn smaller; what fits is not touched
+        let room = right - left, gap = 18 * u
+        let row = words.numbers.reduce(-gap) { $0 + max(width($1.value, 27 * u, 300, tabular: true), width($1.label, 11 * u, 400)) + gap }
+        let k = row > room ? room / row : 1
         var cx = start
         for (v, l) in words.numbers {
-            let wv = text(v, at: cx, baseline: numY, size: 27 * u, weight: 300, color: white, right: rtl, tabular: true)
-            let wl = text(l, at: cx, baseline: capY, size: 11 * u, weight: 400, color: soft, right: rtl)
-            let step = max(wv, wl) + 18 * u
+            let wv = text(v, at: cx, baseline: numY, size: 27 * u * k, weight: 300, color: white, right: rtl, tabular: true)
+            let wl = text(l, at: cx, baseline: capY, size: 11 * u * k, weight: 400, color: soft, right: rtl)
+            let step = max(wv, wl) + gap * k
             cx += rtl ? -step : step
         }
-        if let t = words.title { _ = text(t, at: start, baseline: numY - 27 * u - 8 * u, size: 25 * u, weight: 700, color: white, right: rtl) }
+        if let t = words.title {
+            let long = width(t, 25 * u, 700)
+            _ = text(t, at: start, baseline: numY - 27 * u - 8 * u, size: long > room ? 25 * u * room / long : 25 * u, weight: 700, color: white, right: rtl)
+        }
     }
 
     // MARK: still and card
