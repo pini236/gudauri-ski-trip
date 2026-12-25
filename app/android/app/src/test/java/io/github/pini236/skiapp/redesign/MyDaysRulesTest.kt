@@ -3,10 +3,21 @@ package io.github.pini236.skiapp.redesign
 import org.json.JSONArray
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** P.24: the framing of a day's window, the strip, the bars and the wedge. Cases: tools/fixtures/my-days.json (the iPhone suite reads the same file). */
 class MyDaysRulesTest {
+    /** DayStore.deleteAll takes the file being recorded too, so its line is not there while recording (DECISIONS 25, A19). */
+    @Test fun deleteEverythingIsNotOfferedWhileRecording() {
+        assertEquals(listOf(false, false, true), listOf(null, 0, 3).map { MyDaysRules.deletesAll(it, recording = false) })
+        assertEquals(listOf(false, false, false), listOf(null, 0, 3).map { MyDaysRules.deletesAll(it, recording = true) })
+        // the line and its touch are both held by it in the list
+        val code = java.io.File("src/main/java/io/github/pini236/skiapp/redesign/DayList.kt").readText()
+        val line = code.indexOf("if (MyDaysRules.deletesAll(shown, recording)) item {"); val touch = code.indexOf("if (DayRec.recording) sure = null else if (all) { DayRec.store(ctx).deleteAll()")
+        assertTrue(line in 1 until touch)
+    }
+
     private val fix = RuleFixture.load("my-days")
     private val tol = fix.getDouble("tol").toFloat()
     private fun near(msg: String, want: Double, got: Float) = assertEquals(msg, want, got.toDouble(), tol * maxOf(1.0, Math.abs(want)))
