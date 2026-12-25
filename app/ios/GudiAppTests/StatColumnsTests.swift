@@ -25,6 +25,15 @@ final class StatColumnsTests: XCTestCase {
         }
     }
 
+    func testTheTripCard() {
+        let ka = ["დღე", "დაშვება", "მ დაღმართი", "კმ სრიალი"]
+        for l in [["ימים", "ירידות", "מ׳ למטה", "ק״מ גלישה"], ["days", "runs", "m down", "km skied"], ["дня", "спусков", "м вниз", "км катания"], ka] {
+            XCTAssertFalse(StatColumns.tripInTwoRows(l, .large), l[0])
+            XCTAssertTrue(StatColumns.tripInTwoRows(l, .xxxLarge), l[0])
+        }
+        XCTAssertTrue(StatColumns.tripInTwoRows(ka, .xLarge))
+    }
+
     func testRows() {
         XCTAssertEqual(StatColumns.rows([50, 50, 50], [3, 2, 1], 166), [0..<3])
         XCTAssertEqual(StatColumns.rows([50, 50, 60], [3, 2, 1], 166), [0..<2, 2..<3])

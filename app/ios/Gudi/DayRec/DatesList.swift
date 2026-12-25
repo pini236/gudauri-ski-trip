@@ -231,6 +231,12 @@ struct StatColumns: Layout {
 
     static func cell(_ n: Int, _ width: CGFloat) -> CGFloat { max(0, (width - gap * CGFloat(n - 1)) / CGFloat(n)) }
 
+    /// The trip card's four numbers go in two rows: from text scale 1.3, and before it where a word would be broken in a quarter of
+    /// the card on the narrowest iPhone (375 less the margins 32 and the padding 28).
+    static func tripInTwoRows(_ labels: [String], _ dts: DynamicTypeSize) -> Bool {
+        dts >= .xxxLarge || labels.contains { widest($0, 12, dts) > cell(4, 315) }
+    }
+
     private func height(_ r: Range<Int>, _ width: CGFloat, _ subviews: Subviews) -> CGFloat {
         r.map { subviews[$0].sizeThatFits(ProposedViewSize(width: Self.cell(r.count, width), height: nil)).height }.max() ?? 0
     }

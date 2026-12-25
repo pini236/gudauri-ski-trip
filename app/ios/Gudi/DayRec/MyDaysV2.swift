@@ -162,11 +162,7 @@ private struct TripCard: View {
         ]
         VStack(alignment: .leading, spacing: 10) {
             GudiText(S.appDaysTripTitle, 18, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-            if byDate {
-                StatColumns(words: cells.map { StatColumns.widest($0.1, 12, dts) }, columns: dts >= .xxxLarge ? [2, 1] : [4, 2, 1], line: 10) {
-                    ForEach(cells.indices, id: \.self) { cell(cells[$0]) }
-                }
-            } else if dts.isAccessibilitySize {
+            if dts.isAccessibilitySize || (byDate && StatColumns.tripInTwoRows(cells.map(\.1), dts)) {
                 VStack(spacing: 10) {
                     HStack(alignment: .top) { cell(cells[0]); cell(cells[1]) }
                     HStack(alignment: .top) { cell(cells[2]); cell(cells[3]) }
