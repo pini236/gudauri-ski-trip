@@ -33,6 +33,12 @@ extension DayEngine {
         book(dir)?.story(e, sample: sample, skiDays: trip?.skiDays(), recording: recording)
     }
 
+    /// The film, the story and the share of a date with several recordings: from what is saved, with nothing counted or written.
+    func media(_ d: DateDay, dir: URL) -> DateMedia.Media? {
+        guard let config = ready()?.params.moments else { return nil }
+        return d.media(saved: MomentsBook.saved(dir, d), config)
+    }
+
     /// The recordings that are not in the history yet, oldest first (an old one costs nothing: no journal is read here).
     func uncounted(dir: URL) -> [DayStore.Entry] { book(dir)?.uncounted() ?? [] }
 

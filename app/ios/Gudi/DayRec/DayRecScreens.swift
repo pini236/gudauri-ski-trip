@@ -19,6 +19,8 @@ import GudiDomain
     case .records: RecordsRoute()
     case .replay(let start): ReplayScreen(start: start)
     case .replaySample: ReplayScreen(start: 0, sample: true)
+    case .storyDate(let date): StoryRoute(start: 0, sample: false, date: date)
+    case .replayDate(let date): ReplayScreen(start: 0, date: date)
     default: EmptyView()
     }
 }
@@ -30,7 +32,7 @@ private struct DayRidgeRoute: View {
     var body: some View {
         // by date (step B): the day of the recording's date; one recording is the same page
         if DaysByDate.on, !sample {
-            DayOfDate(start: start, onShare: { model.go(.story($0)) }, onBack: { model.back() })
+            DayOfDate(start: start, onShare: { model.go(.story($0)) }, onShareDate: { model.go(.storyDate($0)) }, onBack: { model.back() })
         } else {
             DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
         }
@@ -38,9 +40,10 @@ private struct DayRidgeRoute: View {
 }
 private struct StoryRoute: View {
     let start: Int64, sample: Bool
+    var date: String?
     @Environment(AppModel.self) private var model
     var body: some View {
-        StoryFlow(start: start, sample: sample, onSeeMountain: { model.go(sample ? .replaySample : .replay(start)) }, onBack: { model.back() })
+        StoryFlow(start: start, date: date, sample: sample, onSeeMountain: { model.go(date.map { Route.replayDate($0) } ?? (sample ? .replaySample : .replay(start))) }, onBack: { model.back() })
     }
 }
 private struct RecordsRoute: View {

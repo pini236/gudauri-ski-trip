@@ -1,0 +1,32 @@
+# The film, the story and the share of a date with several recordings (boards DD51, DD55, DD56, DD65; off in the app): made-up recordings
+# cut from the example day, read by the real loader into today's story, share and film screens. Run with `-f shots=datemedia`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+# the days are made, analysed and their moments saved once, before the pages (see dateday.txt); the last must say "all ready"
+dm-warm he day 0 dateday:warm
+dm-warm he day 0 dateday:warm
+dm-warm he day 0 dateday:warm
+dm-warm he day 0 dateday:warm
+dm-warm he day 0 dateday:warm
+dm-warm he day 0 dateday:warm
+dm-times he day 0 dateday:warm
+# the share button is on the day of two; not while one is read, and not when one was cut and has no moments
+dm-day-he-day he day 0 dateday:two
+dm-hold-he-day he day 0 dateday:two:hold
+dm-cut-he-day he day 0 dateday:cut
+dm-story-he-day he day 0 dateday:two:story
+dm-story-ru-night ru night 0 dateday:two:story
+dm-story-en-ax2 en day 0 dateday:two:story+text=ax2
+dm-story-six-he-day he day 0 dateday:six:story
+dm-player-he-day he day 0 dateday:two:player
+dm-finale-he-day he day 0 dateday:two:finale
+dm-photo-he-day he day 0 dateday:two:photo
+dm-photo-ka-night ka night 0 dateday:two:photo
+dm-video-he-night he night 0 dateday:two:video
+# the film in its first recording and in its second
+dm-film-he-day he day 0 dateday:two:film
+dm-film2-he-day he day 0 dateday:two:film2
+dm-film2-ru-night ru night 0 dateday:two:film2
+dm-film2-en-ax2 en day 0 dateday:two:film2+text=ax2
+# one recording, beside them: today's page and the example's story
+dm-one-he-day he day 0 dateday:one
+dm-sample-he-day he day 0 story:page

@@ -194,6 +194,76 @@ final class DateDayTests: XCTestCase {
         XCTAssertEqual(try disk(), before, "opening a day, twice, changes no file: not the moments, not their counters")
     }
 
+    /// The film, the story and the share picture of a date: from what is saved, and nothing is written or counted for them.
+    func testTheFilmAndTheStoryOfTheDate() async throws {
+        let M = Self.site.params.moments!
+        let a = try put("full_day", 11, 9, 30), b = try put("queue_and_hut", 11, 17)
+        let before = try disk()
+        for _ in 0..<2 {
+            let d = await open("2027-01-11"), n = try XCTUnwrap(d.numbers), saved = MomentsBook.saved(dir, d)
+            XCTAssertEqual(Set(saved.keys), [String(a.start), String(b.start)])
+            let m = d.media(saved: saved, M), story = try XCTUnwrap(m.story).shown, film = try XCTUnwrap(d.film)
+            XCTAssertTrue(m.ready); XCTAssertEqual(m.film, film)
+            XCTAssertEqual(story.items.filter { $0.key == "fastest" }.count, 1, "the best of the day once")
+            XCTAssertTrue(story.story.allSatisfy { story.items.indices.contains($0) })
+            let s = d.summary
+            XCTAssertEqual(s.descents, n.descents); XCTAssertEqual(s.maxAt, n.maxAt); XCTAssertEqual(s.dropM, n.dropM); XCTAssertNotNil(s.maxLat)
+            XCTAssertEqual([s.start, s.end], [DayScreen.span(d.recs[0]).from, DayScreen.span(d.recs[1]).to])
+            // the video is the film: a minute, never in the time between the recordings, from the first reading to the last
+            let seam = try XCTUnwrap(d.pieces.first(where: \.seam)), clock: any DayClock = film
+            let shown = (0...1800).map { clock.at(Float($0) * 1000 / 30, of: 60_000) }
+            XCTAssertEqual(shown.first, s.start); XCTAssertEqual(shown, shown.sorted())
+            XCTAssertTrue(shown.allSatisfy { $0 <= seam.from || $0 >= seam.to - 1000 })
+            // the numbers so far only grow, stand still between the recordings, and end as the date's own
+            let far = shown.map(d.soFar)
+            XCTAssertEqual(far.first?.descents, 0); XCTAssertEqual(far.first?.dropM, 0)
+            XCTAssertTrue(zip(far, far.dropFirst()).allSatisfy { $0.descents <= $1.descents && $0.dropM <= $1.dropM })
+            let first = try XCTUnwrap(d.read[0].result?.stats), before = d.soFar(seam.from), after = d.soFar(seam.to - 1), end = d.soFar(s.end)
+            XCTAssertEqual(before.descents, first.descents); XCTAssertEqual(before.dropM, first.dropM, accuracy: 0.01)
+            XCTAssertEqual(after.descents, before.descents); XCTAssertEqual(after.dropM, before.dropM)
+            XCTAssertEqual(end.descents, n.descents); XCTAssertEqual(end.dropM, n.dropM, accuracy: 0.01)
+            // half of a descent's time is half of its metres
+            let whole = d.read[0].segs.first { $0.type == "descent" }!, half = d.soFar((whole.t0 + whole.t1) / 2)
+            XCTAssertEqual(half.descents, 1); XCTAssertEqual(half.dropM, (whole.dropM ?? 0) / 2, accuracy: 0.1)
+            XCTAssertTrue(shown.contains { $0 <= seam.from }); XCTAssertTrue(shown.contains { $0 >= seam.to })
+        }
+        XCTAssertEqual(try disk(), before, "nothing is written: not the moments, not their counters")
+
+        // one that is being recorded, or was not read yet: not offered (DD65); one with no saved moments: the film alone
+        let day = await open("2027-01-11"), now = await open("2027-01-11", running: b)
+        XCTAssertNil(now.film); XCTAssertFalse(now.media(saved: MomentsBook.saved(dir, now), M).ready)
+        try FileManager.default.removeItem(at: MomentsBook.momentsURL(dir, b.start))
+        let cut = day.media(saved: MomentsBook.saved(dir, day), M)
+        XCTAssertNil(cut.story); XCTAssertNotNil(cut.film)
+        // one recording is left: its own film and story, not these
+        let one = day.without(String(b.start))
+        XCTAssertNil(one.film); XCTAssertFalse(one.media(saved: MomentsBook.saved(dir, one), M).ready)
+    }
+
+    /// The film of one recording is the one it always had: every frame of the video and of the card, over the page's reference days.
+    func testTheFilmOfOneRecordingIsTheSame() throws {
+        for n in ["full_day", "queue_and_hut", "run_short_stop"] {
+            let day = try Self.log(n), r = try final(n, 0), sum = DayRec.DayModel.build(r, zone: TimeZone(identifier: "Asia/Tbilisi")!).summary
+            let film = DayPaint.film(DayPaint.of(day, segments: r.segments), maxAt: sum.maxAt), clock: any DayClock = film
+            for f in 0..<1800 {
+                // the two lines as they were in `ShareVideo` and `ShareSheet` before a film could be a date's
+                XCTAssertEqual(clock.at(Float(f) * 1000 / Float(30), of: Float(60 * 1000)), film.at(Float(f) * 1000 / Float(30) * (film.length / Float(60 * 1000))))
+                let posMs = Int64(f) * 33, durMs: Int64 = 60_000
+                XCTAssertEqual(clock.at(Float(posMs), of: Float(durMs)), film.at(Float(posMs) * (film.length / Float(durMs))))
+            }
+        }
+    }
+
+    /// Two recordings that overlap (the phone's clock was changed): the track is the earlier one's, so a place is never between the two.
+    func testTheTrackOfRecordingsThatOverlap() async throws {
+        let a = try put("full_day", 15, 9), b = try put("full_day", 15, 10)
+        let d = await open("2027-01-15"), end = d.parts[0].paint.track.t.last!
+        XCTAssertEqual(d.recs.map(\.start), [a.start, b.start])
+        XCTAssertGreaterThan(end, d.parts[1].paint.track.t[0])
+        XCTAssertEqual(d.paint.track.t.filter { $0 <= end }, d.parts[0].paint.track.t)
+        XCTAssertEqual(d.paint.track.t, d.paint.track.t.sorted())
+    }
+
     func testARecordingDeleted() async throws {
         let a = try put("run_single", 12, 9), b = try put("full_day", 12, 10, 30), c = try put("queue_and_hut", 12, 17, 30)
         let up = DayUploadStore(dir: dir)

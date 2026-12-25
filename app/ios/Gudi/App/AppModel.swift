@@ -25,6 +25,8 @@ enum Route: Hashable {
     /// The day's story (I9: the page, the player and the share sheet) and the records page (I8c); the shell's entry views.
     case story(Int64)
     case storySample
+    /// The one story and the one film of a date with several recordings ("2027-01-11"), only with the list by date.
+    case storyDate(String), replayDate(String)
     case records
     /// The group's own screens: its page, joining, the account (Group/GroupRoute.swift)
     case groups(GroupRoute)

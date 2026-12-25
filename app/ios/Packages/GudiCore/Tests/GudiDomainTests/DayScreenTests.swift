@@ -9,21 +9,8 @@ final class DayScreenTests: XCTestCase {
     private func i64(_ v: Any?) -> Int64? { (v as? NSNumber)?.int64Value }
     private func dbl(_ v: Any?) -> Double? { (v as? NSNumber)?.doubleValue }
 
-    private func rec(_ o: O) -> DaysByDate.Rec {
-        .init(id: o["id"] as! String, start: i64(o["start"])!, first: i64(o["first"]), end: i64(o["end"]), tz: o["tz"] as? String,
-              state: .init(rawValue: o["state"] as! String)!, inside: o["inside"] as! Bool, descents: RulesFixture.int(o["descents"]),
-              dropM: RulesFixture.num(o["drop_m"]), distM: RulesFixture.num(o["dist_m"]), maxKmh: dbl(o["max_kmh"]), cutAt: i64(o["cut_at"]), record: o["record"] as! Bool,
-              stopAt: i64(o["stop_at"]))
-    }
-
-    /// The fixture holds only the fields the screen reads.
-    private func result(_ o: O) throws -> DayRec.Analysis {
-        var r: O = ["analysis": 0, "v": 1, "mode": "day", "points": 1, "falls": [Any]()], s: O = ["ski_s": 0, "lift_s": 0, "lift_rise_m": 0]
-        s.merge(o["stats"] as! O) { $1 }
-        r.merge(o) { $1 }
-        r["stats"] = s
-        return try DayRecMomentsTests.analysis(r)
-    }
+    private func rec(_ o: O) -> DaysByDate.Rec { RulesFixture.rec(o) }
+    private func result(_ o: O) throws -> DayRec.Analysis { try RulesFixture.result(o) }
 
     /// One recording's rows, through the same model and rules as its own page.
     private func rowsOf(_ r: DayRec.Analysis, _ topAt: Int64?) -> [TL.Row] {

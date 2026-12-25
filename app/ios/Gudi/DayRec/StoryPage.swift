@@ -146,6 +146,8 @@ struct StoryPage: View {
     let story: DayRec.Moments
     let summary: DayRec.DayModel.Summary
     let window: MomentWindowPaint
+    /// By date: the day of several recordings, whose story this is. Nil: one recording.
+    var day: DateDay?
     var sample = false
     var preview: UIImage?
     var name: (String) -> String = { $0 }
@@ -162,7 +164,7 @@ struct StoryPage: View {
     private var texts: [Int: Words] {
         var out: [Int: Words] = [:]
         for (i, m) in story.items.enumerated() {
-            guard let plan = MomentText.plan(m, zone: tbilisi, name: name) else { continue }
+            guard let plan = MomentText.plan(m, zone: day?.zone(m.t) ?? tbilisi, name: name) else { continue }
             let w = MomentText.render(plan, seed: m.seed)
             if w.title != nil || !w.lines.isEmpty { out[i] = Words(title: w.title, lines: w.lines) }
         }
@@ -220,6 +222,7 @@ struct StoryPage: View {
     }
 
     private var dateText: String {
+        if let day { return DateWords.long(day.date) }
         var cal = Calendar(identifier: .gregorian); cal.timeZone = tbilisi
         let d = Date(timeIntervalSince1970: Double(summary.start) / 1000)
         return "\(cal.component(.day, from: d)).\(cal.component(.month, from: d)).\(cal.component(.year, from: d))"

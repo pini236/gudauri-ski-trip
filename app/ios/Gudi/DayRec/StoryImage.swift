@@ -21,6 +21,19 @@ struct DayTrack: Sendable {
         }
         return out
     }
+
+    /// The recordings of a date one after another, thinned together to about `max` points; a journal is dropped before the next is
+    /// read. Where two overlap the earlier one is kept (as `DateDay.paint`).
+    static func read(_ urls: [URL], max: Int) -> DayTrack {
+        var out = DayTrack()
+        for u in urls {
+            let one = autoreleasepool { read(u, max: Swift.max(max / urls.count, 1)) }, end = out.t.last ?? .min
+            for i in one.t.indices where one.t[i] > end {
+                out.x.append(one.x[i]); out.y.append(one.y[i]); out.kmh.append(one.kmh[i]); out.t.append(one.t[i])
+            }
+        }
+        return out
+    }
 }
 
 /// The picture of the day for sharing (round 29): the head over the numbers, the day's line in the colours of the
