@@ -220,3 +220,16 @@ DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped on
 | `app.about_privacy` (exists) | מדיניות הפרטיות | Privacy policy | Политика конфиденциальности | კონფიდენციალურობის პოლიტიკა |
 
 The Hebrew line is approved by Pini; so are the two button labels (25.12.2026). en, ru and ka are ours, unread by a speaker.
+
+## iPhone: "Delete everything" (25.12.2026, `DD90` to `DD97`, waits for Pini; do not build before his approval)
+
+DECISIONS 16, 19 and 25 (A19). Android has the line (`DD1`); this is the same line on the iPhone, in the iPhone's shipped delete look.
+
+- **Where:** the last line of the list by date, under the sample day, as on Android (`DD90`). Centred red text, the look of the shipped `DeleteOne` (15 pt bold, minimum height 48, radius 16).
+- **When it shows:** at least one date card and no recording running, the same rule as Android's `MyDaysRules.deletesAll`. Hidden while loading, on the empty list (also when only `Other recordings` is left; each of those has its own delete) and while a recording runs (`DD94`). If a recording starts while the list is open, the line goes and an armed line is disarmed; check again at the second tap.
+- **Confirm:** the first tap arms the line in place (`DD91`, night `DD93`): white on `#D1342B`, the full sentence. The second tap deletes. It returns to rest after 6 seconds (not 3: the sentence is long), and when the screen closes. A second tap in the first 0.7 seconds is ignored, so a double tap cannot delete. With VoiceOver on, no timer: it rests when the focus leaves. When the armed line grows, scroll it fully into view.
+- **What goes (`DD97`):** for every recording the shared per-recording delete (`RecordingDelete`: journal, result, `<start>.moments.json`, upload mark), then the history and its applied list (`MomentsStore.clear`: the records), the last share video, and an open question about a cut recording. Never the old `DayStore.deleteAll()` alone: it leaves the moments files and does not skip a running recording.
+- **Server:** one `dayrec_delete_all`, not one delete per recording: `DayUploadStore.deletingAll` with every start BEFORE the files go. The per-recording delete queues its own server delete, so the order or a file-only variant must leave the queue holding only "all". Without a network it stays queued and is sent before any new summary (`DayUploader.sendDeletes` does this today). Someone who never sent anything makes no server call and no identity.
+- **What stays:** the sample day, pictures and videos already saved or sent, the account, the groups, the flight.
+- **After:** the empty list (`DD92`, today's empty state), no toast; the menu line, "Me", the trip card and the records are computed again.
+- **Text:** nothing new. `app.days_delete_all` (as shipped) and `app.days_delete_all_sure` (the changed text of the strings table above, which goes in with the flip; both phones). Languages `DD95`, large text `DD96`.
