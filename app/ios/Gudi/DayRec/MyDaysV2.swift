@@ -42,12 +42,20 @@ struct MyDaysList: View {
     var dates: DatesShown?
     var onDate: (DaysByDate.DateCard) -> Void = { _ in }
     var onOthers: () -> Void = {}
+    /// The list by date only: whether a day is being recorded, and the user's two taps on "Delete everything".
+    var recording: () -> Bool = { false }
+    var onDeleteAll: (() -> Void)?
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
+        ScrollViewReader { list($0) }
+    }
+
+    private func list(_ scroll: ScrollViewProxy) -> some View {
         let c = ski.colors
-        ScrollView {
+        return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if dates?.cards.isEmpty ?? days.isEmpty { emptyState } else {
                     if let t = dates?.trip, t.days > 0 {
@@ -71,8 +79,23 @@ struct MyDaysList: View {
                 // one entry for everything that is not a ski day (DD2, DD16); none when there is nothing in it
                 if let n = dates?.others.count, n > 0 { OthersEntry(count: n, action: onOthers) }
                 sample
+                if let onDeleteAll, let n = dates?.cards.count, MyDaysRules.deletesAll(cards: n, recording: recording()) {
+                    DeleteAllLine(recording: recording, onArmed: { toEnd(scroll) }, onDelete: onDeleteAll)
+                }
             }
-            .padding(16).frame(maxWidth: 520)
+            .padding(16).frame(maxWidth: 520).id("list")
+        }
+        #if DEBUG
+        // the screenshots' own (`scroll=end`): the end of the list, once its cards and then their strips are there
+        .onChange(of: [dates?.cards.count ?? 0, windows.strips.count]) { if UserDefaults.standard.string(forKey: "qa.scroll") == "end" { toEnd(scroll) } }
+        #endif
+    }
+
+    /// The end of the list, after what has just grown is laid out.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(50))
+            withAnimation(still ? nil : .easeOut(duration: 0.25)) { scroll.scrollTo("list", anchor: .bottom) }
         }
     }
 
