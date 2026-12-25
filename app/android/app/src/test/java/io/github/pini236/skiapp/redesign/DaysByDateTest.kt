@@ -160,6 +160,25 @@ class DaysByDateTest {
         assertEquals(legacy(files), DaysByDate.count(files, now, by = false))
     }
 
+    /** D9: the numbers "in a day" are of a date; without a bigger date the row is the one of before, untouched. */
+    @Test fun theBiggestDayIsADate() = inEveryZone {
+        for (c in fix.getJSONArray("records").objs()) {
+            val n = c.getString("name"); val best = c.getJSONObject("best")
+            val recs = c.getJSONArray("recordings").objs().map(::rec)
+            val saved = recs.map { Records.SavedDay(it.id, it.start, JSONObject(), null) }
+            val before = Records.ORDER.map { Records.Row(it, if (best.has(it)) best.dblOrNull(it) else 7.0, null) }
+            val after = Records.byDate(before, recs, saved)
+            assertEquals(n, Records.ORDER, after.map { it.what })
+            for ((b, a) in before.zip(after)) {
+                val e = c.getJSONObject("expect").optJSONObject(b.what)
+                if (e == null || e.isNull("date")) { assertTrue("$n ${b.what}", a === b); continue }
+                assertEquals("$n ${b.what}", e.getDouble("value"), a.value!!, .051)
+                assertEquals("$n ${b.what}", listOf<Any?>(e.getString("date"), e.getBoolean("fresh")), listOf<Any?>(a.date?.date, a.fresh))
+                assertEquals("$n ${b.what}", a.date!!.recs.first { it.state == DaysByDate.State.OK && it.descents > 0 }.id, a.day?.id)
+            }
+        }
+    }
+
     /** From the files: no real ski day is ever hidden, whatever happened to its result. */
     @Test fun whatTheFilesHide() {
         val dir = tmp.newFolder()

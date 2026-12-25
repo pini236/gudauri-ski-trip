@@ -2388,6 +2388,8 @@ PYTHON
   # at the end of the list the date with six recordings is the card over the entry of the other recordings and the sample day
   mark; adb shell input tap 540 1455; waitlog "redesign date open 2027-01-09 of 6" 60 || fail "days by date: the date with 6 recordings was not touched"
   waitlog "redesign day open" 60 || fail "days by date: the date with 6 recordings did not open"; sleep 6; shot redesign-dates-open6; adb shell input keyevent 4; sleep 2
+  # "your records": the biggest day and the most descents are of the date with six recordings (33,269 m, 72 descents)
+  mark; qa "--es qa.redesign records"; waitlog "redesign records .* mountain" 90 || fail "days by date: the records did not open"; sleep 2; shot redesign-dates-records; qa "--es qa.redesign records:off"; sleep 2
   mark; qa "--es qa.mode night --es qa.tab home"; sleep 2; qa "--es qa.tab days"; waitlog "redesign dates 4 days 4 .* mountain" 120 || fail "days by date: no list at night"; sleep 2; shot redesign-dates-night
   # a date with several opens its first recording's screen as it is today (until the merged day screen)
   # touched by its place (the first card, as in the shot above): the accessibility tree does not always come out of this screen
@@ -2463,12 +2465,12 @@ PYTHON
   mark; adb shell input tap 540 1350; waitlog "redesign others open 4" 30 || { fail "other recordings: the entry was not touched"; qa "--es qa.redesign others"; }
   sleep 2; shot redesign-others
   # DD20: a row opens the end screen with its date, "back", and no sample; back lands on the rows again
-  mark; adb shell input tap 540 363; waitlog "redesign empty end later in" 90 || fail "other recordings: the one in Gudauri did not open its end screen"; sleep 3; shot redesign-others-in
+  mark; adb shell input tap 540 363; waitlog "redesign empty end later in" 90 || fail "other recordings: the one in Gudauri did not open its end screen"; waitlog "redesign live day drawn 0" 60; sleep 4; shot redesign-others-in
   mark; adb shell input keyevent 4; waitlog "redesign others open 4" 60 || fail "other recordings: back did not land on the rows"; sleep 2
-  mark; adb shell input tap 540 865; waitlog "redesign empty end later nowhere" 90 || fail "other recordings: the one with no location did not open"; sleep 3; shot redesign-others-nowhere
+  mark; adb shell input tap 540 865; waitlog "redesign empty end later nowhere" 90 || fail "other recordings: the one with no location did not open"; waitlog "redesign live day drawn 0" 60; sleep 4; shot redesign-others-nowhere
   mark; adb shell input keyevent 4; waitlog "redesign others open 4" 60; sleep 2
   # DD29: outside Gudauri with descents, its own numbers
-  mark; adb shell input tap 540 1114; waitlog "redesign empty end later away" 90 || fail "other recordings: the one outside with descents did not open"; sleep 3; shot redesign-others-away
+  mark; adb shell input tap 540 1114; waitlog "redesign empty end later away" 90 || fail "other recordings: the one outside with descents did not open"; waitlog "redesign live day drawn 0" 60; sleep 4; shot redesign-others-away
   mark; adb shell input keyevent 4; waitlog "redesign others open 4" 60; sleep 2
   # DD14
   mark; qa "--es qa.mode night"; waitlog "redesign dates others 4" 60; sleep 3; shot redesign-others-night; qa "--es qa.mode day"; sleep 3
@@ -2487,7 +2489,7 @@ PYTHON
     mark; [ $d = none ] && { qa "--es qa.mode night"; sleep 1; mark; }
     qa "--es qa.tab days/${f#day-}"
     case $d in in) waitlog "redesign empty end saved in" 90;; none) waitlog "redesign empty end saved nowhere" 90;; far) waitlog "redesign empty end saved away" 90;; esac || fail "other recordings: no end screen after Stop, $d"
-    sleep 4; shot "redesign-end-$d"; adb shell input keyevent 4; sleep 1; qa "--es qa.mode day"; sleep 1
+    waitlog "redesign live day drawn 0" 60; sleep 4; shot "redesign-end-$d"; adb shell input keyevent 4; sleep 1; qa "--es qa.mode day"; sleep 1
   done
   # large text (DD37, DD38): the rows, and the end screens, nothing cut
   adb shell settings put system font_scale 2.0; sleep 3

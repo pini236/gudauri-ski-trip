@@ -69,6 +69,17 @@ class Days(unittest.TestCase):
         mixed = by['a date with two ski recordings and two others: "2 recordings"']
         self.assertEqual((mixed['dates'][0]['ids'], mixed['dates'][0]['from'], mixed['dates'][0]['to'], mixed['count']), (['b', 'c'], '09:30', '12:58', 2))
 
+    def test_the_biggest_day_is_a_date(self):
+        by = {c['name']: c['expect'] for c in self.fx['records']}
+        two = by['two recordings of a date are together the biggest day']
+        self.assertEqual(two['drop_m'], {'value': 2700.7, 'date': '2027-01-12', 'fresh': True})
+        self.assertEqual(two['ski_dist_m'], {'value': 17600.5, 'date': '2027-01-12', 'fresh': True})
+        self.assertEqual(by['the record day was deleted: it stays the record, with no date']['drop_m'], {'value': 2500.0, 'date': None, 'fresh': False})
+        for c in self.fx['records']:
+            for what, e in c['expect'].items():
+                if c['best'][what] is not None:
+                    self.assertGreaterEqual(e['value'], c['best'][what] - 0.05, c['name'])  # a record never goes down
+
     def test_the_count_is_the_one_of_the_trip_summary(self):
         # tripdays.py (the end-of-trip summary) and this count, over the same recordings, as each one ends
         with open(os.path.join(build.FIX, 'dayrec-cases.json'), encoding='utf-8') as f:

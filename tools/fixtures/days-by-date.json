@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server's). cases: recordings in any order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and \"Me\"). summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. hide (part A2): dates are the cards that stay in the list, other the rows behind its entry, count its number (0: no entry); shown and other in cases: the ids (shown as given). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.",
+ "about": "My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server's). cases: recordings in any order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and \"Me\"). summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. hide (part A2): dates are the cards that stay in the list, other the rows behind its entry, count its number (0: no entry); shown and other in cases: the ids (shown as given). records: the numbers \"in a day\" by date. Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.",
  "day_of": [
   {
    "start": 1799645400000,
@@ -3330,6 +3330,533 @@
     "drop_m": 0.0,
     "dist_m": 0.0,
     "bars": []
+   }
+  }
+ ],
+ "records": [
+  {
+   "name": "nothing yet",
+   "recordings": [],
+   "best": {
+    "drop_m": null,
+    "descents": null,
+    "ski_dist_m": null
+   },
+   "expect": {
+    "drop_m": {
+     "value": null,
+     "date": null,
+     "fresh": false
+    },
+    "descents": {
+     "value": null,
+     "date": null,
+     "fresh": false
+    },
+    "ski_dist_m": {
+     "value": null,
+     "date": null,
+     "fresh": false
+    }
+   }
+  },
+  {
+   "name": "one recording: its own numbers, as before",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645400000,
+     "first": 1799645400000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 1210.4,
+    "descents": 4,
+    "ski_dist_m": 8120.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 1210.4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "descents": {
+     "value": 4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": 8120.0,
+     "date": "2027-01-11",
+     "fresh": true
+    }
+   }
+  },
+  {
+   "name": "two recordings of a date are together the biggest day",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799731800000,
+     "first": 1799731800000,
+     "end": 1799737440000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799739540000,
+     "first": 1799739540000,
+     "end": 1799744280000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 2500.0,
+    "descents": 8,
+    "ski_dist_m": 16000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 2700.7,
+     "date": "2027-01-12",
+     "fresh": true
+    },
+    "descents": {
+     "value": 9,
+     "date": "2027-01-12",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": 17600.5,
+     "date": "2027-01-12",
+     "fresh": true
+    }
+   }
+  },
+  {
+   "name": "the biggest day is not the newest: not new",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 2500.0,
+    "descents": 8,
+    "ski_dist_m": 16000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 2500.0,
+     "date": "2027-01-11",
+     "fresh": false
+    },
+    "descents": {
+     "value": 8,
+     "date": "2027-01-11",
+     "fresh": false
+    },
+    "ski_dist_m": {
+     "value": 16000.0,
+     "date": "2027-01-11",
+     "fresh": false
+    }
+   }
+  },
+  {
+   "name": "two equal days: the first, not new",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 2500.0,
+    "descents": 8,
+    "ski_dist_m": 16000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 2500.0,
+     "date": "2027-01-11",
+     "fresh": false
+    },
+    "descents": {
+     "value": 8,
+     "date": "2027-01-11",
+     "fresh": false
+    },
+    "ski_dist_m": {
+     "value": 16000.0,
+     "date": "2027-01-11",
+     "fresh": false
+    }
+   }
+  },
+  {
+   "name": "the record day was deleted: it stays the record, with no date",
+   "recordings": [
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 2500.0,
+    "descents": 8,
+    "ski_dist_m": 16000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 2500.0,
+     "date": null,
+     "fresh": false
+    },
+    "descents": {
+     "value": 8,
+     "date": null,
+     "fresh": false
+    },
+    "ski_dist_m": {
+     "value": 16000.0,
+     "date": null,
+     "fresh": false
+    }
+   }
+  },
+  {
+   "name": "a hidden recording of the date adds nothing",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799661600000,
+     "first": 1799661600000,
+     "end": 1799668800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 40.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 1210.4,
+    "descents": 4,
+    "ski_dist_m": 8120.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 1210.4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "descents": {
+     "value": 4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": 8120.0,
+     "date": "2027-01-11",
+     "fresh": true
+    }
+   }
+  },
+  {
+   "name": "bigger outside Gudauri: the history keeps it, no date",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 9,
+     "drop_m": 3000.0,
+     "dist_m": 20000.0,
+     "max_kmh": 60.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 3000.0,
+    "descents": 9,
+    "ski_dist_m": 20000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 3000.0,
+     "date": null,
+     "fresh": false
+    },
+    "descents": {
+     "value": 9,
+     "date": null,
+     "fresh": false
+    },
+    "ski_dist_m": {
+     "value": 20000.0,
+     "date": null,
+     "fresh": false
+    }
+   }
+  },
+  {
+   "name": "a recording of the date is not analysed: the numbers known",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799658000000,
+     "first": 1799658000000,
+     "end": 1799661600000,
+     "tz": "Asia/Tbilisi",
+     "state": "pending",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 1210.4,
+    "descents": 4,
+    "ski_dist_m": 8120.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 1210.4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "descents": {
+     "value": 4,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": 8120.0,
+     "date": "2027-01-11",
+     "fresh": true
+    }
+   }
+  },
+  {
+   "name": "only a descent with no signal: metres and descents, no km",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 410.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 410.0,
+    "descents": 1,
+    "ski_dist_m": null
+   },
+   "expect": {
+    "drop_m": {
+     "value": 410.0,
+     "date": "2027-01-12",
+     "fresh": true
+    },
+    "descents": {
+     "value": 1,
+     "date": "2027-01-12",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": null,
+     "date": null,
+     "fresh": false
+    }
    }
   }
  ],

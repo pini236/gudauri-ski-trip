@@ -38,6 +38,12 @@ Part A2, the hide rule (its cases are in `hide`; every case of A1 has `shown` an
    location received, whatever else), the descents, from/to/to_date as on a card, minutes: whole ones from its first reading to
    its last, never 0. With no reading: from its start to its closing line (stop_at, given only where it matters).
 
+9. records() (Pini, 24.12.2026: "biggest day" by date): the metres down, the descents and the km "in a day" are of a date: the
+   sums of its card in the list (7). It is the biggest one, the first when equal. best: the history's record of one recording,
+   which stays after a delete: when it is bigger than every date (its day was deleted, or was not in Gudauri) it stays the
+   record, with no date here. fresh ("New"): the date is the newest in the list, and the only one or bigger than every other.
+   Speed, the longest descent and the steepest are of a descent and do not change.
+
 Every recording here is synthetic.
 """
 import datetime
@@ -128,6 +134,23 @@ def other(recs):
         out.append({'id': r['id'], 'date': date, 'where': 'none' if r['first'] is None else 'in' if r['inside'] else 'out', 'descents': r['descents'],
                     'from': hm(a, r['tz']), 'to': hm(b, r['tz']) if b is not None else None, 'to_date': to_date if to_date != date else None,
                     'minutes': max(1, (b - a) // 60000) if b is not None else None})
+    return out
+
+
+PER_DAY = {'drop_m': 'drop_m', 'descents': 'descents', 'ski_dist_m': 'dist_m'}  # the history's key -> the card's
+
+
+def records(recs, best):
+    cards = [c for c in reversed(shown(recs)) if c['descents'] > 0]
+    out = {}
+    for what, k in PER_DAY.items():
+        top = max(cards, key=lambda c: c[k], default=None)
+        old = best.get(what)
+        if top is None or top[k] <= 0 or (old is not None and old > top[k] + 0.05):
+            out[what] = {'value': old, 'date': None, 'fresh': False}
+        else:
+            newest = top is cards[-1] and all(c[k] < top[k] for c in cards[:-1])
+            out[what] = {'value': top[k], 'date': top['date'], 'fresh': newest}
     return out
 
 
@@ -222,6 +245,25 @@ HIDE = [
     ('the same start: by id, the last first', [rec('a', D + '2T09:00', D + '2T10:00'), rec('b', D + '2T09:00', D + '2T10:00', **FAR)]),
 ]
 
+BIG = dict(n=8, drop=2500.0, dist=16000.0, kmh=58.0)
+NOBEST = {'drop_m': None, 'descents': None, 'ski_dist_m': None}
+RECORDS = [  # (name, the recordings, the history's records of one recording)
+    ('nothing yet', [], NOBEST),
+    ('one recording: its own numbers, as before', [rec('a', D + '1T09:30', D + '1T12:58', **MORNING)], {'drop_m': 1210.4, 'descents': 4, 'ski_dist_m': 8120.0}),
+    ('two recordings of a date are together the biggest day', [
+        rec('a', D + '1T09:00', D + '1T12:00', **BIG), rec('b', D + '2T09:30', D + '2T11:04', **MORNING), rec('c', D + '2T11:39', D + '2T12:58', **NOON)],
+     {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+    ('the biggest day is not the newest: not new', [rec('a', D + '1T09:00', D + '1T12:00', **BIG), rec('b', D + '2T09:00', D + '2T12:00', **MORNING)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+    ('two equal days: the first, not new', [rec('a', D + '1T09:00', D + '1T12:00', **BIG), rec('b', D + '2T09:00', D + '2T12:00', **BIG)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+    ('the record day was deleted: it stays the record, with no date', [rec('b', D + '2T09:00', D + '2T12:00', **MORNING)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+    ('a hidden recording of the date adds nothing', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '1T14:00', D + '1T16:00', n=2, drop=600.0, dist=3000.0, kmh=40.0, inside=False)], {'drop_m': 1210.4, 'descents': 4, 'ski_dist_m': 8120.0}),
+    ('bigger outside Gudauri: the history keeps it, no date', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T12:00', n=9, drop=3000.0, dist=20000.0, kmh=60.0, inside=False)], {'drop_m': 3000.0, 'descents': 9, 'ski_dist_m': 20000.0}),
+    ('a recording of the date is not analysed: the numbers known', [rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '1T13:00', D + '1T14:00', state='pending')], {'drop_m': 1210.4, 'descents': 4, 'ski_dist_m': 8120.0}),
+    ('only a descent with no signal: metres and descents, no km', [rec('a', D + '2T09:00', D + '2T10:00', n=1, drop=410.0)], {'drop_m': 410.0, 'descents': 1, 'ski_dist_m': None}),
+]
+
 SKI = {'first': '2027-01-11', 'last': '2027-01-14'}
 ONE = dict(n=1, drop=300.0, dist=1500.0, kmh=48.0)
 SUMMARY = [  # (name, the recordings on the phone one after the other: a recording added, or the id of one deleted)
@@ -263,11 +305,12 @@ def fixture():
                  'summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number '
                  'in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. '
                  'hide (part A2): dates are the cards that stay in the list, other the rows behind its entry, count its number (0: no entry); '
-                 'shown and other in cases: the ids (shown as given). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
+                 'shown and other in cases: the ids (shown as given). records: the numbers "in a day" by date. Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
         'day_of': server,
         'cases': [{'name': n, 'recordings': rs, 'dates': dates(rs), 'trip': trip(rs),
                    'shown': [r['id'] for r in rs if not hidden(r)], 'other': [r['id'] for r in other(rs)]} for n, rs in CASES],
         'hide': [{'name': n, 'recordings': rs, 'dates': shown(rs), 'count': len(other(rs)), 'other': other(rs), 'trip': trip(rs)} for n, rs in HIDE],
+        'records': [{'name': n, 'recordings': rs, 'best': b, 'expect': records(rs, b)} for n, rs, b in RECORDS],
         'ski_days': SKI,
         'summary': [{'name': n, 'steps': steps(ms)} for n, ms in SUMMARY],
     }

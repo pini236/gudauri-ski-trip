@@ -153,7 +153,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
     }
 
     // the sheet
-    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+    Column(Modifier.align(Alignment.BottomCenter).then(if (big) Modifier.statusBarsPadding().padding(top = 60.dp) else Modifier).fillMaxWidth().shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(glass).then(if (big) Modifier.verticalScroll(rememberScrollState()) else Modifier).navigationBarsPadding()
         .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
