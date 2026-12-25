@@ -2635,15 +2635,17 @@ PYTHON
   by_date_on 2 || { qa "--es qa.dayrec wipe"; rm -rf "$tmpd"; return 0; } # nothing below can work without it
   dm_moments() { adb shell run-as "$PKG" "sh -c 'cd files/dayrec && cat *moments*.json | md5sum'" 2> /dev/null | tr -d '\r'; }
   local was; was=$(dm_moments)
+  # every command brings the app back, and the mountain's surface is made again: a held picture waits until it is drawn
+  dm_held() { waitlog "redesign live drawn" 40 || true; sleep 2; }
   # DD65: nothing is offered while the second recording is read
   qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign live day drawn" 120 || fail "media of a date: the first recording was not drawn"
   mark; qa "--es qa.redesign film:play"; waitlog "redesign date media waits" 15 || fail "media of a date: the film was offered while a recording is read"
-  mark; qa "--es qa.redesign story"; waitlog "redesign date media waits" 15 || fail "media of a date: the story was offered while a recording is read"; sleep 1; shot redesign-date-media-wait
+  mark; qa "--es qa.redesign story"; waitlog "redesign date media waits" 15 || fail "media of a date: the story was offered while a recording is read"; dm_held; shot redesign-date-media-wait
   mark; qa "--es qa.redesign date:go"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: the second recording did not fill in"; sleep 4; shot redesign-date-media-day
   # DD51: the seam is at 51.2 s of this film; before it the first recording, after it the second
-  mark; qa "--es qa.redesign film:20"; waitlog "redesign date film recording 1 of 2" 20 || fail "media of a date: no film"; sleep 4; shot redesign-date-film
-  qa "--es qa.redesign film:50"; sleep 4; shot redesign-date-film-before
-  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20 || fail "media of a date: the film did not go on to the second recording"; sleep 4; shot redesign-date-film-after
+  mark; qa "--es qa.redesign film:20"; waitlog "redesign date film recording 1 of 2" 20 || fail "media of a date: no film"; dm_held; shot redesign-date-film
+  qa "--es qa.redesign film:50"; dm_held; shot redesign-date-film-before
+  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20 || fail "media of a date: the film did not go on to the second recording"; dm_held; shot redesign-date-film-after
   qa "--es qa.redesign film:off"; sleep 1
   # DD55, DD56
   mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20 || fail "media of a date: no story"; sleep 3; shot redesign-date-story
@@ -2654,8 +2656,8 @@ PYTHON
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-media-ridge; qa "--es qa.redesign ridge:off"; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
   mark; qa "--es qa.mode night --es qa.redesign day --es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: it did not open in English"; sleep 3
-  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20; sleep 4; shot redesign-date-film-en-night; qa "--es qa.redesign film:off"; sleep 1
-  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20; sleep 2; shot redesign-date-story-en-night
+  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20; dm_held; shot redesign-date-film-en-night; qa "--es qa.redesign film:off"; sleep 1
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20; sleep 8; shot redesign-date-story-en-night
   mark; qa "--es qa.redesign share"; waitlog "redesign share open" 20; sleep 4; shot redesign-date-share-en-night
   qa "--es qa.redesign share:off"; sleep 1; qa "--es qa.redesign story:off"; sleep 1; adb shell input keyevent 4; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
@@ -2665,7 +2667,7 @@ PYTHON
     sleep 25; memlog "film, $1: middle"; waitlog "redesign day film end" 300 || fail "media of a date: the film did not end, $1"; memlog "film, $1: end"
     qa "--es qa.redesign film:off"; sleep 2; }
   memlog "film: before six"; mark; qa "--es qa.tab days/$six_0"; waitlog "redesign date day 2027-01-09 ok,ok,ok,ok,ok,ok" 300 || fail "media of a date: the date with six did not open"; sleep 5; memlog "film: six open"
-  mark; qa "--es qa.redesign film:21"; waitlog "redesign date film recording 3 of 6" 20 || fail "media of a date: the film of six is not in the third recording after its first seam"; sleep 4; shot redesign-date-film-six
+  mark; qa "--es qa.redesign film:21"; waitlog "redesign date film recording 3 of 6" 20 || fail "media of a date: the film of six is not in the third recording after its first seam"; dm_held; shot redesign-date-film-six
   dm_film "six, first"; dm_film "six, second"
   adb shell input keyevent 4; sleep 5; memlog "film: six closed"
   mark; qa "--es qa.tab days/sample"; waitlog "redesign live day drawn" 90 || fail "media of a date: the sample day was not drawn"; sleep 5; memlog "film: sample open"

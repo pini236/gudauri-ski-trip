@@ -36,4 +36,24 @@ These are my choices where the board says only "a best of the day moment appears
 
 ## Checks and memory
 
-See the log line in `docs/STATUS.md` for the runs.
+- Unit tests: `android` 51716679330 green on `08de93b5`. Emulator: `android-qa` part `bydate` 51717745964 green on it (1465 s, 68 shots, SwiftShader); it was 937 s on `main` without this scene.
+- All 13 shots of `day_media` were looked at. Right: the film in the first and in the second recording, the film of six, the story and the share picture (Hebrew by day, English at night), the ridge with its share button, no buttons while a recording is read. NOT shown by them: the mountain in `media-wait`, `film-before` and `film-en-night` (blank sky, the shot came before the surface was drawn again) and the night story's small pictures (still the placeholder). The scene waits for them now; not run again yet.
+- Found in the shots and fixed after that run (not seen yet): with the app at night and the film at a day hour, the seam and the cursor were almost invisible on the light strip.
+- Not covered: the one-minute video of a date, large text, Russian and Georgian, a phone.
+
+Native heap (allocated, MB, `dumpsys meminfo`), one process, never restarted:
+
+| Moment | MB |
+|---|---|
+| before the date with six was opened (after 18 minutes of other scenes) | 1056 |
+| six open | 1067 |
+| first film of six, middle / end | 1099 / 1106 |
+| second film of six, middle / end | 1112 / 1117 |
+| six closed | 1153 |
+| sample day open | 1164 |
+| film of the sample day, middle / end | 1170 / 1173 |
+| sample closed | 1197 |
+
+From opening the six to the end of the second film: 50 MB, and the second film added 11 MB to the first. The sample day's film added 9 MB. So a film of six costs about what a film of one day costs; the first film's 32 MB up to its middle has no single-day twin here (the sample was played after it).
+
+**A lead for ROADMAP item 30:** the heap follows the times the mountain's surface is made again (each time the app comes back, `redesign live textures ok`), not the film: 545 MB over 44 of them and 394 MB over 33, about 12 MB each, and the same on `main` (537 over 44, run 51709085080). While a film runs with none, 3 to 7 MB per half. A correlation on an emulator, whose software GPU may count its textures in this heap; not proven, not looked for in the code.

@@ -67,6 +67,8 @@ internal fun DateFilmPanel(d: DateDay, film: DayPaint.Film, filmT: Long, night: 
                 Column { Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink); Text(k, fontFamily = Gudi, fontSize = 12.sp, color = muted) }
             }
         }
+        // the strip is light or dark by the film's hour, the card by the app's: what is drawn on the strip goes by the strip
+        val on = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
         val dots = remember(dens) { PathEffect.dashPathEffect(floatArrayOf(1.5f * dens, 3f * dens)) }
         Canvas(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(if (night) Color(0x1FFFFFFF) else Color(0xFFF6F3FD))
             .pointerInput(d) { detectTapGestures { tap() } }
@@ -88,9 +90,9 @@ internal fun DateFilmPanel(d: DateDay, film: DayPaint.Film, filmT: Long, night: 
                     else drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1f * dens, pathEffect = dots, alpha = .7f)
                 }
             }
-            drawSeams(d, axis, 6 * dens, size.height, muted, dens) { _, _ -> }
+            drawSeams(d, axis, 6 * dens, size.height, on.copy(alpha = .6f), dens) { _, _ -> }
             val cx = axis.x(filmT)
-            drawLine(ink, Offset(cx, 0f), Offset(cx, size.height), 1.6f * dens)
+            drawLine(on, Offset(cx, 0f), Offset(cx, size.height), 1.6f * dens)
         }
     }
 }
