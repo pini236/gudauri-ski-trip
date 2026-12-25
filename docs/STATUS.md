@@ -490,6 +490,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Recording-card line (A7): Pini wrote it himself, `נתוני היום נשמרים לצורך בקרה ושיפור השירות`; the architect (follow-up 22) says Google needs the data type (location) named and gave a short passing wording; his sentence is back with the architect, nothing changed (DECISIONS 22). A21 closed: a failed analysis gets no new text, only hours. Step B iPhone small fixes round opened on `claude/days-by-date-stepb-ios-2`; A2 iPhone merge waits for manual run 51741332673 on `e7ebcc0c` (`shots=bydate,dateday`).**
 - 25.12.2026: **Architect: Pini's recording line `נתוני היום נשמרים לצורך בקרה ושיפור השירות` (`docs/ARCHITECTURE.md`, follow-up 23): passes with two additions, location and "with us": `נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות`;**
   the policy link does not replace them. No code changed.
 - 25.12.2026: **Architect: the short recording line (`docs/ARCHITECTURE.md`, follow-up 22): Pini's `נתוני היום...` lacks the data type Google requires (location); shortest passing wording `נתוני הגלישה לפי המיקום נשמרים גם אצלנו, כדי לשפר את האפליקציה`,**
