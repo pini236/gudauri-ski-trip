@@ -5,7 +5,7 @@
   {
    "name": "the only descent is a hole, the first day ever",
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",
@@ -92,7 +92,7 @@
   {
    "name": "the only descent is a hole, after a day of skiing",
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",
@@ -207,7 +207,7 @@
   {
    "name": "a hole and a recorded descent",
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",
@@ -464,7 +464,7 @@
   {
    "name": "a recorded descent after a day that was only a hole",
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",

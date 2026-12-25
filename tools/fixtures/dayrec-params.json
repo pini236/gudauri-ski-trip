@@ -1,6 +1,6 @@
 {
  "about": "Parameters of the day analysis (decision 76, docs/FEATURES.md section 10, docs/ARCHITECTURE.md m-8). Read by tools/dayrec (the reference) and by both apps. Every threshold and variance lives here, not in code; calibrating in the season is a change to this file. Units: metres, seconds, m/s, hPa.",
- "analysis": 2,
+ "analysis": 3,
  "gap_s": 10,
  "reset_gap_s": 120,
  "kalman": {
