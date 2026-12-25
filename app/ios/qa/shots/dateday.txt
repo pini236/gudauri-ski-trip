@@ -1,8 +1,10 @@
-# The day of a date with several recordings (step B, boards DD57, DD58, DD54, DD60B, DD62, DD65, DD23; off in the app): made-up recordings
+# The day of a date with several recordings (step B, boards DD57, DD58, DD54, DD67, DD60B, DD62, DD65, DD23; off in the app): made-up recordings
 # cut from the example day, read by the real loader into the real page. Run with `-f shots=dateday`.
 #   <name> <lang> <day|night> <qaTrip 0|1> <route|->
 # the days are made and analysed once, before the pages: each launch goes on where the last one stopped, and the last shot of the
 # times must say "all ready" (how long the making, the first analysis and the page's reading took)
+dd-warm he day 0 dateday:warm
+dd-warm he day 0 dateday:warm
 dd-warm he day 0 dateday:warm
 dd-warm he day 0 dateday:warm
 dd-warm he day 0 dateday:warm
@@ -15,6 +17,10 @@ dd-two-he-ax2 he day 0 dateday:two+text=ax2
 dd-seam-he-day he day 0 dateday:two:seam
 dd-seam-ru-xxxl ru day 0 dateday:two:seam+text=xxxl
 dd-cut-he-night he night 0 dateday:cut:seam
+# between two recordings: the cut tag, one with no descents, one with no location
+dd-reasons-he-day he day 0 dateday:reasons:seam
+dd-reasons-he-night he night 0 dateday:reasons:seam
+dd-reasons-ru-ax2 ru day 0 dateday:reasons:seam+text=ax2
 dd-midnight-he-day he day 0 dateday:midnight:midnight
 dd-midnight-ru-day ru day 0 dateday:midnight:midnight
 dd-hold-he-day he day 0 dateday:two:hold
@@ -31,4 +37,7 @@ dd-deleted-end-he-day he day 0 dateday:three:delete:end
 # one recording: today's page with the delete line at its end, and the example beside it with none (DD59, DD23)
 dd-one-he-day he day 0 dateday:one
 dd-one-end-he-day he day 0 dateday:one:end
+# one recording across midnight, on its own page (DD62)
+dd-late-he-day he day 0 dateday:late:midnight+bydate=list
+dd-late-ru-day ru day 0 dateday:late:midnight+bydate=list
 dd-sample-he-day he day 0 dayrec3:ridge

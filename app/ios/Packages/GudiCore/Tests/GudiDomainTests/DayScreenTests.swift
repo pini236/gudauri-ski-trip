@@ -12,7 +12,8 @@ final class DayScreenTests: XCTestCase {
     private func rec(_ o: O) -> DaysByDate.Rec {
         .init(id: o["id"] as! String, start: i64(o["start"])!, first: i64(o["first"]), end: i64(o["end"]), tz: o["tz"] as? String,
               state: .init(rawValue: o["state"] as! String)!, inside: o["inside"] as! Bool, descents: RulesFixture.int(o["descents"]),
-              dropM: RulesFixture.num(o["drop_m"]), distM: RulesFixture.num(o["dist_m"]), maxKmh: dbl(o["max_kmh"]), cutAt: i64(o["cut_at"]), record: o["record"] as! Bool)
+              dropM: RulesFixture.num(o["drop_m"]), distM: RulesFixture.num(o["dist_m"]), maxKmh: dbl(o["max_kmh"]), cutAt: i64(o["cut_at"]), record: o["record"] as! Bool,
+              stopAt: i64(o["stop_at"]))
     }
 
     /// The fixture holds only the fields the screen reads.
@@ -33,7 +34,8 @@ final class DayScreenTests: XCTestCase {
 
     private func text(_ r: DayScreen.Row) -> String {
         switch r {
-        case .seam(let s): return "seam \(s.t) \(s.at) \(s.to) \(s.minutes) \(s.cut)"
+        case .cut(let c): return "cut \(c.t) \(c.at)"
+        case .blank(let b): return "unrec \(b.id) \(b.why.rawValue) \(b.t) \(b.at) \(b.to ?? "-")"
         case .unread(let u): return "\(u.rec.state.rawValue) \(u.rec.id) \(u.t) \(u.at) \(u.to ?? "-")"
         case .own(let rec, let x):
             let head = "\(rec.id) \(r.t) \(r.at) "
@@ -54,7 +56,8 @@ final class DayScreenTests: XCTestCase {
         let k = s("kind")
         if k == "head" { return "head \(o["part"] as? String ?? s("date")) \(RulesFixture.int(o["descents"]))" }
         let t = i64(o["t"])!
-        if k == "seam" { return "seam \(t) \(s("at")) \(s("to")) \(RulesFixture.int(o["min"])) \(b("cut"))" }
+        if k == "cut" { return "cut \(t) \(s("at"))" }
+        if k == "unrec" { return "unrec \(s("id")) \(s("reason")) \(t) \(s("at")) \(s("to"))" }
         if ["pending", "failed", "running"].contains(k) { return "\(k) \(s("id")) \(t) \(s("at")) \(s("to"))" }
         let head = "\(s("id")) \(t) \(s("at")) "
         switch k {
@@ -85,14 +88,14 @@ final class DayScreenTests: XCTestCase {
         }
         if page == .one { return }
         XCTAssertEqual(DayScreen.whole(rs), want["whole"] as! Bool, n)
-        let groups = DayScreen.rows(rs) { r in rowsOf(results[r.id]!, r.id == nums?.maxId ? nums?.maxAt : nil) }
+        let groups = DayScreen.rows(recs) { r in rowsOf(results[r.id]!, r.id == nums?.maxId ? nums?.maxAt : nil) }
         let wantRows = RulesFixture.objs(want["rows"])
         XCTAssertEqual(groups.flatMap { g in ["head \(g.date ?? (g.part == 0 ? "morning" : "noon")) \(g.descents)"] + g.rows.map { text($0) } }, wantRows.map { text($0) }, n)
-        let hidden = groups.flatMap(\.rows).compactMap { r -> Bool? in
-            guard case .seam(let s) = r else { return nil }
-            return DayScreen.hidden(recs, from: s.t, to: s.t + Int64(s.minutes) * 60_000)
+        // the line goes on only to a row of the same recording, and never past the end
+        let flat = groups.flatMap(\.rows), of = flat.map { r -> String? in if case .own(let x, _) = r { return x.id }; return nil }
+        for i in flat.indices {
+            XCTAssertEqual(DayScreen.ends(flat, i), of[i] != nil && i < flat.count - 1 && of[i + 1] != of[i], "\(n) line \(i)")
         }
-        XCTAssertEqual(hidden, wantRows.filter { $0["kind"] as? String == "seam" }.map { $0["hidden"] as! Bool }, n)
         let pieces = DayScreen.chart(rs)
         XCTAssertEqual(pieces, RulesFixture.objs(want["chart"]).map { .init(from: i64($0["from"])!, to: i64($0["to"])!, ids: $0["ids"] as? [String] ?? [], minutes: RulesFixture.optInt($0["min"])) }, n)
         for a in RulesFixture.objs(want["axis"]) {
@@ -107,7 +110,7 @@ final class DayScreenTests: XCTestCase {
 
     func testEveryCaseAndEveryDeleteInAnyPhoneZone() throws {
         let fx = try RulesFixture.load("day-screen.json"), cases = RulesFixture.objs(fx["cases"]), tol = RulesFixture.num(fx["tol"])
-        XCTAssertGreaterThanOrEqual(cases.count, 25)
+        XCTAssertGreaterThanOrEqual(cases.count, 32)
         let was = NSTimeZone.default
         defer { NSTimeZone.default = was }
         for zone in ["Asia/Tbilisi", "America/Los_Angeles", "Pacific/Auckland"] {
@@ -123,6 +126,26 @@ final class DayScreenTests: XCTestCase {
                     recs.removeAll { $0.id == id }
                     try check("\(n) without \(id)", recs, res, want, tol: tol)
                 }
+            }
+        }
+    }
+
+    /// The page of one recording: what came after midnight is last, under its date.
+    func testOneRecordingOverMidnight() throws {
+        let alone = RulesFixture.objs(try RulesFixture.load("day-screen.json")["alone"])
+        XCTAssertGreaterThanOrEqual(alone.count, 7)
+        let was = NSTimeZone.default
+        defer { NSTimeZone.default = was }
+        for zone in ["Asia/Tbilisi", "America/Los_Angeles", "Pacific/Auckland"] {
+            NSTimeZone.default = TimeZone(identifier: zone)!
+            for c in alone {
+                let r = rec(c["recording"] as! O), res = try result(c["result"] as! O)
+                let heads = DayScreen.heads(rowsOf(res, res.stats?.maxAt?.t), day: DayUploadSummary.day(start: r.start, tz: r.tz), t: { $0.t0 }, tz: { _ in r.tz })
+                let got = heads.flatMap { h -> [String] in
+                    let n = h.rows.filter { if case .descent = $0 { return true }; return false }.count
+                    return ["head \(h.date ?? (h.part == 0 ? "morning" : "noon")) \(n)"] + h.rows.map { text(DayScreen.Row.own(r, $0)) }
+                }
+                XCTAssertEqual(got, RulesFixture.objs(c["rows"]).map { text($0) }, "\(c["name"]!) \(zone)")
             }
         }
     }

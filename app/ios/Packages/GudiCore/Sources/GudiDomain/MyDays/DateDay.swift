@@ -21,6 +21,8 @@ public struct DateDay: Sendable {
     }
 
     public let date: String
+    /// Every recording of the date: one that is not in the day can still have a row (`DayScreen.Blank`).
+    private let all: [Part]
     /// The recordings that are in the day, in order.
     public let parts: [Part]
     public let page: DayScreen.Page
@@ -38,7 +40,7 @@ public struct DateDay: Sendable {
     public var read: [Part] { parts.filter { $0.day != nil } }
 
     public init(date: String, _ all: [Part]) {
-        self.date = date
+        self.date = date; self.all = all
         let recs = DayScreen.inDay(all.map(\.rec))
         let parts = recs.compactMap { r in all.first { $0.rec.id == r.id } }
         self.parts = parts
@@ -61,11 +63,11 @@ public struct DateDay: Sendable {
     }
 
     public func part(_ id: String) -> Part? { parts.first { $0.rec.id == id } }
-    public func without(_ id: String) -> DateDay { DateDay(date: date, parts.filter { $0.rec.id != id }) }
+    public func without(_ id: String) -> DateDay { DateDay(date: date, all.filter { $0.rec.id != id }) }
 
     /// The timeline, each recording's rows as its own page has them.
     public func rows(runs: RunsAndLifts?, places: [(kind: String, name: String?, lat: Double, lon: Double)]) -> [DayScreen.Group] {
-        DayScreen.rows(recs) { r in
+        DayScreen.rows(all.map(\.rec)) { r in
             guard let p = part(r.id), let day = p.day else { return [] }
             return DayRec.DayTimelineRules.rows(day: day, segs: p.segs, paint: p.paint, runs: runs, places: places, topAt: r.id == numbers?.maxId ? numbers?.maxAt : nil)
         }
