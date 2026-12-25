@@ -10,7 +10,7 @@ SCENARIO=${SCENARIO:-all}
 REC_SIGN="~^(מקליטים|הקלטת גלישה)$"
 # Reject typos before touching the device. An unknown part used to run the entire suite.
 [[ "$SCENARIO" != *$'\n'* && "$SCENARIO" != *$'\r'* ]] || { echo "QA scenario must be a single line" >&2; exit 2; }
-ALL_SCENARIOS=(core map descent games school snowball home group meet status run locate weather lang phone store bigtext redesign redesign2 redesign3 redesign4 redesign5)
+ALL_SCENARIOS=(core map descent games school snowball home group meet status run locate weather lang phone store bigtext redesign redesign2 redesign3 redesign4 redesign5 bydate)
 if [[ "$SCENARIO" == all ]]; then
   SCENARIOS=("${ALL_SCENARIOS[@]}")
 else
@@ -22,7 +22,7 @@ else
     part="${part#"${part%%[![:space:]]*}"}"
     part="${part%"${part##*[![:space:]]}"}"
     case "$part" in
-      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|gamesreview|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
+      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|gamesreview|redesign|redesign2|redesign3|redesign4|redesign5|bydate|storesmoke) ;;
       *) echo "Unknown or empty QA scenario: '$part'" >&2; exit 2 ;;
     esac
     [[ -z "${selected[$part]+present}" ]] || { echo "Duplicate QA scenario: '$part'" >&2; exit 2; }
@@ -2586,6 +2586,13 @@ rd_nosignal() {
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
 }
 
+bydate() {
+  # the days-by-date scenes, split off redesign4 (26.5 min alone, 40 min job limit): its own emulator, in parallel.
+  # Builders: a new days-by-date function is called from here, not from redesign4.
+  rd_prep bydate
+  days_by_date
+  other_recordings
+}
 redesign4() {
   # the second part's second half, in a job of its own: recording (it starts the app itself)
   rd_prep redesign4
@@ -2713,8 +2720,6 @@ redesign4() {
   else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
   rd_nosignal
-  days_by_date
-  other_recordings
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
   for lc in ru ka en; do
