@@ -125,6 +125,7 @@ public actor ServerClient {
 
     /// Forget the session on this phone (after deleting the account, or signing out). At once, also with no network:
     /// a change still waiting for its answer finds [signOuts] moved and stores nothing.
+    /// Keep it synchronous, with NO await between the two: that is what makes it one step in the actor.
     public func forget() { signOuts += 1; store.save(nil) }
 
     // MARK: The stored session, one change at a time
@@ -152,7 +153,8 @@ public actor ServerClient {
         return try await inTurn { try await self.renewed(n, rejected: token) }
     }
 
-    /// Inside a turn: the stored session, renewed only if it must be.
+    /// Inside a turn: the stored session, renewed only if it must be. After the answer, NO await between the check of
+    /// [signOuts] and `store.save`: a sign-out could come in between.
     private func renewed(_ n: Int, rejected token: String? = nil) async throws -> Session? {
         guard n == signOuts, let s = store.load() else { return nil }
         if fresh(s), s.accessToken != token { return s }
@@ -188,7 +190,8 @@ public actor ServerClient {
         if n != signOuts { throw ServerError("no_session", 401) }
     }
 
-    /// The only place a session is stored.
+    /// The only place a session is stored. Keep it synchronous, with NO await between the check of [signOuts] and
+    /// `store.save`: a sign-out could come in between and be overwritten.
     private func keep(_ o: JSON, _ n: Int) throws -> Session {
         let s = try Session.fromAuth(o, now: clock())
         try notSignedOut(n)
