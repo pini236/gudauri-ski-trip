@@ -372,6 +372,100 @@ final class DayUploadTests: XCTestCase {
         XCTAssertEqual(marks.pendingDeletes(), [])
     }
 
+    // MARK: "Delete everything" of the list by date (`RecordingDelete.everything`)
+
+    /// Two recordings with everything the phone keeps of them, and the history that counts them.
+    private func full(_ dir: URL) throws {
+        for s in [Int64(5000), 9000] {
+            try day(dir, start: s)
+            try Data("{}".utf8).write(to: MomentsBook.momentsURL(dir, s))
+        }
+        try JSONEncoder().encode(DayRec.History()).write(to: dir.appendingPathComponent(MomentsBook.historyFile))
+        try JSONEncoder().encode([Int64(5000), 9000]).write(to: dir.appendingPathComponent(MomentsBook.appliedFile))
+    }
+
+    private func files(_ dir: URL) throws -> [String: Data] {
+        try Dictionary(uniqueKeysWithValues: FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .map { ($0.lastPathComponent, try Data(contentsOf: $0)) })
+    }
+
+    func testEverythingGoesWithOneServerCall() async throws {
+        let dir = tempDir(), fake = Fake()
+        try full(dir)
+        let up = uploader(dir, fake)
+        await up.pass()
+        XCTAssertEqual(fake.calls.filter { $0.hasPrefix("put") }.count, 2)
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: false), "sent once: owed also with no session")
+        XCTAssertEqual(DayUploadStore(dir: dir).pendingDeletes(), [DayUploadStore.all], "one deletion of everything, none per recording")
+        XCTAssertEqual(try files(dir).keys.sorted(), ["upload-deletes.json"], "journals, results, moments, marks and the history")
+        await up.pass(); await up.pass()
+        XCTAssertEqual(fake.calls.filter { $0.hasPrefix("delete") }, ["delete_all"])
+        XCTAssertEqual(try files(dir).keys.sorted(), [])
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: false), "twice is harmless")
+        XCTAssertEqual(try files(dir).keys.sorted(), [])
+    }
+
+    func testNothingIsTouchedWhileRecording() throws {
+        let dir = tempDir()
+        try full(dir)
+        try day(dir, start: 12_000, open: true)
+        let before = try files(dir)
+        XCTAssertFalse(RecordingDelete.everything(dir: dir, recording: true, hasSession: true))
+        XCTAssertEqual(try files(dir), before)
+        // a cut one, with nothing recording, goes with the rest
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: false))
+        XCTAssertNil(try DayStore(dir: dir).interrupted())
+        XCTAssertEqual(try files(dir).keys.sorted(), [])
+    }
+
+    /// With no network the phone is empty at once; the server's deletion waits, and goes before a new recording's summary.
+    func testOfflineItWaitsAndGoesFirst() async throws {
+        let dir = tempDir(), fake = Fake()
+        try full(dir)
+        let up = uploader(dir, fake)
+        await up.pass()
+        fake.network = .offline
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: true))
+        try day(dir, start: 20_000)
+        await up.pass()
+        XCTAssertEqual(fake.calls.count, 2, "only the two puts from before")
+        XCTAssertEqual(DayUploadStore(dir: dir).pendingDeletes(), [DayUploadStore.all])
+        fake.network = .wifi
+        await up.pass()
+        XCTAssertEqual(fake.calls.count, 4)
+        XCTAssertEqual(fake.calls[2], "delete_all")
+        XCTAssertTrue(fake.calls[3].hasPrefix("put"))
+        XCTAssertEqual(DayUploadStore(dir: dir).pendingDeletes(), [])
+    }
+
+    func testNeverSentMakesNoCallAndNoIdentity() async throws {
+        let dir = tempDir(), fake = Fake()
+        try full(dir)
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: false))
+        XCTAssertEqual(try files(dir).keys.sorted(), [], "nothing is owed")
+        await uploader(dir, fake).pass()
+        XCTAssertEqual(fake.calls, []); XCTAssertEqual(fake.identityAsked, 0)
+    }
+
+    /// Work that was going on while everything was deleted may write after it.
+    func testWhatWasWrittenLateGoesToo() throws {
+        let dir = tempDir(), history = dir.appendingPathComponent(MomentsBook.historyFile), applied = dir.appendingPathComponent(MomentsBook.appliedFile)
+        try full(dir)
+        XCTAssertTrue(RecordingDelete.everything(dir: dir, recording: false, hasSession: false))
+        try Data("{}".utf8).write(to: dir.appendingPathComponent("5000.json"))
+        try JSONEncoder().encode(DayRec.History()).write(to: history)
+        try JSONEncoder().encode([Int64(5000)]).write(to: applied)
+        RecordingDelete.everythingAgain([5000, 9000], dir: dir)
+        XCTAssertEqual(try files(dir).keys.sorted(), [])
+        // a new recording and its own history stay
+        try day(dir, start: 20_000)
+        try JSONEncoder().encode(DayRec.History()).write(to: history)
+        try JSONEncoder().encode([Int64(20_000)]).write(to: applied)
+        let before = try files(dir)
+        RecordingDelete.everythingAgain([5000, 9000], dir: dir)
+        XCTAssertEqual(try files(dir), before)
+    }
+
     func testEventsCarryNoRecordingIdAndNoSize() async throws {
         let dir = tempDir(), fake = Fake()
         try day(dir, start: 5000)

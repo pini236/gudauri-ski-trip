@@ -80,11 +80,20 @@ struct DatesView: View {
     @State private var shown = DatesShown()
     @State private var windows = MyDaysWindows()
     @State private var records = 0
+    @State private var version = 0
 
     var body: some View {
         MyDaysList(windows: windows, trip: nil, days: [], recordsCount: records, onDay: { _ in }, onSample: { model.go(.daySample) },
-                   onRecords: { model.go(.records) }, onRecord: { model.go(.record) }, dates: shown, onDate: open, onOthers: { model.go(.others) })
-            .task { await load() }
+                   onRecords: { model.go(.records) }, onRecord: { model.go(.record) }, dates: shown, onDate: open, onOthers: { model.go(.others) },
+                   recording: { DaysByDate.recording(model) }, onDeleteAll: { Task { await deleteAll() } })
+            .task(id: version) { await load() }
+    }
+
+    /// Everything went: the empty list at once, and what is read again (the one reading that is going on stops).
+    private func deleteAll() async {
+        guard DayStore.deleteEverything(await DaysByDate.source(), model: model) else { return }
+        shown = DatesShown(); records = 0
+        version += 1
     }
 
     private func open(_ c: DaysByDate.DateCard) {

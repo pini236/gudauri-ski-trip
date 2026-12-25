@@ -288,6 +288,35 @@ final class DaysByDateTests: XCTestCase {
             if n > 0 { calls.append("\(u.lastPathComponent) \(n)") }
         }
         XCTAssertEqual(calls.sorted(), ["DayOfDate.swift 1", "DayRecScreens.swift 1", "OtherRecordings.swift 1", "ShellView.swift 1"])
+        // everything at once: the old list, and the two taps at the end of the list by date
+        var all: [String] = []
+        for case let u as URL in try XCTUnwrap(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil)) where u.pathExtension == "swift" {
+            let text = try String(contentsOf: u, encoding: .utf8)
+            for w in ["DayStore.deleteAll(", "store.deleteAll(", "DayStore.deleteEverything(", "RecordingDelete.everything(", "RecordingDelete.everythingAgain("] {
+                let n = text.components(separatedBy: w).count - 1
+                if n > 0 { all.append("\(u.lastPathComponent) \(w) \(n)") }
+            }
+        }
+        XCTAssertEqual(all.sorted(), ["DatesList.swift DayStore.deleteEverything( 1", "DayRecScreens.swift DayStore.deleteAll( 1", "DayRecScreens.swift store.deleteAll( 1",
+                                      "DeleteAll.swift RecordingDelete.everything( 1", "DeleteAll.swift RecordingDelete.everythingAgain( 1"])
+    }
+
+    func testDeleteEverythingIsOfferedOnlyWithAListAndNotWhileRecording() {
+        XCTAssertEqual([0, 1, 3].map { MyDaysRules.deletesAll(cards: $0, recording: false) }, [false, true, true])
+        XCTAssertEqual([0, 1, 3].map { MyDaysRules.deletesAll(cards: $0, recording: true) }, [false, false, false])
+    }
+
+    func testDeleteEverythingTakesTwoTaps() {
+        var t = DeleteAllTaps()
+        XCTAssertEqual(t.tap(at: 10, recording: false), .armed); XCTAssertTrue(t.armed)
+        XCTAssertEqual(t.tap(at: 10.3, recording: false), .ignored); XCTAssertTrue(t.armed, "a double tap deletes nothing")
+        XCTAssertEqual(t.tap(at: 10.69, recording: false), .ignored, "counted from the first tap")
+        XCTAssertEqual(t.tap(at: 10.75, recording: false), .delete); XCTAssertFalse(t.armed)
+        XCTAssertEqual(t.tap(at: 20, recording: false), .armed)
+        t.rest()
+        XCTAssertEqual(t.tap(at: 27, recording: false), .armed, "it rested: the first tap again")
+        XCTAssertEqual(t.tap(at: 28, recording: true), .refused); XCTAssertFalse(t.armed, "a recording began")
+        XCTAssertEqual(t.tap(at: 29, recording: true), .refused); XCTAssertFalse(t.armed)
     }
 
     func testDeletingOneRecordingLeavesTheOtherOfItsDate() throws {
@@ -316,19 +345,16 @@ final class DaysByDateTests: XCTestCase {
     }
 }
 
-/// The dark launch: while `DaysByDate.enabled` is false the list is today's, so the texts it shares keep today's words; the commit
-/// that turns it on (with step B green on both phones) changes them, to the words of
-/// design/handoff/2026-12-24-days-by-date/README.md. One without the other fails here. Android's `DaysByDateFlagTest`.
+/// The texts the list by date shares with the Android list (flipped on in Android, 25.12.2026): the iPhone does not use
+/// `app.day_records` (an Android-only key), so these words stay by date whatever the iPhone's own flag says. Android's
+/// `DaysByDateFlagTest` holds the same words.
 final class DaysByDateFlagTests: XCTestCase {
-    func testTheSharedTextsGoWithTheFlag() throws {
+    func testTheSharedTextsAreByDate() throws {
         let all = try RulesFixture.loadAt("i18n/strings.json")["strings"] as! [String: Any]
-        let today = [
-            "app.day_records": ["השיאים שלך", "Your records", "Ваши рекорды", "თქვენი რეკორდები"],
-        ]
         let byDate = [
             "app.day_records": ["השיאים", "Records", "Рекорды", "რეკორდები"],
         ]
-        for (k, want) in DaysByDate.enabled ? byDate : today {
+        for (k, want) in byDate {
             let e = all[k] as! [String: Any]
             XCTAssertEqual(["he", "en", "ru", "ka"].map { e[$0] as? String }, want, k)
         }
