@@ -90,7 +90,7 @@ internal fun DateFilmPanel(d: DateDay, film: DayPaint.Film, filmT: Long, night: 
                     else drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1f * dens, pathEffect = dots, alpha = .7f)
                 }
             }
-            drawSeams(d, axis, 6 * dens, size.height, on.copy(alpha = .6f), dens) { _, _ -> }
+            drawSeams(d, axis, 6 * dens, size.height, on.copy(alpha = .6f), dens)
             val cx = axis.x(filmT)
             drawLine(on, Offset(cx, 0f), Offset(cx, size.height), 1.6f * dens)
         }

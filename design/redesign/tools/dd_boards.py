@@ -648,11 +648,13 @@ ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3'
 
 import dd_start  # DD70 to DD89, the recording card
 _b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
+import dd_del  # DD90 to DD97, iPhone "delete everything"
+_e, _r = dd_del.setup(globals()); BOARDS.update(_e); ROWS += _r
 
 def page(code):
     t, w, h, fn = BOARDS[code]
     return ('<!doctype html>\n<html lang="he">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n%s\n<style>\nbody{margin:0}\n%s</style>\n</helmet>\n%s\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else ''), fn(), w, h)
+            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else dd_del.CSS if code in _e else ''), fn(), w, h)
 def boards(src):
     j = json.load(open(src, encoding='utf8'))
     for k in [k for k, b in j['boards'].items() if b.get('page') == PAGE]: j['boards'].pop(k); j['order'].remove(k)

@@ -94,22 +94,47 @@ class DayScreen(unittest.TestCase):
         x = dict(map(tuple, two['axis'][0]['x']))
         self.assertAlmostEqual(x[seam['to']] - x[seam['from']], 40, places=1)
 
+    def gap(self, s):
+        """The rows that are not of an analysed recording."""
+        return [('cut', r['at']) if r['kind'] == 'cut' else (r.get('reason', r['kind']), r['at'], r['to']) for r in s['rows'] if r['kind'] in ('cut', 'unrec', 'failed')]
+
+    def test_one_recording_over_midnight(self):
+        heads = {c['name']: [(r.get('part') or r['date'], r['descents']) for r in c['rows'] if r['kind'] == 'head'] for c in self.fx['alone']}
+        self.assertEqual(list(heads.values()), [
+            [('morning', 1), ('noon', 1)], [('noon', 1), ('2027-01-13', 1)], [('morning', 1), ('noon', 1), ('2027-01-13', 1)], [('morning', 1)],
+            [('2027-01-13', 1)], [('noon', 1), ('2027-01-13', 2)], [('noon', 1), ('2027-01-13', 1)]])
+        for c in self.fx['alone']:
+            ts = [r['t'] for r in c['rows'] if r['kind'] != 'head']
+            self.assertEqual(ts, sorted(ts), c['name'])
+            self.assertEqual([{k: v for k, v in r.items() if k not in ('id', 'at', 'top')} for r in c['rows'] if r['kind'] != 'head'], dayscreen.rows_of(c['result']), c['name'])
+
     def test_what_a_person_would_say(self):
         two = self.by['two recordings with a break: one date']['screen']
-        self.assertEqual((two['numbers']['hours'], [(r['at'], r['to'], r['min']) for r in two['rows'] if r['kind'] == 'seam']), ('2.9', [('11:04', '11:39', 35)]))
+        self.assertEqual((two['numbers']['hours'], [p['min'] for p in two['chart'] if p['kind'] == 'seam']), ('2.9', [35]))
+        self.assertEqual({r['kind'] for r in two['rows']}, {'head', 'lift', 'descent'}, 'time with no recording has no row')
         night = [r for r in self.by['the second goes past midnight: a head with the date']['screen']['rows']]
         k = next(k for k, r in enumerate(night) if r.get('date') == '2027-01-13')
         self.assertEqual((night[k - 1]['at'], night[k + 1]['at']), ('23:48', '00:12'))
         c = self.by['three recordings, the middle one cut; then deleted one by one']
         self.assertEqual([s['page'] for s in c['after']], ['merged', 'one', 'closed'])
-        self.assertEqual([r['cut'] for r in c['screen']['rows'] if r['kind'] == 'seam'], [False, True])
+        self.assertEqual(self.gap(c['screen']), [('cut', '11:20')])
         c = self.by['a recording with no descents inside the gap: the gap says so, and not once it is deleted']
-        self.assertEqual([[r['hidden'] for r in s['rows'] if r['kind'] == 'seam'] for s in [c['screen']] + c['after']], [[True], [False]])
+        self.assertEqual([self.gap(s) for s in [c['screen']] + c['after']], [[('no_descents', '10:20', '10:40')], []])
         self.assertEqual(c['screen']['ids'], ['a', 'c'])
-        c = self.by['a recording outside Gudauri that lies in the gap only in part']['screen']
-        self.assertEqual((c['ids'], [r['hidden'] for r in c['rows'] if r['kind'] == 'seam']), (['a', 'c'], [True]))
-        # the length and the words stay as they are until DD67 is approved
-        self.assertEqual([r['min'] for r in c['rows'] if r['kind'] == 'seam'], [90])
+        for name, want in {
+            'a minute between them: a seam': [],
+            'a recording outside Gudauri that lies in the gap only in part': [],
+            'a recording that received no location inside the gap': [('no_location', '10:20', '10:45')],
+            'no location, and its end is not known: only when it began': [('no_location', '10:20', None)],
+            'outside Gudauri inside the gap: with descents no row, without them a row': [('no_descents', '10:50', '11:10')],
+            'before the first and after the last there is no row': [],
+            'the first was cut, and two in the gap have nothing to show: the tag and two rows': [('cut', '10:00'), ('no_descents', '10:05', '10:15'), ('no_location', '10:20', '10:30')],
+            'the first was cut, and one with no descents had begun before it ended': [('no_descents', '09:50', '10:10'), ('cut', '10:00')],
+            'one that failed between two: no length on the chart, its hours in the rows': [('failed', '10:20', '11:00')],
+            'one that failed, was cut, and has no descents after it: hours, the tag, the reason': [('failed', '10:20', '10:40'), ('cut', '10:40'), ('no_descents', '10:50', '11:00')],
+        }.items():
+            self.assertEqual(self.gap(self.by[name]['screen']), want, name)
+        self.assertEqual([p['min'] for p in self.by['a recording outside Gudauri that lies in the gap only in part']['screen']['chart'] if p['kind'] == 'seam'], [90])
         self.assertFalse(self.by['one analysed and one not: the numbers known']['screen']['whole'])
         for c in self.fx['cases']:
             for r in c['recordings']:

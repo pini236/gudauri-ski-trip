@@ -81,6 +81,11 @@ internal object EmptyRules {
     /** "Today" is said only of a recording that ended today (the resort's date); the list opens old ones here too. */
     fun today(endMs: Long, nowMs: Long, zone: ZoneId): Boolean =
         Instant.ofEpochMilli(endMs).atZone(zone).toLocalDate() == Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+    /** How long it was, by date (DD25, DD29): "12:04", and from an hour hours and minutes, "3:28". */
+    fun length(ms: Long): String {
+        val min = ms.coerceAtLeast(0L) / 60_000L
+        return if (min < 60) io.github.pini236.skiapp.dayrec.ui.LiveNumbers.elapsed(ms) else "%d:%02d".format(java.util.Locale.ROOT, min / 60, min % 60)
+    }
     /** An older one's date and hours (DD20): "Tue · 12.1 · 08:41–08:53"; the end's date when it is another one. */
     fun dated(startMs: Long, endMs: Long, zone: ZoneId, locale: java.util.Locale): String {
         val a = Instant.ofEpochMilli(startMs).atZone(zone); val b = Instant.ofEpochMilli(endMs).atZone(zone); val hm = DateTimeFormatter.ofPattern("HH:mm")
@@ -132,7 +137,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
     LaunchedEffect(later) { if (byDate) Qa.log("redesign empty end ${if (later) "later" else "saved"} ${if (away != null) "away" else if (!located) "nowhere" else if (anyInside) "in" else "out"}") }
     val exampleTag = stringResource(R.string.app_day_sample)
 
-    // the top: the example tag, and the X
+    // the top: the X, and (not by date: the boards have it on the sample's card alone) the example tag
     Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(glass).border(1.dp, rule, CircleShape).semantics { contentDescription = back; role = Role.Button }
@@ -145,7 +150,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
             }
         }
         Box(Modifier.weight(1f))
-        if (!later) Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp),
+        if (!byDate) Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.app_empty_sample_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink)
             Text(exampleTag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = accent)
@@ -174,7 +179,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
 
         // three facts in one frame
         val where = EmptyRules.where(located, anyInside)
-        val length = Triple("⁦" + io.github.pini236.skiapp.dayrec.ui.LiveNumbers.elapsed((endMs - startMs).coerceAtLeast(0L)) + "⁩", stringResource(R.string.app_empty_rec), ink)
+        val length = Triple("⁦" + (endMs - startMs).coerceAtLeast(0L).let { if (byDate) EmptyRules.length(it) else io.github.pini236.skiapp.dayrec.ui.LiveNumbers.elapsed(it) } + "⁩", stringResource(R.string.app_empty_rec), ink)
         val facts = if (away != null) listOf(length,
             Triple(away.first.toString(), pluralStringResource(R.plurals.app_day_sum_descents_n, away.first), ink),
             Triple(metres(away.second), stringResource(R.string.app_rec_m_down), ink))

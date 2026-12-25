@@ -1,8 +1,9 @@
-# My days by date (part A1, boards DD1, DD2, DD4, DD6; off in the app, `bydate` turns it on here): made-up recordings cut from the example
+# My days by date (parts A1 and A2, boards DD1, DD2, DD4, DD6; off in the app, `bydate` turns it on here): made-up recordings cut from the example
 # day, read by the real loader. The first shot of each set only builds its recordings. Run with `-f shots=bydate`.
 #   <name> <lang> <day|night> <qaTrip 0|1> <route|->
 bd-warm-list he day 0 days+bydate=list
 bd-warm-cards he day 0 days+bydate=cards
+bd-warm-empty he night 0 days+bydate=empty
 bd-list-he-day he day 0 days+bydate=list
 bd-list-he-night he night 0 days+bydate=list
 bd-list-en-day en day 0 days+bydate=list
@@ -17,3 +18,25 @@ bd-menu-he-day he day 0 shell:menu+bydate=list
 # off, as before: the made-up list of dayrec3, the menu
 bd-off-he-day he day 0 dayrec3:mydays
 bd-off-menu-he-day he day 0 shell:menu
+# part A2, "Other recordings": the entry with no ski days (DD16), its screen (DD13, DD14, DD33, DD37), one opened later (DD22), outside Gudauri (DD29)
+bd-empty-he-day he day 0 days+bydate=empty
+bd-others-he-day he day 0 others+bydate=list
+bd-others-ru-night ru night 0 others+bydate=list
+bd-others-he-ax2 he day 0 others+bydate=list+text=ax2
+bd-others-ru-ax2 ru day 0 others+bydate=list+text=ax2
+bd-later-he-day he day 0 day:1799728860000+bydate=list
+bd-later-none-ru-day ru day 0 day:1798027320000+bydate=list
+bd-away-he-day he day 0 day:1797747300000+bydate=list
+bd-away-ru-ax2 ru day 0 day:1797747300000+bydate=list+text=ax2
+# a date with two recordings through the real route of a day (`.day`)
+bd-day-two-he-day he day 0 day:1799645400000+bydate=list
+# after Stop (DD26, DD27, and outside Gudauri with descents); off, as before
+bd-stop-he-day he day 0 shell:noride-in+bydate=list
+bd-stop-none-he-night he night 0 shell:noride-none+bydate=list
+bd-stop-ru-ax2 ru day 0 shell:noride-in+bydate=list+text=ax2
+bd-stop-end-ru-ax2 ru day 0 shell:noride-in+bydate=list+text=ax2+scroll=end
+bd-stop-away-en-day en day 0 shell:noride-away+bydate=list
+bd-off-stop-he-day he day 0 shell:noride
+# D9: the records "in a day" are of a date (11.1 and its two recordings)
+bd-records-he-day he day 0 records+bydate=list
+bd-records-ru-day ru day 0 records+bydate=list

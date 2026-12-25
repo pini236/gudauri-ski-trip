@@ -2,7 +2,7 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-/// The day of a recording's date (step B, boards DD52 to DD65), only with the list by date (`DaysByDate.on`). One recording in the
+/// The day of a recording's date (step B, boards DD52 to DD67), only with the list by date (`DaysByDate.on`). One recording in the
 /// day: today's page of it (`DayRidgeLoader`), with the delete line it gets (DD23). Several: `DateRidgePage`. A day never stays
 /// open without a recording. Everything is read again when it opens; a delete puts the day together again from the recordings
 /// that are left. Android's `DayOfDate`.
@@ -40,7 +40,7 @@ struct DayOfDate: View {
     private func delete(_ s: Int64) { if !state.delete(s, model: model) { onBack() } }
 
     #if DEBUG
-    private var qaEnd: Int? { qa.at == "end" ? 101 : nil }
+    private var qaEnd: Int? { qa.at == "end" ? 101 : qa.at == "midnight" ? 102 : nil }
     private var hold: Bool { qa.hold }
     private func page(_ d: DateDay) -> some View {
         DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, qaAt: qa.at, qaArmed: qa.armed, onDelete: delete)
@@ -140,11 +140,6 @@ enum DateWords {
     /// Hours read left to right in every language.
     static func ltr(_ s: String) -> String { "\u{2066}" + s + "\u{2069}" }
 
-    /// "35 min", or "1:05 h" from an hour.
-    @MainActor static func length(_ m: Int) -> String {
-        m < 60 ? S.appRecMinutes(min: String(m)) : S.appMdDurH(h: String(m / 60), mm: String(format: "%02d", m % 60))
-    }
-
     /// "13.1"
     static func short(_ iso: String) -> String { let p = iso.split(separator: "-").compactMap { Int($0) }; return p.count == 3 ? "\(p[2]).\(p[1])" : iso }
     static func long(_ iso: String) -> String { let p = iso.split(separator: "-").compactMap { Int($0) }; return p.count == 3 ? "\(p[2]).\(p[1]).\(p[0])" : iso }
@@ -160,7 +155,7 @@ enum DateWords {
 
 // MARK: the page
 
-/// The ridge of a date and its timeline, over all its recordings (boards DD57, DD58, DD60B, DD62, DD65). The page of one recording
+/// The ridge of a date and its timeline, over all its recordings (boards DD54, DD57, DD58, DD60B, DD62, DD65, DD67). The page of one recording
 /// is `DayRidgePage`; the pieces are the same.
 struct DateRidgePage: View {
     let d: DateDay
@@ -174,11 +169,13 @@ struct DateRidgePage: View {
     @Environment(\.ski) private var ski
     @State private var visible: Set<Int64> = []
     @State private var heroGone = false
+    @State private var endSeen = false
 
     private enum Entry: Identifiable {
         case head(Int, DayScreen.Group)
-        case row(Int, DayScreen.Row)
-        var id: String { switch self { case .head(let i, _): return "h\(i)"; case .row(let i, _): return "r\(i)" } }
+        /// The last: no line leads from it to the next row (`DayScreen.ends`).
+        case row(Int, DayScreen.Row, ends: Bool)
+        var id: String { switch self { case .head(let i, _): return "h\(i)"; case .row(let i, _, _): return "r\(i)" } }
     }
 
     private var ramp: [UInt32] { ski.colors.dark ? DayPaint.night : DayPaint.day }
@@ -194,11 +191,11 @@ struct DateRidgePage: View {
                         hero.onAppear { heroGone = false }.onDisappear { heroGone = true }
                         if let n = d.numbers { WhereBar(w: n.spent, ramp: ramp) }
                         ForEach(entries) { e in entry(e) }
-                        RecordingsOfDay(d: d, armed: qaArmed, onDelete: onDelete).id("end")
+                        RecordingsOfDay(d: d, armed: qaArmed, onDelete: onDelete).id("end").onAppear { endSeen = true }
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40).frame(maxWidth: 560)
                 }
-                .onAppear { qaScroll(rows, proxy) }
+                .task { await qaScroll(rows, proxy) }
                 .overlay(alignment: .top) {
                     if heroGone, !d.pieces.isEmpty {
                         DateStrip(d: d, ramp: ramp, window: TL.window(visible: Array(visible), next: next(times), t0: d.paint.t0, t1: d.paint.t1)) { t in
@@ -218,23 +215,24 @@ struct DateRidgePage: View {
     }
 
     private var entries: [Entry] {
+        let all = groups.flatMap(\.rows)
         var out: [Entry] = [], i = 0
         for (g, x) in groups.enumerated() {
             out.append(.head(g, x))
-            for r in x.rows { out.append(.row(i, r)); i += 1 }
+            for r in x.rows { out.append(.row(i, r, ends: DayScreen.ends(all, i))); i += 1 }
         }
         return out
     }
 
-    private func qaScroll(_ rows: [DayScreen.Row], _ proxy: ScrollViewProxy) {
+    private func qaScroll(_ rows: [DayScreen.Row], _ proxy: ScrollViewProxy) async {
         let to: (String, UnitPoint)?
         switch qaAt {
-        case "seam": to = rows.firstIndex { if case .seam = $0 { return true }; return false }.map { ("r\($0)", .center) }
+        case "seam": to = rows.indices.first { DayScreen.ends(rows, $0) }.map { ("r\($0)", .center) }
         case "midnight": to = groups.firstIndex { $0.date != nil }.map { ("h\($0)", .center) }
         case "end": to = ("end", .bottom)
         default: to = nil
         }
-        if let to { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(to.0, anchor: to.1) } }
+        if let to { await QaScroll.go(proxy, to.0, to.1, until: { qaAt != "end" || endSeen }) }
     }
 
     /// The time of the first row after the last one on screen (the strip's window ends there).
@@ -255,14 +253,15 @@ struct DateRidgePage: View {
         switch e {
         case .head(_, let g):
             if let date = g.date { DateHead(date: date, descents: g.descents) } else { ChapterHead(title: g.part == 0 ? S.appDayMorning : S.appDayNoon, descents: g.descents) }
-        case .row(_, let r):
-            row(r).onAppear { visible.insert(r.t) }.onDisappear { visible.remove(r.t) }
+        case .row(_, let r, let ends):
+            row(r).environment(\.tlLine, !ends).padding(.bottom, ends ? 12 : 0).onAppear { visible.insert(r.t) }.onDisappear { visible.remove(r.t) }
         }
     }
 
     @ViewBuilder private func row(_ r: DayScreen.Row) -> some View {
         switch r {
-        case .seam(let s): SeamRowView(s: s)
+        case .cut(let c): CutRowView(r: c)
+        case .blank(let b): BlankRowView(r: b)
         case .unread(let u): UnreadRowView(u: u)
         case .own(let rec, let x): own(rec, x, r.at)
         }
@@ -297,7 +296,7 @@ extension DateDay.Part {
 }
 
 /// The head of the rows after midnight (DD62): their date, as the list writes it.
-private struct DateHead: View {
+struct DateHead: View {
     let date: String, descents: Int
     @Environment(\.ski) private var ski
     var body: some View {
@@ -309,33 +308,46 @@ private struct DateHead: View {
     }
 }
 
-/// Nothing was recorded here (DD58, DD54): its length, its hours, and when the recording before it was cut.
-private struct SeamRowView: View {
-    let s: DayScreen.Seam
+/// The recording before the gap was cut (DD54): its tag alone.
+private struct CutRowView: View {
+    let r: DayScreen.Cut
     @Environment(\.ski) private var ski
     var body: some View {
-        let c = ski.colors
-        TimelineLine(time: s.at, node: .off, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
-            GudiText(S.appDayUnrec(t: DateWords.length(s.minutes)), 15, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
-            GudiText(DateWords.ltr(s.at + "\u{2013}" + s.to), 13).foregroundStyle(c.muted)
-            if s.cut {
-                GudiText(S.appMdCut(time: s.at), 11.5, 700).foregroundStyle(c.red).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(c.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.top, 4)
-            }
+        let c = ski.colors, cut = Color(rgb: c.dark ? 0xFFB454 : 0xB45F06) // amber, as Android's
+        TimelineLine(time: r.at, node: .off, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
+            GudiText(S.appMdCut(time: r.at), 11.5, 700).foregroundStyle(cut).padding(.horizontal, 8).padding(.vertical, 2)
+                .background(cut.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.top, 4)
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// A recording that is not analysed (DD65): "processing", or only its hours when that failed or it is being recorded now.
+/// A recording in the gap with nothing to show (DD67): why, in the words of "Other recordings", and its hours. Not a button.
+private struct BlankRowView: View {
+    let r: DayScreen.Blank
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        TimelineLine(time: r.at, node: .off, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
+            GudiText(r.why == .noLocation ? S.appMdLocNone : S.appMdRecNone, 15, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
+            GudiText(DateWords.ltr(r.at + (r.to.map { "\u{2013}" + $0 } ?? "")), 13).foregroundStyle(c.muted)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A recording that is not analysed (DD65, DD67): "processing", or only its hours when that failed or it is being recorded now.
 private struct UnreadRowView: View {
     let u: DayScreen.Unread
     @Environment(\.ski) private var ski
     var body: some View {
-        let c = ski.colors, waits = u.rec.state == .pending
-        TimelineLine(time: u.at, node: .wait, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
+        let c = ski.colors, waits = u.rec.state == .pending, failed = u.rec.state == .failed
+        let hours = DateWords.ltr(u.at + (u.to.map { "\u{2013}" + $0 } ?? ""))
+        TimelineLine(time: u.at, node: failed ? .off : .wait, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
             if waits { GudiText(S.appDayLoading, 15, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true) }
-            GudiText(DateWords.ltr(u.at + (u.to.map { "\u{2013}" + $0 } ?? "")), 13).foregroundStyle(c.muted).padding(.top, waits ? 0 : 4)
+            if failed { GudiText(hours, 15, 700).foregroundStyle(c.ink) } else {
+                GudiText(hours, 13).foregroundStyle(c.muted).padding(.top, waits ? 0 : 4)
+            }
         }
         .accessibilityElement(children: .combine)
     }

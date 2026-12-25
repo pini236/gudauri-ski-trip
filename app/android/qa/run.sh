@@ -2550,19 +2550,23 @@ def put(name, case, when, cut=False):
     if cut: lines = [o for o in lines if o.get('ev') != 'stop']  # no closing line, and its own name: it is put on the phone later
     open(os.path.join(out, ('cut-%d.jsonl' if cut else 'day-%d.jsonl') % to), 'w').write('\n'.join(json.dumps(o, separators=(',', ':')) for o in lines) + '\n'); ids[name] = to
 put('two_a', 'full_day', '2027-01-11T09:30'); put('two_b', 'queue_and_hut', '2027-01-11T13:33')
+put('blank', 'lift_basic', '2027-01-11T13:02')  # no descents, between the two of that date (DD67)
+none = int(datetime.datetime.fromisoformat('2027-01-11T13:16').replace(tzinfo=tz).timestamp() * 1000)  # and one that never received a location
+open(os.path.join(out, 'day-%d.jsonl' % none), 'w').write('{"v":1,"tz":"Asia/Tbilisi","resort":"gudauri","device":"synthetic","start":%d,"mode":"day"}\n{"ev":"stop","t":%d,"reason":"user"}\n' % (none, none + 10 * 60000))
+put('alone', 'queue_and_hut', '2027-01-08T23:40')
 put('mid_a', 'run_short_stop', '2027-01-12T16:30'); put('mid_b', 'shared_tatra', '2027-01-12T23:52')
 put('del_a', 'run_single', '2027-01-13T09:12', cut=True); put('del_b', 'full_day', '2027-01-13T10:30'); put('del_c', 'queue_and_hut', '2027-01-13T17:30')
 for i in range(6): put('six_%d' % i, 'full_day', '2027-01-09T%02d:00' % (3 + 3 * i + i // 2))
 open(os.path.join(out, 'ids'), 'w').write(''.join('%s=%d\n' % x for x in ids.items()))
 PYTHON
-  local two_a two_b mid_a mid_b del_a del_b del_c six_0; . "$tmpd/ids"
+  local two_a two_b alone mid_a mid_b del_a del_b del_c six_0; . "$tmpd/ids"
   adb shell run-as "$PKG" mkdir -p files/dayrec
   for f in "$tmpd"/day-*.jsonl; do
     adb push "$f" "/data/local/tmp/$(basename "$f")" > /dev/null
     adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "day of a date: a synthetic recording was not copied"
     adb shell rm -f "/data/local/tmp/$(basename "$f")"
   done
-  by_date_on 4 || { qa "--es qa.dayrec wipe"; rm -rf "$tmpd"; return 0; } # nothing below can work without it
+  by_date_on 5 || { qa "--es qa.dayrec wipe"; rm -rf "$tmpd"; return 0; } # nothing below can work without it
   # DD65: held after the first recording, then let go
   qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"
   waitlog "redesign live day drawn" 120 || fail "day of a date: the first recording was not drawn while the second waits"; sleep 2; shot redesign-date-wait
@@ -2570,13 +2574,17 @@ PYTHON
   sleep 1; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-wait-rows; qa "--es qa.redesign ridge:end"; sleep 2; shot redesign-date-wait-end
   mark; qa "--es qa.redesign ridge:off"; qa "--es qa.redesign date:go"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: the second recording did not fill in"
   sleep 4; shot redesign-date-day
-  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 1 " 30 || fail "day of a date: no seam between the two recordings"; sleep 1; shot redesign-date-ridge
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 1 .* cut 0 nothing 2" 30 || fail "day of a date: not one seam and two rows that say why between the two recordings"; sleep 1; shot redesign-date-ridge
   mark; qa "--es qa.redesign ridge:seam"; waitlog "redesign day ridge seam" 15; sleep 1; shot redesign-date-seam
   mark; qa "--es qa.redesign ridge:end"; waitlog "redesign place date recording 1 rest" 15; sleep 1; shot redesign-date-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
   # DD62
   mark; qa "--es qa.tab days/$mid_a"; waitlog "redesign date day 2027-01-12 ok,ok" 120 || fail "day of a date: the date that crosses midnight did not open"
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; qa "--es qa.redesign ridge:midnight"; sleep 2; shot redesign-date-midnight
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  # one recording over midnight: its own page, and what came after midnight last, under its date
+  mark; qa "--es qa.tab days/$alone"; waitlog "redesign live day drawn" 90 || fail "day of a date: the recording that crosses midnight did not open"
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:midnight"; waitlog "redesign day ridge midnight 1" 15 || fail "day of a date: no head with the date on the page of one recording over midnight"; sleep 1; shot redesign-date-one-midnight
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
   # English, left to right
   adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
@@ -2590,7 +2598,7 @@ PYTHON
   adb push "$tmpd/cut-$del_a.jsonl" "/data/local/tmp/day-$del_a.jsonl" > /dev/null
   adb shell run-as "$PKG" cp "/data/local/tmp/day-$del_a.jsonl" files/dayrec/ || fail "day of a date: the cut recording was not copied"; adb shell rm -f "/data/local/tmp/day-$del_a.jsonl"
   mark; qa "--es qa.mode night --es qa.tab days/$del_a"; waitlog "redesign date day 2027-01-13 ok,ok,ok" 120 || fail "day of a date: the date with three did not open"; sleep 3; shot redesign-date-night
-  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-three
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* cut 1 " 30 || fail "day of a date: no tag where the first recording was cut"; sleep 1; shot redesign-date-three; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-cut
   local at
   day_place() { tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | sed -n "s/.*redesign place $1 \([0-9]*\) \([0-9]*\).*/\1 \2/p" | tail -1; }
   mark; qa "--es qa.redesign ridge:end"; waitlog "redesign place date recording 1 rest" 15 || fail "day of a date: no delete in the day's recordings"; sleep 2; at=$(day_place "date recording 1 rest")
@@ -2609,13 +2617,13 @@ PYTHON
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 2 " 30 || fail "day of a date: not two seams between six that overlap in pairs"; sleep 1; shot redesign-date-six-ridge; memlog "day of a date: six ridge"
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 3; memlog "day of a date: six closed"
   adb shell settings put system font_scale 2.0; sleep 3
-  by_date_on 4 || true; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2
+  by_date_on 5 || true; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-x2-ridge
   qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-x2-seam; qa "--es qa.redesign ridge:end"; sleep 2; shot redesign-date-x2-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; adb shell settings put system font_scale 1.0; sleep 3
   # what is left of the three, but one: its own page, with its own delete
   adb shell run-as "$PKG" rm "files/dayrec/day-$del_a.jsonl"
-  by_date_on 4 || true; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
+  by_date_on 5 || true; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
   mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:end"; waitlog "redesign place one recording rest" 15 || fail "day of a date: no delete on the page of one recording"; sleep 1; shot redesign-date-one-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
   by_date_off; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"

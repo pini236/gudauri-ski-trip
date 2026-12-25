@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The reference rules of the day screen over several recordings of one date (design/handoff/2026-12-24-days-by-date/README.md,
-"The day screen", boards DD50 to DD65; architect follow-up 11, conditions 2 to 4).
+"The day screen", boards DD50 to DD67; architect follow-up 11, conditions 2 to 4, and follow-up 21).
 
     python3 tools/dayrec/dayscreen.py --write    rewrites tools/fixtures/day-screen.json
 
@@ -23,12 +23,17 @@ Out, the screen:
 4. rows: each recording's own rows first, exactly as today's timeline makes them for it alone (rows_of below, a port of
    DayTimelineRules.rows): so a queue, a break or a hole never sees another recording. Then all by time, equal times by recording.
    Not analysed: one row, `pending` | `failed` | `running`, with its hours (running: only when it began).
-   seam: a row of its own kind between the end of what came before (the latest end so far) and the next recording's beginning,
-   when they are at least a minute apart. min: whole minutes, half up (shown as h:mm from 60). cut: the recording that ended there had no closing line.
-   hidden: a recording that the day does not show (no descent, outside Gudauri, no reading) lies there, even in part, so "not
-   recorded" is not true of all of it (board DD67; the apps say nothing else for it until it is approved).
+   Time with no recording has NO row (Pini, 25.12.2026). A gap is the time between the end of what came before (the latest end
+   so far) and the next recording's beginning, at least a minute. Two kinds of row can come from it:
+   cut: at the gap's beginning, when the recording that ended there had no closing line; only its tag, "cut off at" (DD54).
+   unrec: a recording that lies in the gap, even in part, and has nothing to show (DD67): at its own start, with its hours (to: null
+   when no end is known) and why: `no_location` (it never received one: app.md_loc_none) or `no_descents` (app.md_rec_none). One
+   row each. A recording outside Gudauri WITH descents worked, so it has no row, and neither has one that lies before the first or
+   after the last recording of the day. A failed one is of the day and always has its row (`failed`: no reason, only hours).
 5. heads: `morning` before 12:00 and `noon` from 12:00 on the day's date; before the first row of a later date a head with that
    date, and no morning or noon after it. A head comes when it changes; its count is the descents under it.
+   `alone` in the fixture: the same heads on the page of ONE recording, so what came after midnight is last there too, not under
+   "morning" at the top (Pini, 25.12.2026). One that does not cross midnight has the page it had: its morning, then its noon.
 6. chart, recorded time only: `block` (recordings that touch, overlap or are less than a minute apart are one block) and `seam`
    between two blocks. Only analysed recordings are on it. min: the seam's minutes; null when a recording that is not analysed
    lies there (its time was recorded, so no length is said).
@@ -70,10 +75,17 @@ def in_day(recs):
     return [r for r in sorted(recs, key=lambda r: (r['start'], r['id'])) if r['state'] != 'ok' or days.counts(r)]
 
 
-def hidden(recs, a, b):
-    """Whether a recording that is not in the day lies, even in part, between two times."""
-    mine = {r['id'] for r in in_day(recs)}
-    return any(r['id'] not in mine and span(r)[0] < b and span(r)[1] > a for r in recs)
+def why(recs, a, b):
+    """The recordings with nothing to show that lie, even in part, between two times: (its start, its end or None, it, the reason)."""
+    out = []
+    for r in sorted(recs, key=lambda r: (r['start'], r['id'])):
+        if not days.hidden(r) or (r['first'] is not None and r['descents'] > 0):
+            continue
+        x = span(r)[0]
+        y = r['end'] if r['end'] is not None else r.get('stop_at')
+        if x < b and (x if y is None else y) > a:
+            out.append((x, y, r, 'no_location' if r['first'] is None else 'no_descents'))
+    return out
 
 
 def rows_of(res):
@@ -140,15 +152,19 @@ def numbers(ok, results):
 
 
 def rows(date, rs, results, nums, recs):
-    out, before = [], None  # before: the recording with the latest end so far
+    out, before, said = [], None, set()  # before: the recording with the latest end so far
     for k, r in enumerate(rs):
         a, b = span(r)
         if before is not None:
             e = span(before)[1]
             if a - e >= MIN:
-                out.append((e, k, {'kind': 'seam', 't': e, 'at': hm(e, before['tz']), 'to': hm(a, r['tz']), 'min': half_up((a - e) / MIN),
-                                   'cut': before['cut_at'] is not None and before['state'] != 'running',
-                                   'hidden': hidden(recs, e, a), 'tz': before['tz']}))
+                if before['cut_at'] is not None and before['state'] != 'running':
+                    out.append((e, k, {'kind': 'cut', 't': e, 'at': hm(e, before['tz']), 'tz': before['tz']}))
+                for x, y, h, reason in why(recs, e, a):
+                    if h['id'] not in said:
+                        said.add(h['id'])
+                        out.append((x, k, {'kind': 'unrec', 'id': h['id'], 'reason': reason, 't': x, 'at': hm(x, h['tz']),
+                                           'to': None if y is None else hm(y, h['tz']), 'tz': h['tz']}))
         if r['state'] in NOT_ANALYSED:
             out.append((a, k, {'kind': r['state'], 'id': r['id'], 't': a, 'at': hm(a, r['tz']),
                                'to': None if r['state'] == 'running' or r['end'] is None else hm(b, r['tz']), 'tz': r['tz']}))
@@ -161,7 +177,7 @@ def rows(date, rs, results, nums, recs):
                 out.append((x['t'], k, x))
         if before is None or b > span(before)[1]:
             before = r
-    # by time; at one time the earlier recording's rows, then the seam (added first of the next one's), then the next one's
+    # by time; at one time the earlier recording's rows, then the gap's (added first of the next one's), then the next one's
     out = [x for _, _, x in sorted(out, key=lambda e: (e[0], e[1]))]
     done, head = [], None
     for x in out:
@@ -290,6 +306,11 @@ def own(id, start, end, segs=(), gaps=(), **kw):
     return r, res
 
 
+def nowhere(id, start, stop):
+    """A closed recording that never received a location (stop None: no closing time in its log)."""
+    return dict(rec(id, start, None, inside=False), stop_at=at(stop) if stop else None), None
+
+
 def queue(a, b):
     return stop('queue', a, b)
 
@@ -348,6 +369,32 @@ OWN = [  # groups that days-by-date.json does not have; test_dayscreen.py checks
         own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T10:20', D + '1T10:40', []), own('c', D + '1T11:30', D + '1T12:30', RIDE)], ['b']),
     ('a recording outside Gudauri that lies in the gap only in part', [
         own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T09:30', D + '1T10:20', RIDE, inside=False), own('c', D + '1T11:30', D + '1T12:30', RIDE)], []),
+    ('a recording that received no location inside the gap', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), nowhere('b', D + '1T10:20', D + '1T10:45'), own('c', D + '1T11:30', D + '1T12:30', RIDE)], ['c']),
+    ('no location, and its end is not known: only when it began', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), nowhere('b', D + '1T10:20', None), own('c', D + '1T11:30', D + '1T12:30', RIDE)], []),
+    ('outside Gudauri inside the gap: with descents no row, without them a row', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T10:10', D + '1T10:40', RIDE, inside=False), own('c', D + '1T10:50', D + '1T11:10', [], inside=False),
+        own('d', D + '1T11:30', D + '1T12:30', RIDE)], []),
+    ('before the first and after the last there is no row', [
+        own('a', D + '1T08:00', D + '1T08:20', []), own('b', D + '1T09:00', D + '1T10:00', RIDE), own('c', D + '1T11:30', D + '1T12:30', RIDE), nowhere('d', D + '1T13:00', D + '1T13:05')], []),
+    ('the first was cut, and two in the gap have nothing to show: the tag and two rows', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE, cut=True), own('b', D + '1T10:05', D + '1T10:15', [], cut=True), nowhere('c', D + '1T10:20', D + '1T10:30'),
+        own('d', D + '1T11:30', D + '1T12:30', RIDE)], ['a']),
+    ('the first was cut, and one with no descents had begun before it ended', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE, cut=True), own('b', D + '1T09:50', D + '1T10:10', []), own('c', D + '1T11:30', D + '1T12:30', RIDE)], []),
+    ('one that failed, was cut, and has no descents after it: hours, the tag, the reason', [
+        own('a', D + '1T09:00', D + '1T10:00', RIDE), own('b', D + '1T10:20', D + '1T10:40', state='failed', cut=True), own('c', D + '1T10:50', D + '1T11:00', []),
+        own('d', D + '1T11:30', D + '1T12:30', RIDE)], []),
+]
+ALONE = [  # one recording: the heads of its own page
+    ('it does not cross midnight: morning, then noon', own('a', D + '1T11:30', D + '1T12:40', RIDE + [(lift, 32, 38), (down, 40, 47, 52.0)])),
+    ('from the evening past midnight: what came after is last, under its date', own('a', D + '2T23:40', D + '3T00:35', RIDE + [(lift, 32, 38), (down, 41, 48, 52.0)])),
+    ('from the morning past midnight: morning, noon, the date', own('a', D + '2T11:30', D + '3T01:00', RIDE + [(lift, 60, 66), (down, 70, 77), (lift, 760, 766), (down, 770, 777, 52.0)])),
+    ('it began after midnight: the new day, in its morning', own('a', D + '3T00:12', D + '3T01:00', RIDE)),
+    ('it began before midnight and every row is after it: the date only', own('a', D + '2T23:58', D + '3T00:40', [(lift, 5, 12), (down, 14, 21)])),
+    ('left on until the next noon: one head for the new date', own('a', D + '2T22:00', D + '3T12:30', RIDE + [(lift, 600, 607), (down, 610, 617), (lift, 850, 856), (down, 860, 867)])),
+    ("a header of another zone: its own midnight", own('a', D + '2T23:40', D + '3T00:35', RIDE + [(lift, 32, 38), (down, 41, 48, 52.0)], tz='Asia/Jerusalem')),
 ]
 
 
@@ -367,6 +414,12 @@ def case(name, recs, results, delete, group=None):
     return {'name': name, 'group': group, 'recordings': recs, 'results': results, 'screen': screen(recs, results), 'delete': delete, 'after': after}
 
 
+def alone(name, pair):
+    r, res = pair
+    return {'name': name, 'recording': r, 'result': res,
+            'rows': rows(day_of(r['start'], r['tz']), [r], {r['id']: res}, numbers([r], {r['id']: res}), [r])}
+
+
 def fixture():
     cases = [case(n, *shared(n, d), [], {'case': n, 'date': d}) for n, d in SHARED]
     cases += [case(n, [r for r, _ in xs], {r['id']: s for r, s in xs if s}, dl) for n, xs, dl in OWN]
@@ -375,9 +428,10 @@ def fixture():
         'about': 'The day screen over the recordings of one date (step B). Written by tools/dayrec/dayscreen.py --write; the rules and the '
                  'fields are in its head. All synthetic. group: the case and the date of days-by-date.json that the recordings are of (null: it '
                  'has no such group). results: the analysis result by id, only the fields the screen reads. screen: what is shown; after: the '
-                 'same after each delete. page `one` is today\'s screen of that recording. Metres and seconds to 0.05, x to 0.05.',
+                 'same after each delete. page `one` is today\'s screen of that recording; alone: only the heads and rows of such a page. Metres and seconds to 0.05, x to 0.05.',
         'tol': 0.05,
         'cases': cases,
+        'alone': [alone(n, x) for n, x in ALONE],
     }
 
 

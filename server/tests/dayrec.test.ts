@@ -38,7 +38,7 @@ async function call(u: string, action: string, body: Record<string, unknown> = {
 
 const summary = () => structuredClone(fixture.cases[0].summary);
 const put = (rec: string, extra: Record<string, unknown> = {}) => ({
-  rec_id: rec, day: "2027-01-11", platform: "android", app_version: "0.1.1", summary: summary(), ...extra,
+  rec_id: rec, day: "2027-01-11", platform: "android", app_version: "0.1.1", summary: summary(), disclosure: 1, ...extra,
 });
 const id = () => crypto.randomUUID();
 const rows = async (u: string) => (await sql`select count(*)::int as n from public.dayrec_days where user_id = ${u}`)[0].n;
@@ -105,6 +105,32 @@ test("every case of the shared fixture: taken, or bad_shape and nothing written"
     for (const none of [undefined, null, "x", [], 1]) {
       eq((await call(u, "dayrec_day_put", put(id(), { summary: none }), 400)).error, "bad_shape", `summary ${none}`);
     }
+  }));
+
+test("disclosure: every case of the shared fixture, for a checkpoint and for the end; a refusal changes nothing", () =>
+  withFlag(async () => {
+    for (const end of ["running", "user"]) {
+      for (const c of fixture.disclosures) {
+        const u = await user(), what = `${end}, ${c.name}`;
+        const body: Record<string, unknown> = put(id(), at(end));
+        if ("disclosure" in c) body.disclosure = c.disclosure;
+        else delete body.disclosure;
+        if (c.ok) {
+          await call(u, "dayrec_day_put", body);
+          eq([await rows(u), await putsToday(u)], [1, 1], what);
+        } else {
+          eq((await call(u, "dayrec_day_put", body, 400)).error, "bad_shape", what);
+          eq([await rows(u), await counted(u), await putsToday(u)], [0, 0, 0], what);
+        }
+      }
+    }
+    // An old build's send does not touch what is stored, and a disclosure inside the summary does not count.
+    const u = await user(), rec = id();
+    await call(u, "dayrec_day_put", put(rec, at("user", 1)));
+    await call(u, "dayrec_day_put", put(rec, { ...at("user", 2), disclosure: undefined }), 400);
+    const inside = { ...summary(), disclosure: 1 };
+    await call(u, "dayrec_day_put", put(rec, { summary: inside }), 400);
+    eq([await stored(rec), await putsToday(u)], [["user", 1], 1], "unchanged");
   }));
 
 // The apps' mapping fixture (result in, summary out; the Android session owns it): whatever an app builds, we take.

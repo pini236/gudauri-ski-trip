@@ -22,7 +22,7 @@ struct RecordsData: @unchecked Sendable {
         var stats: [String: Double] = [:]
         if let s = r.stats { stats = ["drop_m": s.dropM, "ski_dist_m": s.skiDistM, "descents": Double(s.descents)]; if let m = s.maxKmh { stats["max_kmh"] = m } }
         let descents = r.segments.filter { $0.type == "descent" }.map { s in
-            Records.Descent(t0: s.t0, t1: s.t1, distM: s.distM ?? 0, runs: (s.legs ?? []).filter { $0.kind == "run" }.flatMap(\.runs))
+            Records.Descent(t0: s.t0, t1: s.t1, distM: s.distM ?? 0, runs: (s.legs ?? []).filter { $0.kind == "run" }.flatMap(\.runs), gap: s.gap == true)
         }
         var items: [Records.Item] = []
         if let d = try? Data(contentsOf: MomentsStore.momentsURL(dir, e.start)), let m = try? JSONDecoder().decode(DayRec.Moments.self, from: d) {
@@ -40,34 +40,43 @@ struct RecordsData: @unchecked Sendable {
     }
 
     /// The rows, and for each the window, bars or profile its tile draws. The example day never counts.
-    static func make(night: Bool, terrainURL: URL?) async -> RecordsData {
-        let dir = await DayRecorder.folder
+    static func make(night: Bool, terrainURL: URL?, running: Int64? = nil) async -> RecordsData {
+        let on = DaysByDate.on
+        // the recordings' folder; the screenshots' own one when they ask for the list by date
+        let dir = await DaysByDate.source()
         let entries = (try? DayStore(dir: dir))?.days() ?? []
-        var days: [Records.SavedDay] = [], analyses: [String: (URL, DayRec.Analysis)] = [:]
+        var days: [Records.SavedDay] = [], analyses: [String: (URL, DayRec.Analysis)] = [:], recs: [DaysByDate.Rec] = []
         for e in entries {
             guard let r = await DayEngine.shared.final(e, dir: dir) else { continue }
             days.append(saved(e, r, dir: dir)); analyses[String(e.start)] = (e.url, r)
+            if on { recs.append(DaysByDate.light(e, r, running: e.start == running)) }
         }
         let best = MomentsStore.history(dir)?.best ?? [:]
-        let rows = Records.rows(best: best, days: days)
+        let rows = on ? Records.byDate(best: best, recs: recs, days: days) : Records.rows(best: best, days: days)
         let m = await PaintedMountain.load(night: night, terrainURL: terrainURL)
         let terrain = terrainURL.flatMap { try? Data(contentsOf: $0) }.flatMap { try? Terrain.parse($0) }
         var tiles: [String: RecordTileData] = [:]
         for r in rows {
-            guard let day = r.day, let (url, an) = analyses[day.id] else { continue }
-            let paint = await Task.detached { WinData.paint(journal: url, segments: an.segments) }.value
+            guard let day = r.day, let one = analyses[day.id] else { continue }
+            // a date (D9): the lines and the descents of all its recordings
+            let ofDate = r.date?.recs.compactMap { analyses[$0.id] } ?? []
+            let parts = ofDate.isEmpty ? [one] : ofDate
+            var lines: [DayPaint.Line] = []
+            for (url, an) in parts { lines += await Task.detached { WinData.paint(journal: url, segments: an.segments) }.value.lines }
             // the lines the drawing is about: the descent of the record, or the whole day
-            var about = paint.lines
+            var about = lines
             if (r.what == "max_kmh" || r.what == "longest_m"), let t = r.atT,
-               let hit = paint.lines.first(where: { l in l.t.first.map { t >= $0 - 1000 } == true && l.t.last.map { t <= $0 + 1000 } == true }) { about = [hit] }
+               let hit = lines.first(where: { l in l.t.first.map { t >= $0 - 1000 } == true && l.t.last.map { t <= $0 + 1000 } == true }) { about = [hit] }
             var tile = RecordTileData()
             if let m {
                 var pin: (x: Float, y: Float)?
                 if let a = r.at { pin = (Float(Geo.x(a.lon)), Float(Geo.y(a.lat))) }
                 tile.win = WinData.make(m, day: DayPaint.Day(lines: about, lifts: []), pin: pin)
             }
-            if r.what == "descents" { tile.bars = MyDaysRules.descentBars(an.segments.filter { $0.type == "descent" }.map { $0.dropM ?? 0 }) }
-            if r.what == "drop_m", let terrain, let j = (try? Data(contentsOf: url)).flatMap(DayJournal.read) {
+            if r.what == "descents" { tile.bars = MyDaysRules.descentBars(parts.flatMap { $0.1.segments }.filter { $0.type == "descent" }.map { $0.dropM ?? 0 }) }
+            // one recording's ground, the biggest of the date: two are never drawn as one line
+            if r.what == "drop_m", let terrain, let big = parts.max(by: { ($0.1.stats?.dropM ?? 0) < ($1.1.stats?.dropM ?? 0) }),
+               let j = (try? Data(contentsOf: big.0)).flatMap(DayJournal.read) {
                 let pts = j.points, step = max(pts.count / 64, 1)
                 tile.profile = (0..<min(64, pts.count / step)).map { i in
                     let p = pts[i * step]; return Float(terrain.elev(Geo.x(p.lon), Geo.y(p.lat)))
@@ -121,7 +130,11 @@ struct RecordsPage: View {
                     let tile = { (what: String) -> RecordTile in
                         let r = data.rows.first { $0.what == what } ?? Records.Row(what: what)
                         return RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == nil,
-                                          runName: shown, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
+                                          runName: shown, date: dateOf(r)) {
+                            guard let d = r.day else { return }
+                            Fx.shared.tick(0.3)
+                            if let c = r.date { DaysByDate.open(c) { onOpenDay($0.id) } } else { onOpenDay(d.id) }
+                        }
                     }
                     // large text: one tile per row, so a name and its unit are never cut
                     VStack(spacing: 10) {
@@ -350,6 +363,6 @@ struct RecordsLoader: View {
 
     var body: some View {
         RecordsPage(data: data ?? RecordsData(), loading: data == nil, onOpenDay: onOpenDay, onRecord: onRecord, onBack: onBack)
-            .task(id: ski.colors.dark) { data = await RecordsData.make(night: ski.colors.dark, terrainURL: model.terrainURL) }
+            .task(id: ski.colors.dark) { data = await RecordsData.make(night: ski.colors.dark, terrainURL: model.terrainURL, running: DaysByDate.running(model)) }
     }
 }

@@ -33,6 +33,9 @@ internal object MyDaysRules {
         return Frame(k, ox, oy)
     }
 
+    /** "Delete everything" is offered only with a list ([shown] cards, null while it loads), and never while a day is being recorded. */
+    fun deletesAll(shown: Int?, recording: Boolean) = shown != null && shown > 0 && !recording
+
     /** The speed strip of a day: the bands (0 to 4) of the descents in time order, nothing between them (no lifts). */
     fun strip(lines: List<DayPaint.Line>): IntArray = lines.sortedBy { it.t.firstOrNull() ?: 0L }.flatMap { it.band.toList() }.toIntArray()
 

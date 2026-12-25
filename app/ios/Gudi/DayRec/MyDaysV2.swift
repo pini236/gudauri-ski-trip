@@ -41,6 +41,7 @@ struct MyDaysList: View {
     /// The list by date (`DaysByDate`), in place of `trip` and `days`; nil: a card per recording, as before.
     var dates: DatesShown?
     var onDate: (DaysByDate.DateCard) -> Void = { _ in }
+    var onOthers: () -> Void = {}
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
 
@@ -67,6 +68,8 @@ struct MyDaysList: View {
                     if let dates { ForEach(dates.cards) { d in DateCardView(d: d, windows: windows) { onDate(d) } } }
                     ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
                 }
+                // one entry for everything that is not a ski day (DD2, DD16); none when there is nothing in it
+                if let n = dates?.others.count, n > 0 { OthersEntry(count: n, action: onOthers) }
                 sample
             }
             .padding(16).frame(maxWidth: 520)

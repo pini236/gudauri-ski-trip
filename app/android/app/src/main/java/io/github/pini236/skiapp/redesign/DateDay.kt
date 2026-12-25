@@ -20,7 +20,7 @@ import java.time.ZoneId
  * never shared; [ready] says whether they can be shown at all. [rules]: the moments' numbers (dayrec-params.json, `moments`);
  * null: no story.
  */
-internal class DateDay(val date: String, all: List<Part>, private val rules: JSONObject? = null) {
+internal class DateDay(val date: String, private val all: List<Part>, private val rules: JSONObject? = null) {
     /** One recording, read alone, by the same steps as its own page. [segs], [day], [paint] and [elev] only when it is analysed; [story], its saved moments. */
     class Part(val file: File, val rec: DaysByDate.Rec, val result: JSONObject? = null, val day: DayModel.Day? = null, val paint: DayPaint.Day = NONE, val elev: FloatArray = FloatArray(0), val story: StoryData? = null) {
         val segs: List<JSONObject> = result?.let(DayScreen::segsOf).orEmpty()
@@ -72,9 +72,9 @@ internal class DateDay(val date: String, all: List<Part>, private val rules: JSO
     private fun tz(t: Long): String? = (recs.firstOrNull { t in DayScreen.span(it) } ?: recs.lastOrNull { DayScreen.span(it).first <= t } ?: recs.first()).tz
 
     fun part(id: String) = parts.first { it.rec.id == id }
-    fun without(id: String) = DateDay(date, parts.filter { it.rec.id != id }, rules)
+    fun without(id: String) = DateDay(date, all.filter { it.rec.id != id }, rules)
 
-    fun rows(runs: Runs?, places: List<Place>): List<DayScreen.Group> = DayScreen.rows(recs) { r ->
+    fun rows(runs: Runs?, places: List<Place>): List<DayScreen.Group> = DayScreen.rows(all.map { it.rec }) { r ->
         val p = part(r.id)
         dayRows(p.day!!, p.segs, p.paint, runs, places, if (r.id == numbers?.maxId) numbers?.maxAt else null)
     }

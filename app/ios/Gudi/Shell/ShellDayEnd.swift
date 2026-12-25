@@ -6,7 +6,11 @@ import GudiDomain
 /// descent inside the resort (the shared `min_descent_drop_m` rule through `KeepRules`) stays in the store like any other day, and the
 /// end sheet says no skiing was recorded. A day with a descent is left as it is.
 enum ShellDayEnd {
-    struct NoDescent: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool }
+    struct NoDescent: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool
+        /// By date (part A2): the recording, for its delete, and its numbers when it was outside Gudauri with descents.
+        var start: Int64 = 0
+        var away: OtherEnd.Away? = nil
+    }
 
     /// The finished one-descent measurement (the run-done card): the numbers of its last descent.
     struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int, why: RunStopReason?
@@ -32,7 +36,9 @@ enum ShellDayEnd {
     @MainActor static func settle(oneDescent: Bool = false, autoReason: String? = nil, now: Date = Date()) async -> End? {
         guard let e = DayStore.latest(), let a = await DayEngine.shared.final(e, dir: DayRecorder.folder),
               let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
-        let end = a.end ?? day.points.last?.t ?? e.start
+        // by date, what the list puts behind "Other recordings" is what gets the end screen that says so
+        let rec = DaysByDate.on ? DaysByDate.rec(e, day, a, running: false) : nil
+        let end = a.end ?? day.points.last?.t ?? rec?.stopAt ?? e.start
         guard KeepRules.fresh(endMs: end, nowMs: Int64(now.timeIntervalSince1970 * 1000)) else { return nil }
         let xs = day.points.map { Float(Geo.x($0.lon)) }, ys = day.points.map { Float(Geo.y($0.lat)) }
         let a0 = DayRec.IdleWatch.area
@@ -46,8 +52,10 @@ enum ShellDayEnd {
                                     avgKmh: Int((d.avgKmh ?? 0).rounded()), dropM: Int((d.dropM ?? 0).rounded()),
                                     why: stopReason(autoReason, after: d, in: a.segments), gapMinutes: DayRec.DayModel.gapMinutes(d)))
         }
+        if let rec, !DaysByDate.hidden(rec) { return nil }
         let start = a.start ?? e.start
-        return .noDescent(NoDescent(elapsed: DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
-                       located: !day.points.isEmpty, inResort: xs.indices.contains { DayRec.IdleWatch.inside(Double(xs[$0]), Double(ys[$0])) }))
+        return .noDescent(NoDescent(elapsed: DaysByDate.on ? DaysByDate.length(ms: end - start) : DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
+                       located: !day.points.isEmpty, inResort: xs.indices.contains { DayRec.IdleWatch.inside(Double(xs[$0]), Double(ys[$0])) },
+                       start: e.start, away: rec.flatMap { $0.descents > 0 ? OtherEnd.Away(descents: $0.descents, dropM: $0.dropM) : nil }))
     }
 }
