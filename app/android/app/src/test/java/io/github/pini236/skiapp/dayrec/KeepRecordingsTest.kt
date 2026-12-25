@@ -15,6 +15,7 @@ class KeepRecordingsTest {
         "redesign/DayList.kt" to 2, // swipe + second tap on delete; "delete everything", two taps
         "dayrec/ui/DaysScreen.kt" to 2, // the old screen: a day's delete and "delete everything", two taps
         "redesign/DayMountain.kt" to 1, // the empty day's "delete" button, two taps
+        "redesign/DateDayUi.kt" to 1, // by date: "Delete" of one recording at the end of its day or its page, two taps within 3 seconds (DD60, DD23)
         "MainActivity.kt" to 1, // qa.dayrec wipe: debuggable builds only
     )
 
