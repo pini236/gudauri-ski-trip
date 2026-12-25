@@ -67,6 +67,35 @@ final class DaysByDateTests: XCTestCase {
         }
     }
 
+    /// D9: the numbers "in a day" are of the biggest date.
+    func testEveryRecordsCase() throws {
+        let cases = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["records"])
+        XCTAssertGreaterThanOrEqual(cases.count, 10)
+        inEveryZone {
+            for c in cases {
+                let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec), best = c["best"] as! [String: Any], expect = c["expect"] as! [String: Any]
+                let saved = recs.filter { $0.state == .ok }.map { Records.SavedDay(id: $0.id, start: $0.start) }
+                let before = Records.order.map { what -> Records.Row in
+                    let old: Double? = best.keys.contains(what) ? (best[what] as? NSNumber)?.doubleValue : 7
+                    return Records.Row(what: what, value: old)
+                }
+                for (b, a) in zip(before, Records.byDate(before, recs: recs, days: saved)) {
+                    let at = "\(n) \(b.what)"
+                    guard let w = expect[b.what] as? [String: Any] else {
+                        XCTAssertEqual(a.value, 7, at); XCTAssertNil(a.date, at)   // a record of one descent: as it was
+                        continue
+                    }
+                    let value = (w["value"] as? NSNumber)?.doubleValue
+                    XCTAssertEqual(a.value == nil, value == nil, at)
+                    XCTAssertEqual(a.value ?? 0, value ?? 0, accuracy: 0.051, at)
+                    XCTAssertEqual(a.date?.date, w["date"] as? String, at)
+                    XCTAssertEqual(a.fresh, w["fresh"] as! Bool, at)
+                    XCTAssertEqual(a.day?.id, a.date?.recs.first { $0.state == .ok && $0.descents > 0 }?.id, at)
+                }
+            }
+        }
+    }
+
     private func check(_ got: [DaysByDate.DateCard], trip t: DaysByDate.Trip, _ c: [String: Any]) {
         let n = c["name"] as! String, want = RulesFixture.objs(c["dates"])
         XCTAssertEqual(got.map(\.date), want.map { $0["date"] as! String }, n)

@@ -34,3 +34,6 @@ bd-stop-none-he-night he night 0 shell:noride-none+bydate=list
 bd-stop-ru-ax2 ru day 0 shell:noride-in+bydate=list+text=ax2
 bd-stop-away-en-day en day 0 shell:noride-away+bydate=list
 bd-off-stop-he-day he day 0 shell:noride
+# D9: the records "in a day" are of a date (11.1 and its two recordings)
+bd-records-he-day he day 0 records+bydate=list
+bd-records-ru-day ru day 0 records+bydate=list

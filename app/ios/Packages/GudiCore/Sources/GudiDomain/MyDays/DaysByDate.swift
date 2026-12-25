@@ -181,7 +181,7 @@ public enum DaysByDate {
 
     /// For a count only: the result as it is given, and the journal only until its first reading in Gudauri (nothing of it is
     /// read when there is no descent to count).
-    static func light(_ e: DayStore.Entry, _ result: DayRec.Analysis?, running: Bool) -> Rec {
+    public static func light(_ e: DayStore.Entry, _ result: DayRec.Analysis?, running: Bool) -> Rec {
         guard !running, (result?.stats?.descents ?? 0) > 0, let data = try? Data(contentsOf: e.url, options: .mappedIfSafe) else {
             return make(e.start, nil, result, missing: .pending, running: running, inside: false)
         }
