@@ -407,6 +407,8 @@
 
 ## פריטים קטנים שאסור לפספס
 
+- (25.12.2026, step B builder, architect follow-up 15) Today's day page shows a recording that starts after midnight (for example 00:12) under the "Morning" label at the top; the architect says changing that label is a design call for Pini and applies to the one-recording page on both phones, not to step B. Not changed.
+- (25.12.2026, step B builder) A hidden no-descent recording lying between two shown ones makes the merged-day gap row say "N min not recorded" although part was recorded; proposal: hours only, no length. With the days designer (new board), Pini approves.
 - (24.12.2026, F1 leftovers, Pini said `לא עכשיו`) Two clock gaps left as they are after the live clock now counts from the tap (Android): the saved day's length still counts first to last reading (4:00 of 15 when the first fix is late; `Analyzer.kt:283`, analysis files, old days would re-run), and after a kill and resume every Android clock counts from the resume tap. Bring back only if he asks.
 - (24.12.2026, seen in the iPhone `shots=dayrecgap` ru large-text row shot, not checked on an older build) The time column of the day timeline wraps at the largest text size in Russian (`10:2` / `0`) on every row, lift rows included; probably older than the gap work. Needs a look by the iPhone day-page owner.
 

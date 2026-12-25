@@ -486,6 +486,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Step B Android shape accepted by the architect (follow-up 15 `5a654f93`): `dayscreen.py` and `day-screen.json` (`f9394470`) GO, the builder may start the UI; one fixture case added (two time zones); a one-recording date crossing midnight keeps today's page (condition 3 itself).**
+  Open: the gap text when a hidden recording lies between two shown ones went to the days designer (new board, Pini approves, ROADMAP small items). Nothing live, not on a phone.
 - 25.12.2026: **Architect: days-by-date step B shape (`docs/ARCHITECTURE.md`, follow-up 15): GO; pure function, safe to port, builder's choices accepted, one time-zone fixture case to add;**
   a single recording across midnight keeps today's page (condition 3). No code changed.
 - 25.12.2026: **The day analysis version is raised from 2 to 3 and merged to `main` (`claude/analysis-v3` `9baa72293`; `android` unit tests, iPhone Linux logic tests, `dayrec` and `server` green on it; diff: `dayrec-params.json`, five regenerated fixtures, `summary.py` now reads the version from the params). Phones redo a saved result of the other version when the day is opened, never while recording. Not on a phone.**
