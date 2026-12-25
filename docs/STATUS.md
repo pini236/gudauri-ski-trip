@@ -490,6 +490,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: store labels (`docs/ARCHITECTURE.md`, follow-up 20): declare Fitness on both stores for the summary's day totals (linked on Apple, not shared on Play); Apple `Device ID` is linked as a whole.** No code changed.
 - 25.12.2026: **Hebrew step-by-step guide for the Apple and Google Play consoles written for Pini (`docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md`; not checked against the consoles): Apple age rating (location sharing is now YES, was expected NO), App Privacy rows (new Precise and Coarse Location, Device ID linked), review notes (the "no push server" line is no longer true), Play location declaration, Data safety, content rating.**
   Open: should Fitness be declared on both stores (asked the architect), the recording card line (Pini words it), final reviewer notes after the build exists.
 - 25.12.2026: **Architect: checkpoint migration and `api` on `main` re-read before the live apply (`docs/ARCHITECTURE.md`, follow-up 19): GO; merged code matches follow-ups 10 and 13; the manager's order (migration, history, limits check, then `api`) is right;**
