@@ -175,18 +175,12 @@ struct DateCardView: View {
             GudiText(DatesText.hours(d), 12.5).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             switch d.show {
             case .numbers:
-                let two = Group {
-                    mini(String(d.descents), DatesText.word(S.appMdRuns(count: d.descents), d.descents))
-                    mini(DayRec.LiveNumbers.metres(d.dropM), S.appRecMDown)
-                }
                 // descents with no signal have no speed: no "0 km/h"
-                let top = d.maxKmh.map { mini(DayRec.LiveNumbers.maxKmh($0), S.appRecKmhMax) }
-                // large text: the speed under the other two, so no word is broken
-                if dts >= .xxxLarge {
-                    HStack(alignment: .top, spacing: 8) { two }
-                    top
-                } else {
-                    HStack(alignment: .top, spacing: 8) { two; top }
+                let cells: [(String, String)] = [(String(d.descents), DatesText.word(S.appMdRuns(count: d.descents), d.descents)), (DayRec.LiveNumbers.metres(d.dropM), S.appRecMDown)]
+                    + (d.maxKmh.map { [(DayRec.LiveNumbers.maxKmh($0), S.appRecKmhMax)] } ?? [])
+                // large text: the speed under the other two; before that too, where a word would be broken
+                StatColumns(words: cells.map { StatColumns.widest($0.1, 11, dts) }, columns: dts >= .xxxLarge ? [2, 1] : [3, 2, 1], line: 5) {
+                    ForEach(cells.indices, id: \.self) { mini(cells[$0].0, cells[$0].1) }
                 }
                 if let st = windows.strips[d.recs[0].start], !st.isEmpty { SpeedStrip(bands: st, night: c.dark).frame(height: 6) }
             case .none: GudiText(S.appDayEmpty, 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
@@ -210,6 +204,51 @@ struct DateCardView: View {
             GudiText(l, 11).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Numbers with a label under each, in equal columns: the first of `columns` in which no label's word is broken, the last if none.
+/// A short last row shares the whole width.
+struct StatColumns: Layout {
+    /// The widest word of each label, as drawn (`widest`).
+    let words: [CGFloat]
+    let columns: [Int]
+    let line: CGFloat
+    static let gap: CGFloat = 8
+
+    static func widest(_ label: String, _ size: CGFloat, _ dts: DynamicTypeSize) -> CGFloat {
+        let px = GudiFace.scaled(size, dts)
+        return label.split(separator: " ").map { word in
+            FontScript.runs(String(word)).reduce(CGFloat(0)) { $0 + ($1.text as NSString).size(withAttributes: [.font: GudiFace.uiFont($1.script, size: px, weight: 400)]).width }
+        }.max().map { $0.rounded(.up) } ?? 0
+    }
+
+    static func rows(_ words: [CGFloat], _ columns: [Int], _ width: CGFloat) -> [Range<Int>] {
+        func split(_ n: Int) -> [Range<Int>] { stride(from: 0, to: words.count, by: n).map { $0..<min($0 + n, words.count) } }
+        let fits = columns.first { n in split(n).allSatisfy { r in r.allSatisfy { words[$0] <= cell(r.count, width) } } }
+        return split(max(fits ?? columns.last ?? 1, 1))
+    }
+
+    static func cell(_ n: Int, _ width: CGFloat) -> CGFloat { max(0, (width - gap * CGFloat(n - 1)) / CGFloat(n)) }
+
+    private func height(_ r: Range<Int>, _ width: CGFloat, _ subviews: Subviews) -> CGFloat {
+        r.map { subviews[$0].sizeThatFits(ProposedViewSize(width: Self.cell(r.count, width), height: nil)).height }.max() ?? 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width ?? 300, rows = Self.rows(words, columns, w)
+        return CGSize(width: w, height: rows.reduce(0) { $0 + height($1, w, subviews) } + line * CGFloat(max(rows.count - 1, 0)))
+    }
+
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = b.minY
+        for r in Self.rows(words, columns, b.width) {
+            let w = Self.cell(r.count, b.width)
+            for i in r {
+                subviews[i].place(at: CGPoint(x: b.minX + CGFloat(i - r.lowerBound) * (w + Self.gap), y: y), anchor: .topLeading, proposal: ProposedViewSize(width: w, height: nil))
+            }
+            y += height(r, b.width, subviews) + line
+        }
     }
 }
 

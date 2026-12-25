@@ -14,6 +14,13 @@ bd-list-he-ax2 he day 0 days+bydate=list+text=ax2
 bd-list-ru-ax2 ru day 0 days+bydate=list+text=ax2
 bd-cards-he-day he day 0 days+bydate=cards
 bd-cards-ru-xxxl ru day 0 days+bydate=cards+text=xxxl
+# no word of a label is broken at the sizes between (three columns turn into two and one where one would be); the cards at night
+bd-list-ru-xl ru day 0 days+bydate=list+text=xl
+bd-list-ru-xxl ru day 0 days+bydate=list+text=xxl
+bd-list-ka-xl ka day 0 days+bydate=list+text=xl
+bd-list-ka-xxxl ka day 0 days+bydate=list+text=xxxl
+bd-list-he-xxl he day 0 days+bydate=list+text=xxl
+bd-cards-he-night he night 0 days+bydate=cards
 bd-menu-he-day he day 0 shell:menu+bydate=list
 # off, as before: the made-up list of dayrec3, the menu
 bd-off-he-day he day 0 dayrec3:mydays
