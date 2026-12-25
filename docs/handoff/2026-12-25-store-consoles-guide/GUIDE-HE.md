@@ -59,9 +59,9 @@
 | `Diagnostics`: `Crash Data` | כן | `App Functionality`, `Analytics` | לא | לא | קיים אם כבר סימנת ב-1.2.x; אם לא, לסמן עכשיו |
 | `Location`: `Precise Location` | **כן** | `App Functionality` | כן | לא | **חדש** (שיתוף מיקום חי בקבוצה: נקודה מעוגלת לכ-11 מטר, פרוט טוב יותר מאפל מגדירה "משוער") |
 | `Location`: `Coarse Location` | **כן** | `App Functionality`, `Analytics` | כן | לא | **חדש** (תקציר היום: בלי קואורדינטות, אבל נגזר ממיקום) |
-| `Health & Fitness`: `Fitness` | **לא הוחלט, ראו למטה** | | | | פתוח |
+| `Health & Fitness`: `Fitness` | **כן** | `App Functionality`, `Analytics` | כן | לא | **חדש** (סכומי היום בתקציר; הארכיטקט החליט 25.12) |
 
-**שורה פתוחה, `Fitness`:** התקציר כולל סכומים (מטרים בירידה, מהירות מרבית, נפילות). הארכיטקט כתב מפורשות רק על המיקום. ההמלצה שלי, לפי כלל שלו ("להצהיר יותר זה בטוח, פחות זה סיכון לדחייה"): לסמן גם `Fitness`, מקושר, `App Functionality` ו-`Analytics`. **אני שואל אותו עכשיו;** אל תמלא את השורה הזו לפני שאני מחזיר תשובה.
+**`Fitness`:** הארכיטקט החליט (25.12.2026, מעקב 20) להצהיר כושר בשתי החנויות, בגלל סכומי היום בתקציר (מטרים בירידה, מהירות מרבית, נפילות). ו-`Device ID` מקושר כשורה אחת שלמה, כמו שכתוב בטבלה.
 
 **מעקב:** נשאר `Data Not Used to Track You`. האפליקציה לא מבקשת הרשאת מעקב.
 
@@ -122,7 +122,7 @@ Notifications: group admins are notified when someone asks to join their group (
 | `Location`: `Precise location` | **נאסף: כן. משותף: לא** (סופבייס הוא ספק שירות; העברת נקודה לחבר קבוצה ביוזמת המשתמש פטורה, אבל **לבדוק את הנוסח במסך**). עיבוד זמני: לא. **חובה** (התקציר הוא חלק מההקלטה, אין מתג נפרד). מטרות: `App functionality`, `Analytics` |
 | `Approximate location` | לסמן גם אם הטופס דורש להפריד; שיתוף הקבוצה שולח נקודה מעוגלת. אם הטופס לא מבקש, לא |
 | `Device or other IDs` | נאסף, מטרות: `Analytics` ו-`App functionality` (מזהה ההתקנה ומזהה ההתראות). לא משותף |
-| `Health and fitness`: `Fitness info` | **לא הוחלט** (אותה שאלה כמו באפל, סעיף 2.2). המתן לתשובה שלי |
+| `Health and fitness`: `Fitness info` | **נאסף: כן. משותף: לא.** מטרות: `App functionality`, `Analytics` (הארכיטקט החליט 25.12) |
 | שאר השורות (שם, מייל, מזהי משתמש, תוכן משתמש, אינטראקציות, קריסות) | בלי שינוי |
 | `Is all of the user data encrypted in transit?` | כן |
 | `Do you provide a way for users to request that their data be deleted?` | כן. באפליקציה: מחיקת הקלטה או כולן, או מחיקת החשבון. קישור: `https://gudauri-ski-trip.vercel.app/account` |
@@ -155,7 +155,7 @@ Notifications: group admins are notified when someone asks to join their group (
 
 ## 5. סדר הפעולות
 
-- [ ] **אני:** הארכיטקט מחליט אם מסמנים כושר (`Fitness`) בשתי החנויות.
+- [x] **הארכיטקט החליט:** כושר (`Fitness`) מוצהר בשתי החנויות.
 - [ ] **אתה, עכשיו:** פתיחת `Age Rating` באפל (סעיף 2.1). אפשר גם לפני הגרסה. לשלוח לי צילום לפני `Save`.
 - [ ] **אתה:** פתיחת הכרטיס `Location permissions` בגוגל, **בלי למלא**, וצילום (סעיף 3.1).
 - [ ] **אתה:** ניסוח שורת הכרטיס בהקלטה (סעיף 4, שאלה 1).
