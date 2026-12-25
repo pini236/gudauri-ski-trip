@@ -67,7 +67,7 @@ class DaysByDateTest {
                 assertEquals(at, w.getBoolean("record"), g.record); assertEquals(at, w.longOrNull("cut_at"), g.cutAt)
                 var opened: String? = null
                 DaysByDate.open(g) { opened = it }
-                assertEquals("$at opens its first recording until step B", g.recs[0].id, opened)
+                assertEquals("$at opens by its first recording that is in the day", (g.recs.firstOrNull { it.state != DaysByDate.State.OK || DaysByDate.counts(it) } ?: g.recs[0]).id, opened)
             }
             val t = DaysByDate.trip(recs); val w = c.getJSONObject("trip")
             assertEquals(n, w.getInt("days"), t.days); assertEquals(n, w.getJSONArray("dates").strings(), t.dates); assertEquals(n, w.getInt("descents"), t.descents)

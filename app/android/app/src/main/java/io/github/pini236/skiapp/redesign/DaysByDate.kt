@@ -87,8 +87,8 @@ internal object DaysByDate {
         return Trip(days.keys.toList(), mine.sumOf { it.descents }, mine.sumOf { it.dropM }, mine.sumOf { it.distM }, days.values.map { rs -> rs.sumOf { it.dropM } })
     }
 
-    /** The recording that opens for a date. The merged day (step B) replaces this one place. */
-    fun open(c: DateCard, go: (String) -> Unit) = go(c.recs.first().id)
+    /** A date opens by one of its recordings: the first that is in its day, so [DayOfDate] shows the day and not that recording's own end. */
+    fun open(c: DateCard, go: (String) -> Unit) = go((DayScreen.inDay(c.recs).firstOrNull() ?: c.recs.first()).id)
 
     /**
      * The lines for a card's small window, without the points that fall within [part] of the drawing's size from the one before

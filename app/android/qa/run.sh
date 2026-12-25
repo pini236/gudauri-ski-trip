@@ -2411,6 +2411,84 @@ PYTHON
   qa "--es qa.dayrec wipe"; qa "--es qa.group none --es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
+# The day of a date with several recordings (step B, boards DD50, DD52, DD53, DD58, DD60, DD62, DD65), behind the same switch:
+# synthetic logs on chosen dates, opened by a recording's own address. Two real touches delete one of three.
+day_of_date() {
+  local tmpd fxl f; tmpd=$(mktemp -d); fxl="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures/dayrec-logs"
+  mark; qa "--es qa.dayrec wipe"; waitlog "intent .qa.dayrec." 60 || fail "day of a date: the old recordings were not wiped"; sleep 2
+  python3 - "$fxl" "$tmpd" <<'PYTHON'
+import datetime, json, os, sys
+src, out = sys.argv[1:3]
+tz = datetime.timezone(datetime.timedelta(hours=4))
+ids = {}
+def put(name, case, when):
+    lines = [json.loads(l) for l in open(os.path.join(src, case + '.jsonl'), encoding='utf-8').read().split('\n') if l.strip()]
+    to = int(datetime.datetime.fromisoformat(when).replace(tzinfo=tz).timestamp() * 1000); by = to - lines[0]['start']
+    for o in lines:
+        for k in ('start', 't', 't0'):
+            if k in o: o[k] += by
+    open(os.path.join(out, 'day-%d.jsonl' % to), 'w').write('\n'.join(json.dumps(o, separators=(',', ':')) for o in lines) + '\n'); ids[name] = to
+put('two_a', 'full_day', '2027-01-11T09:30'); put('two_b', 'queue_and_hut', '2027-01-11T13:33')
+put('mid_a', 'run_short_stop', '2027-01-12T16:30'); put('mid_b', 'shared_tatra', '2027-01-12T23:52')
+put('del_a', 'run_single', '2027-01-13T09:12'); put('del_b', 'full_day', '2027-01-13T10:30'); put('del_c', 'queue_and_hut', '2027-01-13T17:30')
+for i in range(6): put('six_%d' % i, 'full_day', '2027-01-09T%02d:00' % (3 + 3 * i + i // 2))
+open(os.path.join(out, 'ids'), 'w').write(''.join('%s=%d\n' % x for x in ids.items()))
+PYTHON
+  local two_a two_b mid_a mid_b del_a del_b del_c six_0; . "$tmpd/ids"
+  adb shell run-as "$PKG" mkdir -p files/dayrec
+  for f in "$tmpd"/day-*.jsonl; do
+    adb push "$f" "/data/local/tmp/$(basename "$f")" > /dev/null
+    adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "day of a date: a synthetic recording was not copied"
+    adb shell rm -f "/data/local/tmp/$(basename "$f")"
+  done
+  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none"; qa "--es qa.redesign bydate"; sleep 1
+  # DD65: held after the first recording, then let go
+  qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"
+  waitlog "redesign live day drawn" 120 || fail "day of a date: the first recording was not drawn while the second waits"; sleep 2; shot redesign-date-wait
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30 || fail "day of a date: the ridge did not open while one waits"
+  sleep 1; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; sleep 1; shot redesign-date-wait-end
+  mark; qa "--es qa.redesign ridge:off"; qa "--es qa.redesign date:go"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: the second recording did not fill in"
+  sleep 4; shot redesign-date-day
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 1 " 30 || fail "day of a date: no seam between the two recordings"; sleep 1; shot redesign-date-ridge
+  mark; qa "--es qa.redesign ridge:seam"; waitlog "redesign day ridge seam" 15; sleep 1; shot redesign-date-seam
+  mark; qa "--es qa.redesign ridge:end"; waitlog "redesign place date recording 1 rest" 15; sleep 1; shot redesign-date-end
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  # DD62
+  mark; qa "--es qa.tab days/$mid_a"; waitlog "redesign date day 2027-01-12 ok,ok" 120 || fail "day of a date: the date that crosses midnight did not open"
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; qa "--es qa.redesign ridge:midnight"; sleep 2; shot redesign-date-midnight
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  # DD60: the long one of three, by two touches; the numbers after are of the two that are left
+  mark; qa "--es qa.mode night --es qa.tab days/$del_a"; waitlog "redesign date day 2027-01-13 ok,ok,ok" 120 || fail "day of a date: the date with three did not open"; sleep 3; shot redesign-date-night
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-three
+  local at
+  day_place() { tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | sed -n "s/.*redesign place $1 \([0-9]*\) \([0-9]*\).*/\1 \2/p" | tail -1; }
+  mark; qa "--es qa.redesign ridge:end"; waitlog "redesign place date recording 1 rest" 15 || fail "day of a date: no delete in the day's recordings"; sleep 2; at=$(day_place "date recording 1 rest")
+  # one touch alone deletes nothing and goes back to rest
+  adb shell input tap $at; waitlog "redesign place date recording 1 armed" 5 || fail "day of a date: the first touch did not ask"; shot redesign-date-armed; sleep 4
+  adb shell run-as "$PKG" ls files/dayrec | grep -q "day-$del_b.jsonl" || fail "day of a date: one touch deleted a recording"
+  mark; adb shell "input tap $at; sleep 0.6; input tap $at"
+  waitlog "redesign date deleted $del_b left 2" 15 || fail "day of a date: two touches did not delete the second recording"; sleep 2; shot redesign-date-deleted
+  [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c "$del_b")" = 0 ] || fail "day of a date: a file of the deleted recording is left"
+  [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -cE "day-($del_a|$del_c)\.jsonl$")" = 2 ] || fail "day of a date: another recording was deleted"
+  adb shell input keyevent 4; sleep 2; shot redesign-date-deleted-day; adb shell input keyevent 4; sleep 1
+  # six long ones: the memory, and that they are drawn
+  memlog "day of a date: before six"
+  mark; qa "--es qa.mode day --es qa.tab days/$six_0"; waitlog "redesign date day 2027-01-09 ok,ok,ok,ok,ok,ok" 300 || fail "day of a date: the date with six did not open"; sleep 5; shot redesign-date-six; memlog "day of a date: six open"
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 5 " 30 || fail "day of a date: not five seams between six"; sleep 1; shot redesign-date-six-ridge; memlog "day of a date: six ridge"
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 3; memlog "day of a date: six closed"
+  adb shell settings put system font_scale 2.0; sleep 3
+  mark; qa "--es qa.mode day --es qa.redesign day"; qa "--es qa.redesign bydate"; sleep 1; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open at the largest text"; sleep 3; shot redesign-date-x2
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-x2-ridge
+  qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-x2-seam; qa "--es qa.redesign ridge:end"; sleep 2; shot redesign-date-x2-end
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; adb shell settings put system font_scale 1.0; sleep 3
+  # what is left of the three, but one: its own page, with its own delete
+  adb shell run-as "$PKG" rm "files/dayrec/day-$del_a.jsonl"
+  mark; qa "--es qa.mode day --es qa.redesign day"; qa "--es qa.redesign bydate"; sleep 1; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:end"; waitlog "redesign place one recording rest" 15 || fail "day of a date: no delete on the page of one recording"; sleep 1; shot redesign-date-one-end
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  qa "--es qa.redesign bydate:off"; sleep 1; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+}
+
 redesign5() {
   ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
   rd_live_start redesign5
@@ -2618,6 +2696,7 @@ redesign4() {
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
   rd_nosignal
   days_by_date
+  day_of_date
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
   for lc in ru ka en; do

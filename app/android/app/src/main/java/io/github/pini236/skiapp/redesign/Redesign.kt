@@ -148,7 +148,7 @@ object Redesign {
         }
         val p = pending.value
         if (p != null) { RunDoneCard(file, p, scene, mode, haptics, onAgain = { RunDone.clear(ctx); onAgain() }, onClose = { RunDone.clear(ctx); pending.value = null; onBack() }); return true }
-        DayMountain(file, sample, scene, mode, haptics, onSample = onSample, onBack = onBack)
+        if (DaysByDate.on() && !sample) DayOfDate(file, scene, mode, haptics, onSample, onBack) else DayMountain(file, sample, scene, mode, haptics, onSample = onSample, onBack = onBack)
         return true
     }
 

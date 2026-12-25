@@ -91,13 +91,17 @@ import java.time.format.DateTimeFormatter
  * day's screen as it is (the story, the timeline, the records, the share), so nothing of today is lost.
  */
 @Composable
-fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mode, haptics: Haptics,
+internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mode, haptics: Haptics,
                 /** While recording (completion part 1, "see the day"): the day so far, from the live analysis, not written anywhere. */
                 live: Boolean = false, openRidge: Boolean = false,
                 /** From the card of one descent (P04): straight into the film, or into the picture to share. */
                 openFilm: Boolean = false, openShare: Boolean = false,
                 /** The example day, from the end of a recording with no descents. */
-                onSample: () -> Unit = {}, onBack: () -> Unit) {
+                onSample: () -> Unit = {},
+                /** By date (step B): [date], the day of several recordings read together ([DayOfDate]); null, the day of [file] alone, as before. */
+                date: DateDay? = null, onDeleteOf: (File) -> Unit = {},
+                /** By date: the page of one recording ends with a line that deletes it. */
+                onDelete: (() -> Unit)? = null, onBack: () -> Unit) {
     val context = LocalContext.current
     val zone = ZoneId.of(DayParams.TZ)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -132,7 +136,8 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
     class Loaded(val paint: DayPaint.Day, val day: DayModel.Day, val story: StoryData?, val elev: FloatArray, val segs: List<JSONObject>)
     var loaded by remember(file) { mutableStateOf<Loaded?>(null) }
     var failed by remember(file) { mutableStateOf(false) }
-    LaunchedEffect(file) {
+    LaunchedEffect(file, date) {
+        if (date != null) { loaded = Loaded(date.paint, date.day, null, FloatArray(0), emptyList()); return@LaunchedEffect }
         withContext(Dispatchers.Default) {
             // the recorder closes the day (and writes the result) after the tap; wait for it, up to a minute (as DayView)
             val result = if (live) DayRec.sofar?.let { runCatching { io.github.pini236.skiapp.dayrec.ResultJson.of(it, "", 0, if (DayRec.single) "run" else "day") }.getOrNull() }
@@ -152,7 +157,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         }
     }
     val paint = loaded?.paint
-    val film = remember(loaded) { loaded?.let { DayPaint.film(it.paint, it.day.summary.maxAt) } }
+    val film = remember(loaded) { loaded?.takeIf { date == null }?.let { DayPaint.film(it.paint, it.day.summary.maxAt) } }
     // the film runs on the frame clock; at its end it stays on the last moment (the whole day drawn)
     LaunchedEffect(filming, playing, film) {
         val f = film ?: return@LaunchedEffect
@@ -172,19 +177,20 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         view.dayReveal(filmT?.let { ((it - p.t0).toFloat() / (p.t1 - p.t0).coerceAtLeast(1)) }) }
     var framed by remember(paint) { mutableStateOf(false) }
     // a recording without descents (the designer, 23.11.2026): the mountain stays behind, with no lines on it
-    val noRuns = loaded?.day?.summary?.descents == 0
+    val noRuns = date == null && loaded?.day?.summary?.descents == 0
     // every descent was in a hole of the recording (board DD64): no lines either, and no km, film, story or share; the timeline opens
     val holeOnly = loaded?.day?.holeOnly == true
     LaunchedEffect(paint, lineNight, noRuns, holeOnly) {
         if (paint == null) return@LaunchedEffect
         // an empty day still hides the runs and the cables, so the bare mountain stays behind the card
-        if (noRuns || holeOnly) view.showDay(DayPaint.Day(emptyList(), emptyList(), t0 = paint.t0, t1 = paint.t1), lineNight, frame = false)
+        if (noRuns || holeOnly || date != null && paint.lines.isEmpty()) view.showDay(DayPaint.Day(emptyList(), emptyList(), t0 = paint.t0, t1 = paint.t1), lineNight, frame = false)
         else { view.showDay(paint, lineNight, frame = !framed); framed = true }
     }
     // the emulator's held film moments (qa.redesign film:<s> of the film, or film:play and film:off)
     LaunchedEffect(RedesignQa.seq) {
         val c = RedesignQa.cmd
         when {
+            date != null && (c.startsWith("film") || c.startsWith("story")) -> {} // the film and the story of a date are the next part
             c == "ridge" -> { filming = false; playing = false; ridge = true }
             c == "ridge:off" -> ridge = false
             c == "story" -> story = true
@@ -271,8 +277,8 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             .clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            val dateS = s?.let { x -> DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone)) }
-            val rangeS = s?.let { x ->
+            val dateS = if (date != null) dateText(date.date) else s?.let { x -> DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone)) }
+            val rangeS = if (date != null) hoursOf(date) else s?.let { x ->
                 val hm = DateTimeFormatter.ofPattern("HH:mm")
                 "${hm.format(Instant.ofEpochMilli(x.start).atZone(zone))}–${hm.format(Instant.ofEpochMilli(x.end).atZone(zone))}"
             }
@@ -364,6 +370,11 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                     Text(stringResource(R.string.app_day_empty), fontFamily = Gudi, fontSize = 15.sp, color = muted)
                     LaunchedEffect(Unit) { Qa.log("redesign day no runs") }
                 }
+                // nothing of the date is analysed: no number is said (DD65)
+                l != null && date != null && date.numbers == null -> {
+                    Text(stringResource(R.string.app_day_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, maxLines = 2)
+                    if (!date.whole) Text(stringResource(R.string.app_day_loading), fontFamily = Gudi, fontSize = 14.sp, color = muted)
+                }
                 l != null -> {
                     val sm = l.day.summary
                     val locale = context.resources.configuration.locales[0]
@@ -387,7 +398,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                         if (!holeOnly) LightScale(night, muted, modifier = Modifier.padding(bottom = 8.dp))
                     }
                     // board L06: "the day in a minute" with its play sign, the story, and the share
-                    if (!holeOnly) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!holeOnly && date == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
                             .clickable(role = Role.Button) { haptics.tick(.4f); fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -410,9 +421,10 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             }
         }
         val lr = l
-        if (ridge && lr != null) DayRidge(lr.paint, lr.elev, lr.day, lr.segs, scene.runs, night, sample, haptics, onShare = { story = true }, onBack = { ridge = false })
+        if (ridge && date != null) DateRidge(date, scene.runs, night, haptics, onDelete = onDeleteOf, onBack = { ridge = false })
+        else if (ridge && lr != null) DayRidge(lr.paint, lr.elev, lr.day, lr.segs, scene.runs, night, sample, haptics, onShare = { story = true }, onDelete = if (live || sample) null else onDelete, onBack = { ridge = false })
         // the field testers' export of this day (test build only, once unlocked; nothing in the store build), over the ridge
-        if (ridge && lr != null && !sample) Box(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp)) {
+        if (ridge && lr != null && !sample && date == null) Box(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp)) {
             io.github.pini236.skiapp.fieldtools.FieldTools.DayExtras(file) { t, c ->
                 Text(t, Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xE60E2233)).clickable(role = Role.Button, onClick = c)
                     .padding(horizontal = 16.dp, vertical = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)

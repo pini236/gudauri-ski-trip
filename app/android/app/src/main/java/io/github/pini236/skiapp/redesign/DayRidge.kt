@@ -80,7 +80,9 @@ import java.util.Locale
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, segs: List<org.json.JSONObject>, runs: Runs?, night: Boolean, sample: Boolean, haptics: io.github.pini236.skiapp.fx.Haptics, onShare: () -> Unit, onBack: () -> Unit) {
+internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, segs: List<org.json.JSONObject>, runs: Runs?, night: Boolean, sample: Boolean, haptics: io.github.pini236.skiapp.fx.Haptics, onShare: () -> Unit,
+                      /** By date: the last line of the page, which deletes the recording (DD23). Null: no such line, as before. */
+                      onDelete: (() -> Unit)? = null, onBack: () -> Unit) {
     val context = LocalContext.current
     val places = io.github.pini236.skiapp.places.LocalPlaces.current
     val zone = ZoneId.of(io.github.pini236.skiapp.dayrec.DayParams.TZ)
@@ -96,20 +98,8 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
     fun at(t: Long) = hhmm.format(Instant.ofEpochMilli(t).atZone(zone))
     LaunchedEffect(Unit) { Qa.log("redesign day ridge ${day.chapters.sumOf { it.items.size }}") }
     val entries = remember(day, segs, places) {
-        val lifts = segs.filter { it.optString("type") == "lift" }.map { o ->
-            LiftRow(o.optLong("t0"), liftTitle(runs, o),
-                ((o.optLong("t1") - o.optLong("t0")) / 60_000L).toInt(), if (o.isNull("rise_m")) null else o.optDouble("rise_m"),
-                runs?.lifts?.firstOrNull { it.id == o.optString("lift") }?.kind)
-        }
-        val placeList = places?.places.orEmpty()
-        val rows = DayTimelineRules.rows(day.chapters.flatMap { it.items },
-            lifts.map { DayTimelineRules.LiftIn(it.t0, it.name, it.kind, it.minutes, it.riseM) },
-            stopsOf = { d -> segOf(segs, d)?.optJSONArray("stops")?.length() ?: 0 }, topAt = day.summary.maxAt,
-            gapOf = { d -> minuteGap(paint, d.t0, d.t1) }) { t0, afterLift ->
-            val st = segs.firstOrNull { it.optString("type") == "stop" && it.optLong("t0") == t0 }
-            DayTimelineRules.breakKind(st?.takeIf { it.has("lat") && !it.isNull("lat") }?.optDouble("lat"), st?.takeIf { it.has("lon") && !it.isNull("lon") }?.optDouble("lon"), placeList, afterLift)
-        }
-        rows.groupBy { r -> partOfDay(Instant.ofEpochMilli(r.t0).atZone(zone).hour) }.toSortedMap().toList()
+        dayRows(day, segs, paint, runs, places?.places.orEmpty(), day.summary.maxAt)
+            .groupBy { r -> partOfDay(Instant.ofEpochMilli(r.t0).atZone(zone).hour) }.toSortedMap().toList()
     }
     // one descent as a film (board L09), from a descent in the timeline
     var film by remember { androidx.compose.runtime.mutableStateOf<DayModel.Descent?>(null) }
@@ -126,6 +116,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val rowTimes = remember(entries) { buildList<Long?> { add(null); add(null); add(null); for ((_, rows) in entries) { add(null); rows.forEach { add(it.t0) } } } }
+    if (onDelete != null) LaunchedEffect(RedesignQa.seq) { if (RedesignQa.cmd == "ridge:end") { listState.scrollToItem(rowTimes.size); Qa.log("redesign day ridge end") } }
     val showStrip by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
     val stripAlpha by animateFloatAsState(if (showStrip) 1f else 0f, label = "ridgeStrip")
     val window by remember(rowTimes) { derivedStateOf {
@@ -244,6 +235,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                     }
                 }
             }
+            if (onDelete != null) item { DeleteOne(tc, onDelete) }
         }
         // the top pill: back, the day and its date, and the sample's badge
         Row(Modifier.statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(48.dp)
@@ -268,6 +260,22 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
             DayTimelineRules.scrollTarget(rowTimes, t)?.let { i -> haptics.tick(.2f); scope.launch { listState.animateScrollToItem(i, -(52 * dens).toInt()) } }
         }
         film?.let { f -> RunFilm(f, segOf(segs, f), segs, paint, runs, night, haptics) { film = null } }
+    }
+}
+
+/** The timeline's rows of one recording, in time order. [topAt]: when the top speed was, for the row that says it. */
+internal fun dayRows(day: DayModel.Day, segs: List<org.json.JSONObject>, paint: DayPaint.Day, runs: Runs?, places: List<io.github.pini236.skiapp.places.Place>, topAt: Long?): List<DayTimelineRules.Row> {
+    val lifts = segs.filter { it.optString("type") == "lift" }.map { o ->
+        LiftRow(o.optLong("t0"), liftTitle(runs, o),
+            ((o.optLong("t1") - o.optLong("t0")) / 60_000L).toInt(), if (o.isNull("rise_m")) null else o.optDouble("rise_m"),
+            runs?.lifts?.firstOrNull { it.id == o.optString("lift") }?.kind)
+    }
+    return DayTimelineRules.rows(day.chapters.flatMap { it.items },
+        lifts.map { DayTimelineRules.LiftIn(it.t0, it.name, it.kind, it.minutes, it.riseM) },
+        stopsOf = { d -> segOf(segs, d)?.optJSONArray("stops")?.length() ?: 0 }, topAt = topAt,
+        gapOf = { d -> minuteGap(paint, d.t0, d.t1) }) { t0, afterLift ->
+        val st = segs.firstOrNull { it.optString("type") == "stop" && it.optLong("t0") == t0 }
+        DayTimelineRules.breakKind(st?.takeIf { it.has("lat") && !it.isNull("lat") }?.optDouble("lat"), st?.takeIf { it.has("lon") && !it.isNull("lon") }?.optDouble("lon"), places, afterLift)
     }
 }
 
