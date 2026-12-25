@@ -220,3 +220,12 @@ His words: `כן, שיתקן` (answering "should the clock always count from the
 ## 15. F1 leftovers: not now, 24.12.2026 22:34Z (relayed by the data session, `prev_id` shown, so genuine)
 
 Asked whether to also fix (1) the saved day's length (end screen and "My days", first to last reading, `Analyzer.kt:283`, touches analysis files and re-runs old days) and (2) the Android clocks counting from the resume tap after a kill. His words: `לא עכשיו`. Both stay as they are; the live clock fix of section 14 stands. Kept in `docs/ROADMAP.md` small items.
+
+## 16. Records only from Gudauri; no row for a plain gap, 25.12.2026 06:18:49Z (relayed by the data session, `prev_id` shown, so genuine; answers A2 and A1)
+
+His words (Hebrew, verbatim): `שיאים רק מ גודאורי ופער בין הקלטות או אין מה להציג שלא יופיע אלא אם כן יש סיבה שההקלטה לא הצליחה או ריקה כמו הסיבה שרשומה על הקלטה ריקה או ללא מיקום וכו'`.
+
+- **A2:** records come only from Gudauri descents, the same rule on both phones (needs one fixture case; Android owns `tools/fixtures/days-by-date.json` and `days.py`, additive).
+- **A1:** a gap between two recordings of one date with nothing to say shows NO row. A row appears only when a recording lies in the gap that did not work (failed, empty, no location), and it carries the reason in the words "Other recordings" already uses ("no descents", "no location received"). No new text.
+- The data session's reading (not yet confirmed by him): this also drops the plain row "35 min not recorded" (DD53). The tag for a cut recording (DD54) is a reason and stays. The seam in the ridge graph was not mentioned and stays as approved. Everything is behind the dark flag, so it is reversible until the flip.
+- Changes an approved board (rule 7): the days designer updates the boards first (DD53 dropped, DD67 closed or adapted, the reason row drawn with existing strings). Code order: Android fixture and code first (`day-screen.json` and `dayscreen.py` drop the plain gap, keep the reason row; `days.py` Gudauri-only records), then iPhone step B and A2 read the same fixtures. Not built yet.

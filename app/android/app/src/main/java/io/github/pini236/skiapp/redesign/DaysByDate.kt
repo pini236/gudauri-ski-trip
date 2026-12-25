@@ -38,8 +38,10 @@ internal object DaysByDate {
 
     /** What the phone knows of one recording; the numbers are 0 (and null) unless it is [State.OK]. */
     class Rec(val id: String, val start: Long, val first: Long?, val end: Long?, val tz: String?, val state: State, val inside: Boolean,
-              val descents: Int, val dropM: Double, val distM: Double, val maxKmh: Double?, val cutAt: Long?, val record: Boolean) {
-        fun asRecord() = Rec(id, start, first, end, tz, state, inside, descents, dropM, distM, maxKmh, cutAt, true)
+              val descents: Int, val dropM: Double, val distM: Double, val maxKmh: Double?, val cutAt: Long?, val record: Boolean,
+              /** The time of its closing line; asked for only where there is no reading. */
+              val stopAt: Long? = null) {
+        fun asRecord() = Rec(id, start, first, end, tz, state, inside, descents, dropM, distM, maxKmh, cutAt, true, stopAt)
     }
 
     /** NUMBERS: there are descents. NONE: all analysed, no descents. HOURS: something is not analysed, nothing to say yet. */
@@ -59,7 +61,40 @@ internal object DaysByDate {
     private fun byDate(recs: List<Rec>): Map<String, List<Rec>> =
         recs.sortedWith(compareBy({ it.start }, { it.id })).groupBy { DaySummary.dayOf(it.start, it.tz) }.toSortedMap()
 
-    /** One card per date, the newest first. Nothing is hidden. */
+    // --- part A2: the hide rule and "Other recordings" ---
+
+    /**
+     * Behind "Other recordings": only an analysed recording that has no descent, or was not in Gudauri. Not analysed, waiting
+     * to be analysed again, failed and being made now are never hidden (architect, follow-up 11, condition 6).
+     */
+    fun hidden(r: Rec) = r.state == State.OK && !(r.inside && r.descents > 0)
+
+    enum class Where { IN, OUT, NONE }
+
+    /** One row of "Other recordings": the date it began, where, its hours and its whole minutes (null: no end is known). */
+    class Other(val id: String, val date: String, val where: Where, val descents: Int, val from: String, val to: String?, val toDate: String?, val minutes: Int?)
+
+    /** The hidden ones, flat, the newest first. */
+    fun other(recs: List<Rec>): List<Other> = recs.filter(::hidden).sortedWith(compareBy({ it.start }, { it.id })).asReversed().map { r ->
+        val a = r.first ?: r.start; val b = r.end ?: r.stopAt; val date = DaySummary.dayOf(r.start, r.tz)
+        Other(r.id, date, if (r.first == null) Where.NONE else if (r.inside) Where.IN else Where.OUT, r.descents, hm(a, r.tz), b?.let { hm(it, r.tz) },
+            b?.let { DaySummary.dayOf(it, r.tz) }?.takeIf { it != date }, b?.let { ((it - a) / 60_000L).toInt().coerceAtLeast(1) })
+    }
+
+    /** "Other recordings" is open over the list: kept here, so coming back from one of them lands on it again. */
+    var others by mutableStateOf(false)
+    /** The recording last opened from the list or from "Other recordings": its end screen says its date, not "Today". */
+    @Volatile var opened: String? = null
+    /** The recording on the screen now was opened so, not by Stop (set by [otherDay], before the screen itself). */
+    @Volatile var later = false
+
+    /** Whether a log has a reading in Gudauri; stops at the first one. */
+    fun anyInside(f: File): Boolean = runCatching { f.bufferedReader().useLines { ls -> ls.any { l -> runCatching { JSONObject(l) }.getOrNull()?.let(::insideLine) == true } } }.getOrDefault(true)
+
+    private fun insideLine(o: JSONObject) = !o.has("ev") && o.has("t") && o.has("la") && o.has("lo") && !o.isNull("la") && !o.isNull("lo") &&
+        IdleWatch.inside(Geo.x(o.getDouble("lo")), Geo.y(o.getDouble("la")))
+
+    /** One card per date, the newest first, of the recordings given (the list gives it the ones that are not [hidden]). */
     fun dates(recs: List<Rec>): List<DateCard> = byDate(recs).map { (d, rs) -> card(d, rs) }.asReversed()
 
     private fun card(date: String, rs: List<Rec>): DateCard {
@@ -87,8 +122,8 @@ internal object DaysByDate {
         return Trip(days.keys.toList(), mine.sumOf { it.descents }, mine.sumOf { it.dropM }, mine.sumOf { it.distM }, days.values.map { rs -> rs.sumOf { it.dropM } })
     }
 
-    /** The recording that opens for a date. The merged day (step B) replaces this one place. */
-    fun open(c: DateCard, go: (String) -> Unit) = go(c.recs.first().id)
+    /** A date opens by one of its recordings: the first that is in its day, so [DayOfDate] shows the day and not that recording's own end. */
+    fun open(c: DateCard, go: (String) -> Unit) = go((DayScreen.inDay(c.recs).firstOrNull() ?: c.recs.first()).id)
 
     /**
      * The lines for a card's small window, without the points that fall within [part] of the drawing's size from the one before
@@ -121,19 +156,27 @@ internal object DaysByDate {
     fun recordings(dir: File): List<File> = dir.listFiles { f -> f.isFile && f.name.startsWith("day-") && f.name.endsWith(".jsonl") }.orEmpty().toList()
     fun idOf(f: File) = f.name.removePrefix("day-").removeSuffix(".jsonl")
 
-    private fun rec(f: File, header: JSONObject, result: JSONObject?, missing: State, running: Boolean, inside: Boolean, first: Long?, end: Long?, cutAt: Long?, record: Boolean): Rec {
+    private fun rec(f: File, header: JSONObject, result: JSONObject?, missing: State, running: Boolean, inside: Boolean, first: Long?, end: Long?, cutAt: Long?, record: Boolean, stopAt: Long? = null): Rec {
         val id = idOf(f)
         val start = header.optLong("start", 0L).takeIf { it > 0 } ?: id.toLongOrNull() ?: f.lastModified()
         val state = if (running) State.RUNNING else if (result == null) missing else State.OK
         val st = if (state == State.OK) result?.optJSONObject("stats") else null
         return Rec(id, start, first, end, header.optString("tz").ifEmpty { null }, state, inside, st?.optInt("descents", 0) ?: 0, st?.optDouble("drop_m", 0.0) ?: 0.0,
-            st?.optDouble("ski_dist_m", 0.0) ?: 0.0, st?.optDouble("max_kmh", Double.NaN)?.takeIf { !it.isNaN() }, cutAt, record)
+            st?.optDouble("ski_dist_m", 0.0) ?: 0.0, st?.optDouble("max_kmh", Double.NaN)?.takeIf { !it.isNaN() }, cutAt, record, stopAt)
     }
 
-    /** A recording for the list, from its log as read and its result (null: it could not be analysed). */
-    fun of(f: File, day: DayLog.Day, result: JSONObject?, running: Boolean, record: Boolean): Rec =
-        rec(f, day.header, result, State.FAILED, running, day.points.any { IdleWatch.inside(Geo.x(it.lon), Geo.y(it.lat)) },
-            day.points.firstOrNull()?.t, day.points.lastOrNull()?.t, if (day.cut) day.points.lastOrNull()?.t else null, record)
+    /** A closed log that was read whole and holds no location at all: there is nothing to analyse, and nothing failed. */
+    private fun noLocation(day: DayLog.Day) = day.points.isEmpty() && !day.cut && day.dropped == 0 && day.header.has("start")
+
+    /**
+     * A recording for the list, from its log as read and its result (null: it could not be analysed). [analysis]: the version
+     * now, so a result of an older one is "not analysed", whatever it says.
+     */
+    fun of(f: File, day: DayLog.Day, result: JSONObject?, running: Boolean, record: Boolean, analysis: Int? = null): Rec {
+        val old = result != null && analysis != null && result.optInt("analysis", -1) != analysis
+        return rec(f, day.header, if (old) null else result, if (old) State.PENDING else if (noLocation(day)) State.OK else State.FAILED, running, day.points.any { IdleWatch.inside(Geo.x(it.lon), Geo.y(it.lat)) },
+            day.points.firstOrNull()?.t, day.points.lastOrNull()?.t, if (day.cut) day.points.lastOrNull()?.t else null, record, day.endedAt)
+    }
 
     /** For a count only: the saved result as it is (nothing is analysed), and the log only until its first reading in Gudauri. */
     fun light(f: File, running: Boolean): Rec {
@@ -144,8 +187,7 @@ internal object DaysByDate {
                 for (l in ls) {
                     val o = runCatching { JSONObject(l) }.getOrNull() ?: continue
                     if (o.has("v") && !o.has("t")) { if (header.length() == 0) header = o; continue }
-                    if (o.has("ev") || !o.has("t") || o.isNull("la") || o.isNull("lo")) continue
-                    if (IdleWatch.inside(Geo.x(o.getDouble("lo")), Geo.y(o.getDouble("la")))) { inside = true; break }
+                    if (insideLine(o)) { inside = true; break }
                 }
             }
         }

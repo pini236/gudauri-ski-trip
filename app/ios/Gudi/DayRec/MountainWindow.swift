@@ -47,6 +47,10 @@ struct WinData: @unchecked Sendable {
     /// The day as drawn, from its journal and the analysis' segments; empty when the journal cannot be read.
     static func paint(journal: URL, segments: [DayRec.Segment]) -> DayPaint.Day {
         guard let day = (try? Data(contentsOf: journal)).flatMap(DayJournal.read) else { return DayPaint.Day(lines: [], lifts: []) }
+        return paint(day, segments: segments)
+    }
+
+    static func paint(_ day: DayJournal.Day, segments: [DayRec.Segment]) -> DayPaint.Day {
         let pts = day.points.map { DayPaint.Pt(t: $0.t, x: Float(Geo.x($0.lon)), y: Float(Geo.y($0.lat)), kmh: $0.spd.map { $0 * 3.6 }) }
         return DayPaint.build(pts, segments.map { DayPaint.Seg(type: $0.type, t0: $0.t0, t1: $0.t1) })
     }

@@ -53,6 +53,19 @@ public struct MomentsBook {
         return tz
     }
 
+    /// On the last ski day "your trip" carries its day count, the one of the list and the menu (`DaysByDate.trip`), over the
+    /// recordings on the phone now. A saved summary keeps its number.
+    private func withDays(_ k: DayRec.TripKey?, _ ski: ClosedRange<Day>?, recording: Bool = false) -> DayRec.TripKey? {
+        guard var k, k.last, let ski else { return k }
+        let all = (try? DayStore(dir: dir))?.days() ?? []
+        // the one being recorded now is the newest, and is not read as finished
+        let now = recording ? all.last.flatMap { Self.ended($0) ? nil : $0.start } : nil
+        k.days = DaysByDate.trip(all.filter { DaysByDate.inside(Self.date($0), ski) }.map {
+            DaysByDate.light($0, $0.start == now ? nil : result($0), running: $0.start == now)
+        }, ski: ski).days
+        return k
+    }
+
     // MARK: counting
 
     /// The recordings that are not in the history yet, in the order they began (the order they ended in: one records at a
@@ -73,7 +86,7 @@ public struct MomentsBook {
         guard let r = result(e) else { return false }
         var h = Self.history(dir) ?? DayRec.History()
         h.counted = nil
-        var out = DayRec.moments(r, history: h, runs: runs, config, trip: DayRec.tripKey(skiDays, start: e.start, tz: Self.tz(e)))
+        var out = DayRec.moments(r, history: h, runs: runs, config, trip: withDays(DayRec.tripKey(skiDays, start: e.start, tz: Self.tz(e)), skiDays))
         // A recording older than one already counted comes in late: on a phone where only some stories were opened before the
         // days were counted by themselves. "The day before" stays the latest ski day, as it is when they are counted in order.
         if let prev = h.prev, d.contains(where: { $0 > e.start && skied($0) }) { out.history.prev = prev }
@@ -116,7 +129,7 @@ public struct MomentsBook {
         }
         if !recording { for x in uncounted(upTo: e.start) where !count(x, skiDays: skiDays) { break } }
         let trip = DayRec.tripKey(skiDays, start: e.start, tz: Self.tz(e))
-        guard let m = moments(e, trip: trip) else { return nil }
+        guard let m = moments(e, trip: { withDays(trip, skiDays, recording: recording) }) else { return nil }
         guard let day = trip?.day, Self.hasTrip(m) else { return m }
         let later = ((try? DayStore(dir: dir))?.days() ?? []).filter {
             $0.start > e.start && $0.start - e.start < 2 * 86_400_000 && Self.date($0) == day
@@ -125,12 +138,12 @@ public struct MomentsBook {
     }
 
     /// The saved moments of a counted recording, else worked out without saving anything.
-    private func moments(_ e: DayStore.Entry, trip: DayRec.TripKey?) -> DayRec.Moments? {
+    private func moments(_ e: DayStore.Entry, trip: () -> DayRec.TripKey?) -> DayRec.Moments? {
         let counted = done().contains(e.start)
         if counted, let m = saved(e) { return m }
         guard let r = result(e) else { return nil }
         // counted, and its file is lost: the trip's totals already hold it, so they are not added again for a summary
-        return DayRec.moments(r, history: Self.history(dir), runs: runs, config, trip: counted ? nil : trip)
+        return DayRec.moments(r, history: Self.history(dir), runs: runs, config, trip: counted ? nil : trip())
     }
 
     private func saved(_ e: DayStore.Entry) -> DayRec.Moments? {

@@ -8,10 +8,11 @@ import GudiData
 final class DayRecMomentsTests: XCTestCase {
     static func url(_ p: String) -> URL { Repo.root.appendingPathComponent(p) }
     func url(_ p: String) -> URL { Self.url(p) }
-    func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) { try Self.load() }
+    func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) { try Self.loadFixtures() }
     func analysis(_ o: Any) throws -> DayRec.Analysis { try Self.analysis(o) }
 
-    static func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) {
+    /// Not named `load`: on Apple's compiler `load()` also names `NSObject.load`, and a call from another test class is ambiguous.
+    static func loadFixtures() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) {
         let fx = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-moments.json"))) as! [String: Any]
         let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-cases.json"))) as! [String: Any]
         var finals: [String: Any] = [:]
@@ -104,7 +105,9 @@ final class DayRecMomentsTests: XCTestCase {
             var done: [DayRec.TripRecording] = [], all: [DayRec.Moments] = []
             for (i, c) in recs.enumerated() {
                 let at = "\(name) [\(i)]"
-                let m = DayRec.moments(try analysis(finals[c["final"] as! String]!), history: h, runs: runs, M, trip: key(c, at))
+                var trip = key(c, at)
+                trip?.days = (c["days"] as! NSNumber).intValue   // the one count, over what is on the phone then
+                let m = DayRec.moments(try analysis(finals[c["final"] as! String]!), history: h, runs: runs, M, trip: trip)
                 h = m.history
                 let sum = m.items.first { $0.key == "trip" }
                 XCTAssertNil(Self.diff(c["totals"]!, try json(h.trip), ""), at)

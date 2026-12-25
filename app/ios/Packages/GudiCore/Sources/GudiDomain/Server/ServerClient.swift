@@ -43,7 +43,8 @@ public final class MemorySessionStore: SessionStore, @unchecked Sendable {
 }
 
 /// The server (decision 40, server/CONTRACT.md): Supabase in the EU, three doors over plain HTTPS with JSON, as Android's
-/// server/Server.kt and Auth.kt in one actor (the session is renewed once at a time):
+/// server/Server.kt and Auth.kt in one actor. The actor is the one owner of the stored session: whatever reads it and then
+/// writes it goes through [inTurn], one at a time (Android: `@Synchronized` on Auth):
 /// - Auth (`/auth/v1`): the session.
 /// - The tables (`/rest/v1`): reads, filtered by the row rules; direct writes only to trips, meetups and the profile.
 /// - The server's code (`/functions/v1/api/<action>`): every other write, one action per request.
@@ -60,7 +61,10 @@ public actor ServerClient {
     private let store: SessionStore
     private let transport: Transport
     private let clock: @Sendable () -> Int64
-    private var refreshing: Task<Session?, Error>?
+    /// The last session change in line (see [inTurn]).
+    private var last: Task<Void, Never>?
+    /// Goes up at every [forget]: a change asked for before a sign-out can no longer store a session after it.
+    private var signOuts = 0
     /// Told after every new token (Realtime re-sends it to its channels).
     private var onToken: (@Sendable () -> Void)?
 
@@ -89,44 +93,75 @@ public actor ServerClient {
     /// The session, renewed if it ends within a minute; nil when this phone has never needed the server.
     public func current() async throws -> Session? {
         guard let s = store.load() else { return nil }
-        if s.expiresAt - clock() > 60 { return s }
-        return try await refresh()
+        if fresh(s) { return s }
+        return try await refresh(rejected: s.accessToken)
     }
 
-    /// The session, made anonymously if there is none yet: only from an action the person took (joining a group).
+    /// The session, made anonymously if there is none yet: only from an action the person took (joining a group). The
+    /// only place a guest is made: callers at the same time get the same one.
     public func currentOrGuest() async throws -> Session {
-        if let s = try await current() { return s }
-        return try await signInAnonymously()
-    }
-
-    public func signInAnonymously() async throws -> Session {
-        try keep(try await auth("signup", .obj(["data": .object([:])])))
+        if let s = store.load(), fresh(s) { return s }
+        let n = signOuts
+        return try await inTurn {
+            if let s = try await self.renewed(n) { return s }
+            return try await self.signUp(n)
+        }
     }
 
     /// Sign in with Apple or Google's ID token. A guest is linked instead, so the same identity keeps its groups and
-    /// trips; when that account already has one, the server answers "identity_already_exists" and the caller merges.
+    /// trips (also a guest whose sign-up was still in the air when this was asked); when that account already has one,
+    /// the server answers "identity_already_exists" and the caller merges.
     public func signInWithIdToken(provider: String, idToken: String, nonce: String?, link: Bool = true) async throws -> Session {
-        var body: [String: JSON] = ["provider": .string(provider), "id_token": .string(idToken)]
-        if let nonce { body["nonce"] = .string(nonce) }
-        let guest = try await current().flatMap { $0.anonymous && link ? $0 : nil }
-        if guest != nil { body["link_identity"] = true }
-        return try keep(try await auth("token?grant_type=id_token", .object(body), token: guest?.accessToken))
+        let n = signOuts
+        return try await inTurn { try await self.signIn(provider: provider, idToken: idToken, nonce: nonce, link: link, n) }
     }
 
-    /// A new token from the refresh token; nil (and forgotten) when the server says the session is over. One at a time.
+    /// A new token from the refresh token; nil (and forgotten) when the server says the session is over. Callers at the
+    /// same time send one request.
     public func refresh() async throws -> Session? {
-        if let t = refreshing { return try await t.value }
-        let t = Task<Session?, Error> { try await self.doRefresh() }
-        refreshing = t
-        defer { refreshing = nil }
-        return try await t.value
+        guard let s = store.load() else { return nil }
+        return try await refresh(rejected: s.accessToken)
     }
 
-    private func doRefresh() async throws -> Session? {
-        guard let s = store.load() else { return nil }
+    /// Forget the session on this phone (after deleting the account, or signing out). At once, also with no network:
+    /// a change still waiting for its answer finds [signOuts] moved and stores nothing.
+    /// Keep it synchronous, with NO await between the two: that is what makes it one step in the actor.
+    public func forget() { signOuts += 1; store.save(nil) }
+
+    // MARK: The stored session, one change at a time
+
+    /// Runs [change] after every session change asked for before it. An actor alone is not enough: it lets others in at
+    /// every await, so two callers could both read the old session and both write. The change is a task of its own: a
+    /// caller that is cancelled must not lose a token the server has already replaced. Never call this from inside a
+    /// change (it would wait for itself): the private functions below are the inside.
+    private func inTurn<T: Sendable>(_ change: @escaping @Sendable () async throws -> T) async throws -> T {
+        let before = last
+        let mine = Task<T, Error> {
+            await before?.value
+            return try await change()
+        }
+        last = Task<Void, Never> { _ = await mine.result }
+        return try await mine.value
+    }
+
+    private func fresh(_ s: Session) -> Bool { s.expiresAt - clock() > 60 }
+
+    /// [token] ran out or was refused. If someone else renewed the session meanwhile, theirs is the answer: the same
+    /// refresh token sent twice would end the session.
+    private func refresh(rejected token: String) async throws -> Session? {
+        let n = signOuts
+        return try await inTurn { try await self.renewed(n, rejected: token) }
+    }
+
+    /// Inside a turn: the stored session, renewed only if it must be. After the answer, NO await between the check of
+    /// [signOuts] and `store.save`: a sign-out could come in between.
+    private func renewed(_ n: Int, rejected token: String? = nil) async throws -> Session? {
+        guard n == signOuts, let s = store.load() else { return nil }
+        if fresh(s), s.accessToken != token { return s }
         do {
-            return try keep(try await auth("token?grant_type=refresh_token", .obj(["refresh_token": .string(s.refreshToken)])))
+            return try keep(try await auth("token?grant_type=refresh_token", .obj(["refresh_token": .string(s.refreshToken)])), n)
         } catch let e as ServerError {
+            if n != signOuts { return nil } // signed out meanwhile
             // only "this session is over" ends it: a busy server (429), a timeout (408) or a hiccup must not sign out
             if e.status == 400 || e.status == 401 || ["invalid_grant", "refresh_token_not_found", "session_not_found"].contains(e.code) {
                 store.save(nil); return nil
@@ -135,11 +170,31 @@ public actor ServerClient {
         }
     }
 
-    /// Forget the session on this phone (after deleting the account, or signing out).
-    public func forget() { store.save(nil) }
+    /// Inside a turn: a new guest.
+    private func signUp(_ n: Int) async throws -> Session {
+        try notSignedOut(n)
+        return try keep(try await auth("signup", .obj(["data": .object([:])])), n)
+    }
 
-    private func keep(_ o: JSON) throws -> Session {
+    /// Inside a turn: sign in, or link the guest that is there by now.
+    private func signIn(provider: String, idToken: String, nonce: String?, link: Bool, _ n: Int) async throws -> Session {
+        var body: [String: JSON] = ["provider": .string(provider), "id_token": .string(idToken)]
+        if let nonce { body["nonce"] = .string(nonce) }
+        let guest = try await renewed(n).flatMap { $0.anonymous && link ? $0 : nil }
+        try notSignedOut(n)
+        if guest != nil { body["link_identity"] = true }
+        return try keep(try await auth("token?grant_type=id_token", .object(body), token: guest?.accessToken), n)
+    }
+
+    private func notSignedOut(_ n: Int) throws {
+        if n != signOuts { throw ServerError("no_session", 401) }
+    }
+
+    /// The only place a session is stored. Keep it synchronous, with NO await between the check of [signOuts] and
+    /// `store.save`: a sign-out could come in between and be overwritten.
+    private func keep(_ o: JSON, _ n: Int) throws -> Session {
         let s = try Session.fromAuth(o, now: clock())
+        try notSignedOut(n)
         store.save(s)
         onToken?()
         return s
@@ -236,7 +291,7 @@ public actor ServerClient {
         guard let s else { throw ServerError("no_session", 401) }
         let r = try await transport.send(make(s.accessToken))
         if r.status != 401 { return r }
-        guard let fresh = try await refresh() else { throw ServerError("no_session", 401) }
+        guard let fresh = try await refresh(rejected: s.accessToken) else { throw ServerError("no_session", 401) }
         return try await transport.send(make(fresh.accessToken))
     }
 

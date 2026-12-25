@@ -1,0 +1,51 @@
+== full_day
+numbers 1799645400000 1799657898000 12 13 5544.8 31344.5 68.9 1799655481000
+1799645400000 lift Goodaura gondola 6 544.1 queue 3
+1799646015000 descent 1799646015000 1799646262000 2909.3 546.0 68.11 stops 1 top false gap null
+1799646323000 lift Goodaura gondola 6 543.2 queue 0
+1799646739000 descent 1799646739000 1799646997000 3212.7 568.0 68.29 stops 0 top false gap null
+1799647043000 lift Goodaura gondola 6 543.0 queue 0
+1799647469000 descent 1799647469000 1799647698000 2954.7 531.4 65.16 stops 0 top false gap null
+1799647729000 lift Shino chair_lift 11 535.7 queue 0
+1799648410000 descent 1799648410000 1799648629000 2785.7 535.3 67.72 stops 0 top false gap null
+1799648660000 lift Shino chair_lift 7 534.8 queue 0
+1799649142000 descent 1799649142000 1799649456000 2854.2 547.0 68.0 stops 2 top false gap null
+1799649546000 lift Goodaura gondola 6 542.5 queue 0
+1799650038000 lift Firni gondola 6 245.3 queue 0
+1799650471000 descent 1799650471000 1799650666000 2405.1 438.0 64.19 stops 0 top false gap null
+1799650682000 lift Kobi gondola 6 436.3 queue 0
+1799651063000 break 35 Bench
+1799653174000 descent 1799653174000 1799653460000 2419.8 244.7 65.3 stops 0 top false gap null
+1799653641000 lift Snow Park chair_lift 7 126.4 queue 0
+1799654076000 descent 1799654076000 1799654166000 969.8 125.2 59.76 stops 0 top false gap null
+1799654206000 lift Snow Park chair_lift 7 126.1 queue 0
+1799654642000 descent 1799654642000 1799654665000 257.0 38.4 55.4 stops 0 top false gap null
+1799654858000 lift Sadzele chair_lift 9 457.1 queue 0
+1799655424000 descent 1799655424000 1799656085000 6116.0 1113.3 68.9 stops 1 top true gap 1799655969000
+1799656086000 walk 362.5
+1799656511000 lift Soliko chair_lift 9 538.6 queue 0
+1799657076000 descent 1799657076000 1799657134000 381.8 24.3 49.21 stops 0 top false gap null
+1799657229000 lift Kudebi chair_lift 4 313.5 queue 0
+1799657503000 descent 1799657503000 1799657838000 4078.4 833.2 67.32 stops 1 top false gap null
+story {key=first_color p={color=black day_n=1 first_ever=true n=1 run=Sadzele 1} seed=2103851084 t=1799655461000}
+story {key=steepest p={deg=28 ever=false run=Sadzele 1} seed=1456944881 t=1799655461000}
+story {key=fastest p={at={lat=42.510412 lon=44.499985} kind=run kmh=68.9 nth=10 of=12 runs=["Sadzele 1"] when=late} seed=913290537 t=1799655481000}
+story {key=tomorrow p={color=black kind=finish_color n=1 runs=["Sadzele 2"]} seed=1000496285 t=1799657898000}
+share 4 progress lines 13 lifts 13 points 2867 track 1132 1799645400000 1799657898000
+== queue_and_hut
+numbers 1799733600000 1799736276000 1 1 545.3 2795.0 60.19 1799735999000
+1799733600000 lift Goodaura gondola 6 542.9 queue 6
+1799734415000 break 24 Bench
+1799735915000 descent 1799735915000 1799736235000 2795.0 545.3 60.19 stops 1 top true gap null
+story {key=steepest p={deg=18 ever=false run=Goodaura 1} seed=102724524 t=1799735915000}
+story {key=longest_descent p={dist_m=2795 drop_m=545.3 moving_s=229 runs=["Goodaura 1"] stops=1 t1=1799736235000} seed=1925099630 t=1799735915000}
+story {key=fastest p={at={lat=42.483891 lon=44.492513} kind=run kmh=60.19 nth=1 of=1 runs=["Goodaura 1"]} seed=590461548 t=1799735999000}
+share 3 easy lines 1 lifts 1 points 321 track 893 1799733600000 1799736276000
+== run_short_stop
+numbers 1799870280000 1799870948000 1 1 416.2 2073.9 76.79 1799870328000
+1799870289000 descent 1799870289000 1799870482000 2073.9 416.2 76.79 stops 1 top true gap null
+1799870483000 lift Shino chair_lift 7 534.9 queue 0
+story {key=steepest p={deg=16 ever=false run=Tatra 1} seed=584429610 t=1799870289000}
+story {key=record p={before=68.9 value=76.79 what=max_kmh} seed=1234322198 t=1799870328000}
+story {key=fastest p={at={lat=42.485317 lon=44.479904} kind=run kmh=76.79 nth=1 of=1 runs=["Tatra 1"]} seed=1141711346 t=1799870328000}
+share 2 easy lines 1 lifts 1 points 194 track 669 1799870280000 1799870948000
