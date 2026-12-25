@@ -12,6 +12,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import io.github.pini236.skiapp.BuildConfig
 import io.github.pini236.skiapp.dayrec.DayRec
+import io.github.pini236.skiapp.dayrec.DisclosureStore
 import io.github.pini236.skiapp.server.Request
 import io.github.pini236.skiapp.server.Server
 import io.github.pini236.skiapp.server.ServerError
@@ -147,6 +148,7 @@ object DayUpload {
     }
 
     private class PhoneEnv(private val app: Context) : Uploader.Env {
+        override fun accepted() = DisclosureStore.accepted(app)
         override fun recording() = DayRec.recording
         override fun hasSession() = this@DayUpload.hasSession(app)
         override fun identity() = anyIdentity(app)
@@ -171,9 +173,9 @@ object DayUpload {
             return JSONObject(r.body).opt("summary") == true
         }
 
-        override fun put(recId: String, day: String, summary: JSONObject) {
+        override fun put(recId: String, day: String, summary: JSONObject, disclosure: Int) {
             server.call("dayrec_day_put", JSONObject().put("rec_id", recId).put("day", day).put("platform", "android")
-                .put("app_version", BuildConfig.VERSION_NAME.take(32)).put("summary", summary))
+                .put("app_version", BuildConfig.VERSION_NAME.take(32)).put("disclosure", disclosure).put("summary", summary))
         }
 
         override fun delete(recId: String) { server.call("dayrec_day_delete", JSONObject().put("rec_id", recId)) }

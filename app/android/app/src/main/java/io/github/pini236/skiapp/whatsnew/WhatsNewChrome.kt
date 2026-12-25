@@ -92,6 +92,10 @@ object WhatsNewChromeRules {
 
 /** The chrome's own state. */
 object WhatsNewChrome {
+    /** The discovery card is on the mountain now: another card of the app's opening waits for it ([io.github.pini236.skiapp.redesign.Redesign.calm]). */
+    var discovering by mutableStateOf(false)
+        internal set
+
     /** the last read, for a screen's first frame (never a file read on the main thread) */
     @Volatile var cached: WhatsNew.Data? = null
         private set
@@ -198,6 +202,7 @@ internal fun WhatsNewOverlays(night: Boolean, haptics: Haptics, mountainBare: Bo
     val d = rememberWnData()
     val k = remember(night) { SheetInk(night) }
     var discover by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(discover) { WhatsNewChrome.discovering = discover; onDispose { WhatsNewChrome.discovering = false } }
     // the emulator's commands (qa/run.sh, debug only): the discovery card regardless of the stored rev
     LaunchedEffect(RedesignQa.seq) {
         when (RedesignQa.cmd) {

@@ -23,5 +23,10 @@ class SummaryFixture(unittest.TestCase):
             self.assertEqual([i == len(s['seq']) - 1 for i in range(len(s['seq']))], [i.get('cut', False) for i in s['seq']], case['name'])
 
 
+    def test_nothing_leaves_before_the_acceptance(self):
+        got = {c['name'].split(':')[0]: c['disclosure'] for c in summary.disclosure_cases()}
+        self.assertEqual([None, None, None, 1, 1, None, 2], list(got.values()))
+
+
 if __name__ == '__main__':
     unittest.main()

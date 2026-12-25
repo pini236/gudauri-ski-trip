@@ -496,6 +496,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **L18 Android built on `claude/recording-card-android` (not merged, not on a phone, mock server only): the recording card in its three forms, one acceptance per install (version 1, with its time), closing starts nothing, the second button records and sends nothing.**
+  Nothing leaves before the acceptance and only recordings started from then on go, with `disclosure`; the iPhone port reads the `disclosure` list in `dayrec-summary.json`.
 - 25.12.2026: **Designer redrew DD77 and DD86 to the approved closing rule (head `48fb1d30`, canvas `1798184381-9a95`, design files only, merged to `main`); boards, README and the Android brief now agree. Nothing waits for Pini on the card.**
 - 25.12.2026: **Pini's `מאשר` to the full recording-card question (09:35 Israel, DECISIONS 26 item 16) includes: closing a card before a recording does NOT start it (my 'swipe = records' was never shown to him and is replaced); README and Android brief corrected on `main`, builder told, designer asked to redraw DD77 and DD86. Whoever does not accept records with the second button.**
 - 25.12.2026: **Pini approved ALL the recording-card designs (DD70 to DD89, `אישור`, `להקליט רק בטלפון`, redrawn boards; relayed with his Allow on a card, DECISIONS 26 item 15; design branch `68a02082` merged to `main`, design files only). Opening under D21: the Android card builder (accept flag, send gate, fixture cases) and the server `disclosure` lane (R25, branch only, nothing live); iPhone card build waits for a free Mac slot and the Android merge.**
