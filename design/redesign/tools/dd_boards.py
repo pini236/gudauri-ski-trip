@@ -38,6 +38,7 @@ BLOB = {  # canvas asset ids
     'd-share': 'aa890e97bddd6fc85efd771eb8a76029', 'real-and-ridge': '066525f275859fbb2c2c585256be529d', 'real-and-story': 'c12f570564db5d16d8259b0714f50fd2',
     'real-ios-ridge': '581ec76ed702afc5446f0972e5971c9d', 'real-and-day': '85e6d789d6eb92e9bb24a36650681821',
     'hero-day': '0893ba44e895e4c0eefaa0f25d19ced2', 'hero-night': '4c0a6e35514181d4ed5c72077718de5c'}
+BLOB.update({'mtn-all-day': '4e3ae727dc16b1360a7d81792377a2ab', 'mtn-all-night': '1e690f42351da2ce21b8d36f322c9866', 'mtn-first-day': '007625b8aa432d1a99aff23ef9c5d098', 'mtn-bare-day': 'bd3f88e694adf708828ffab09a788786'})
 LOCAL = {'hero-day': 'pk-hero-noon.jpg', 'hero-night': 'pk-hero-night.jpg'}
 B = lambda k: '/_blob/' + BLOB[k]
 
@@ -356,9 +357,10 @@ SIGN = {'Goodaura': '#1B6FDB', 'Tatra': '#1B6FDB', 'Kobi': '#1B6FDB', 'Firni': '
 def sign(n):
     k = next((v for q, v in SIGN.items() if n.startswith(q)), '#8A96A3'); return '<i class="sg" style="background: %s"></i>' % k
 def hhmm(t, base=9 * 3600 + 1800): t += base; return '%02d:%02d' % (t // 3600 % 24, t // 60 % 60)
-def chart(w, h, night=False, big=True, L='he', win=None):
+def chart(w, h, night=False, big=True, L='he', win=None, one=False):
     """the ridge of the day: recorded time only, a narrow seam where nothing was recorded"""
-    top, bot, sw = (34, h - 18, 40) if big else (6, h - 6, 14); tot = sum(b - a for a, b in RECS); k = (w - sw) / tot
+    RECS = [(0, 5662), (5662, 12498)] if one else globals()['RECS']  # one: the same day as one recording, no seam
+    top, bot, sw = (34, h - 18, 40) if big else (6, h - 6, 14); sw = 0 if one else sw; tot = sum(b - a for a, b in RECS); k = (w - sw) / tot
     X = lambda t: t * k if t <= RECS[0][1] else RECS[0][1] * k + sw + (t - RECS[1][0]) * k
     zz = [z for t, z, b in DAY['track']]; lo, hi = min(zz), max(zz); Y = lambda z: bot - (z - lo) / (hi - lo) * (bot - top)
     ramp = NIGHTR if night else DAYR; mut = '#A9B9CC' if night else '#40556A'; ln = 'rgba(234,241,248,.18)' if night else 'rgba(14,34,51,.14)'; o = ''
@@ -371,7 +373,8 @@ def chart(w, h, night=False, big=True, L='he', win=None):
         for u, v in zip(q, q[1:]):
             if u[2] >= 0: o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (u[0], u[1], v[0], v[1], ramp[u[2]], 2.8 if big else 2)
     s0 = RECS[0][1] * k
-    o += ''.join('<path d="M%.1f %dV%d" stroke="%s" stroke-dasharray="3 3"/>' % (x, 0 if not big else 26, bot, mut) for x in (s0 + 1, s0 + sw - 1))
+    if one: o = '<rect x="%.1f" y="26" width="%.1f" height="%d" fill="#F2C13D" fill-opacity=".18"/><text x="%.1f" y="42" font-size="11" fill="%s" text-anchor="middle">35 %s</text>' % (X(5662), X(7774) - X(5662), bot - 26, X(6718), mut, {'he': 'דק׳', 'en': 'min', 'ru': 'мин', 'ka': 'წთ'}[L]) + o
+    else: o += ''.join('<path d="M%.1f %dV%d" stroke="%s" stroke-dasharray="3 3"/>' % (x, 0 if not big else 26, bot, mut) for x in (s0 + 1, s0 + sw - 1))
     if big:
         for hh in (10, 11, 12): x = X((hh * 60 - 570) * 60); o += '<path d="M%.1f %dv3" stroke="%s"/><text x="%.1f" y="%d" font-size="11" fill="%s" text-anchor="middle">%d:00</text>' % (x, bot, ln, x, h - 3, mut, hh)
         x = X(10081); tx = min(x, w - 52)
@@ -650,11 +653,13 @@ import dd_start  # DD70 to DD89, the recording card
 _b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
 import dd_del  # DD90 to DD97, iPhone "delete everything"
 _e, _r = dd_del.setup(globals()); BOARDS.update(_e); ROWS += _r
+import dd_mtn  # DD98 to DD105, the mountain picture on the iPhone day screen
+_m, _r = dd_mtn.setup(globals()); BOARDS.update(_m); ROWS += _r
 
 def page(code):
     t, w, h, fn = BOARDS[code]
     return ('<!doctype html>\n<html lang="he">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n%s\n<style>\nbody{margin:0}\n%s</style>\n</helmet>\n%s\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else dd_del.CSS if code in _e else ''), fn(), w, h)
+            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else dd_del.CSS if code in _e else dd_mtn.CSS if code in _m else ''), fn(), w, h)
 def boards(src):
     j = json.load(open(src, encoding='utf8'))
     for k in [k for k, b in j['boards'].items() if b.get('page') == PAGE]: j['boards'].pop(k); j['order'].remove(k)
