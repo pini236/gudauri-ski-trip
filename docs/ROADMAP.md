@@ -777,6 +777,8 @@ These are his. They start the moment the current round of fixes closes (not "aft
 1. iPhone "delete everything" in the days list (DECISIONS 19). Board `DD90` to `DD97` APPROVED 25.12 10:21 Israel (DECISIONS 26 item 20); builder `session_017QrNw7xQmtmujNzY6bD7V1` opened on branch `claude/ios-delete-all`. Was: needs a board first (only Android `DD1` draws it), the shared per-recording delete (the old `deleteAll` leaves each `<start>.moments.json` behind), and the line hidden while a recording is in progress (today `deleteAll` does not skip it). Owner: the A2 iPhone builder or a fresh Opus 5.6 session.
 2. The mountain picture on the iPhone day screen, as on the Android day screen (DECISIONS 20). Scope to confirm with the iPhone step B builder before it starts (the iPhone page shows chart and timeline, no mountain window).
 
+- (25.12.2026, R6 iPhone builder) **Merged-date film on the iPhone differs from board DD51:** it keeps the iPhone replay look (3D map, speed, clock, slider) and has no descents and metres so far and no ridge strip with seams; and the film is reached only through Share, so a date with a recording that has no saved moments (cut, not closed) has no way to its film (Android still offers it). Designer and Pini decide whether to add them; not built.
+
 ## Deferred by the team itself until after the trip (not Pini's order)
 
 Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.
