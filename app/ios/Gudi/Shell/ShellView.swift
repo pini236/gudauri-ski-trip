@@ -79,6 +79,9 @@ struct ShellView: View {
     @State private var livePaint = LivePaint()
     /// QA only (`shell:rec-*`): forces the record start windows, the search page and the recording page without a recorder.
     @State private var qaRec: String?
+    /// The way to every recording from the mountain: the card with the line on what is saved with us, then the recorder.
+    @State private var recStart = RecordStart()
+    @State private var farAnyway = false
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -328,7 +331,7 @@ struct ShellView: View {
                 // to the card bottom above the dock and only the content scrolls
                 if dts.isAccessibilitySize {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why, gapMinutes: r.gapMinutes,
-                                onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
+                                onAgain: { shell.dayEnd = nil; if let rec = model.dayRecorder { recStart.begin(rec, oneDescent: true) } },
                                 onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) }, pinned: true)
                         .padding(.horizontal, 8).padding(.bottom, dockHeight + 8)
@@ -338,7 +341,7 @@ struct ShellView: View {
                 } else {
                 ScrollView {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why, gapMinutes: r.gapMinutes,
-                                onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
+                                onAgain: { shell.dayEnd = nil; if let rec = model.dayRecorder { recStart.begin(rec, oneDescent: true) } },
                                 onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
                         .padding(.horizontal, 8).padding(.bottom, 80)
@@ -423,6 +426,7 @@ struct ShellView: View {
         // new this season (WN2, WN7): the one-time discovery card over the quiet mountain, and the before-you-go card over a veil
         .overlay(alignment: .bottom) { wnChrome }
         .task(id: wnBare) { await wnDiscoverMaybe() }
+        .task(id: cardMayOpen) { await openCardMaybe() }
         // the ski pass is not a sheet: the pass hangs over the live mountain and its own panel rises from the bottom (I-15)
         .overlay {
             if shell.sheet == .skipass {
@@ -457,33 +461,48 @@ struct ShellView: View {
                 .escapeAction { where_?.asking = false }
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
         }
-        .sheet(isPresented: Binding(get: { recordStateSheet || ["start", "blocked", "cut"].contains(qaRec) }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
+        .sheet(isPresented: Binding(get: { recCard != nil || recordStateSheet || ["blocked", "cut"].contains(qaRec) }, set: { on in
+            guard !on else { return }
+            // closing the card starts nothing
+            if recCard != nil { recStart.close(); qaRec = nil; return }
+            if model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() }
+        })) {
             Group {
+                if let card = recCard ?? (recordStateSheet || qaRec != nil ? nil : recStart.shown) {
+                    RecordCardSheet(card: card, single: recStart.single,
+                                    onAnswer: { accept, one in recStart.answer(accept: accept, oneDescent: one, model.dayRecorder); qaRec = nil },
+                                    onClose: { recStart.close(); qaRec = nil })
+                } else {
+                Group {
                 switch qaRec ?? "" {
-                case "start": DayStartSheet(onGo: { _ in }, onLater: { qaRec = nil })
                 case "blocked": DayBlockedSheet(precise: false) {}
                 case "cut": DayCutSheet(onResume: {}, onClose: { qaRec = nil })
                 default:
                 switch model.dayRecorder?.state {
-                case .asking?:
-                    DayStartSheet(single: model.dayRecorder?.runMode == "run",
-                                  onGo: { one in model.dayRecorder?.start(oneDescent: one); model.dayRecorder?.ask() },
-                                  onLater: { model.dayRecorder?.dismissState() })
                 case .interrupted?:
-                    DayCutSheet(onResume: { model.dayRecorder?.resume() }, onClose: { model.dayRecorder?.dismissInterrupted() })
+                    DayCutSheet(onResume: { if let rec = model.dayRecorder { recStart.resume(rec) } }, onClose: { model.dayRecorder?.dismissInterrupted() })
                 default:
                     DayBlockedSheet(precise: model.dayRecorder?.state == .approximate) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                     }
                 }
                 }
+                }
+                .presentationDetents([.medium, .large])
+                }
             }
-            .environment(\.dynamicTypeSize, dts).presentationDetents([.medium, .large]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
+            .environment(\.layoutDirection, layoutDir)
+            .environment(\.dynamicTypeSize, dts).presentationDragIndicator(.hidden).presentationBackground(g.surf)
         }
-        .sheet(item: $farRec) { far in
+        // "record anyway" goes on only when this sheet is down: the card may come next
+        .sheet(item: $farRec, onDismiss: {
+            guard farAnyway else { return }
+            farAnyway = false
+            if let rec = model.dayRecorder { recStart.begin(rec) }
+        }) { far in
             DayFarSheet(lat: far.lat, lon: far.lon,
                         onSample: { farRec = nil; model.go(.daySample) },
-                        onAnyway: { farRec = nil; model.dayRecorder?.start() })
+                        onAnyway: { farAnyway = true; farRec = nil })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
         }
         .sheet(isPresented: $shell.finishSheet) {
@@ -849,12 +868,37 @@ struct ShellView: View {
                 if await ReminderPermission.status() == .notDetermined { await ReminderPermission.ask() }
             }
             if let far = shell.far, Date().timeIntervalSince(far.at) < 120 { farRec = far; return }
-            rec.start()
+            recStart.begin(rec)
         }
     }
 
+    private var recCard: Disclosure.Card? {
+        switch qaRec {
+        case "start": .start
+        case "saved": .open
+        case "again": .again
+        default: recStart.card
+        }
+    }
+
+    /// Nothing over the mountain and nothing asking: the updated app's card (DD80 to DD83) may come.
+    private var cardMayOpen: Bool {
+        wnBare && drawn && !shell.wnDiscover && model.path.isEmpty && model.pendingInvite == nil && shell.dayEnd == nil && !shell.finishSheet
+            && askMeetup == nil && farRec == nil && where_?.asking != true && recCard == nil && !recordStateSheet && scenePhase == .active
+    }
+
+    /// Once after an update, for whoever had allowed location before the line was there; it waits its turn after the hints and
+    /// the discovery card. Never on its own in the screenshots.
+    private func openCardMaybe() async {
+        guard wnAuto, cardMayOpen, model.dayRecorder != nil, RecordStart.store.dueAtOpen() else { return }
+        try? await Task.sleep(for: .milliseconds(2500))
+        while !Task.isCancelled, ShellState.next(HintRules.mountainKey) != HintRules.finished { try? await Task.sleep(for: .seconds(1)) }
+        guard !Task.isCancelled, cardMayOpen else { return }
+        recStart.opened()
+    }
+
     private var recordStateSheet: Bool {
-        switch model.dayRecorder?.state { case .asking?, .denied?, .approximate?, .interrupted?: true; default: false }
+        switch model.dayRecorder?.state { case .denied?, .approximate?, .interrupted?: true; default: false }
     }
 
     private var recordButton: AnyView? {
@@ -1316,6 +1360,8 @@ struct ShellView: View {
                 }
             }
         case "rec-start": qaRec = "start"
+        case "rec-saved": qaRec = "saved"
+        case "rec-again": qaRec = "again"
         case "rec-blocked": qaRec = "blocked"
         case "rec-cut": qaRec = "cut"
         case "rec-far": farRec = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())

@@ -23,6 +23,8 @@ final class DayUploadTests: XCTestCase {
         var recordDuringPut = false
         var cancelled = false
         var sent: [(day: String, summary: JSON)] = []
+        var accepted: Disclosure.Accepted? = .init(version: 1, at: 0)
+        var disclosures: [Int] = []
 
         var calls: [String] { lock.withLock { _calls } }
         var events: [[String: DayUploader.Value]] { lock.withLock { _events } }
@@ -35,7 +37,7 @@ final class DayUploadTests: XCTestCase {
             guard let allowed else { throw Offline("no config") }
             return allowed
         }
-        func put(recId: String, day: String, appVersion: String, summary: JSON) async throws {
+        func put(recId: String, day: String, appVersion: String, summary: JSON, disclosure: Int) async throws {
             log("put \(recId)")
             if let e = putError { putError = nil; throw e }
             if recordDuringPut {
@@ -43,7 +45,7 @@ final class DayUploadTests: XCTestCase {
                 recording = true
                 do { try await Task.sleep(nanoseconds: 20_000_000_000) } catch { cancelled = true; throw Offline("cancelled") }
             }
-            lock.withLock { sent.append((day, summary)) }
+            lock.withLock { sent.append((day, summary)); disclosures.append(disclosure) }
         }
         func delete(recId: String) async throws { log("delete \(recId)") }
         func deleteAll() async throws { log("delete_all") }
@@ -56,7 +58,7 @@ final class DayUploadTests: XCTestCase {
     }
 
     private func uploader(_ dir: URL, _ fake: Fake, since: Int64 = 0) -> DayUploader {
-        var env = DayUploader.Env(client: fake, isRecording: { fake.recording }, identity: { fake.identityAsked += 1; return fake.signedIn ? "user" : nil }, network: { fake.network },
+        var env = DayUploader.Env(client: fake, accepted: { fake.accepted }, isRecording: { fake.recording }, identity: { fake.identityAsked += 1; return fake.signedIn ? "user" : nil }, network: { fake.network },
                                          summarize: { _, _ in .obj(["v": 1]) }, event: { fake.add($0) }, report: { fake.log("report \($0)") },
                                          now: { fake.time }, appVersion: "1.3.2", since: since)
         env.watchEvery = 2_000_000
@@ -261,6 +263,47 @@ final class DayUploadTests: XCTestCase {
         XCTAssertFalse(try answer(#"{"upload":true}"#))
         XCTAssertFalse(try answer(#"{"upload":false,"summary":false}"#))
         XCTAssertThrowsError(try answer("<html>"))
+    }
+
+    /// What may leave the phone at all, the same cases as on Android.
+    func testSharedDisclosureCases() throws {
+        let fx = try XCTUnwrap(JSON.parse(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-summary.json"))))
+        XCTAssertFalse(fx.objects("disclosure").isEmpty)
+        for c in fx.objects("disclosure") {
+            guard case .number(let start)? = c["start"], let version = c.int("version") else { return XCTFail("no start") }
+            var accepted: Disclosure.Accepted?
+            if let a = c["accepted"], let v = a.int("version"), case .number(let at)? = a["at"] { accepted = .init(version: v, at: Int64(at)) }
+            let sent = Disclosure.sends(accepted, start: Int64(start), version: version) ? accepted?.version : nil
+            XCTAssertEqual(sent, c.int("disclosure"), c.string("name"))
+        }
+    }
+
+    /// Not accepted, or accepted after the day began: no question, no identity, no request, no event and no mark; the day waits.
+    func testNothingLeavesBeforeTheAcceptance() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        let up = uploader(dir, fake)
+        for a in [nil, Disclosure.Accepted(version: 1, at: 5001), Disclosure.Accepted(version: Disclosure.version - 1, at: 0)] {
+            fake.accepted = a
+            await up.pass()
+        }
+        XCTAssertEqual(fake.calls, [])
+        XCTAssertEqual(fake.configAsked + fake.identityAsked, 0)
+        XCTAssertTrue(fake.events.isEmpty)
+        XCTAssertNil(DayUploadStore(dir: dir).mark(5000))
+        // a day that begins at the acceptance goes, with the version; the one before it stays
+        try day(dir, start: 9000)
+        fake.accepted = .init(version: 1, at: 9000)
+        await up.pass()
+        XCTAssertEqual(fake.disclosures, [1])
+        XCTAssertEqual(DayUploadStore(dir: dir).mark(9000)?.sent, true)
+        XCTAssertNil(DayUploadStore(dir: dir).mark(5000))
+    }
+
+    func testThePutCarriesTheAcceptedVersion() {
+        let b = ServerDayUploadClient.body(recId: "r", day: "2027-01-11", appVersion: "1.4.0", summary: .obj([:]), disclosure: 1)
+        XCTAssertTrue(b.text.contains(#""disclosure":1"#), b.text)
+        XCTAssertFalse(b.text.contains("1.0"), b.text)
     }
 
     /// The shared rule of the summary (tools/fixtures/dayrec-summary.json): the same result gives the same summary as

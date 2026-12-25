@@ -26,6 +26,7 @@ final class DayCheckpointTests: XCTestCase {
 
         // set only between ticks
         var allowed: Bool? = true
+        var accepted: Disclosure.Accepted? = .init(version: 1, at: 0)
         var putError: Error?
         var session = true
         /// An anonymous identity may still be made, and what the sign-in answers.
@@ -56,7 +57,7 @@ final class DayCheckpointTests: XCTestCase {
             guard let allowed else { throw Offline("no config") }
             return allowed
         }
-        func put(recId: String, day: String, appVersion: String, summary: JSON) async throws {
+        func put(recId: String, day: String, appVersion: String, summary: JSON, disclosure: Int) async throws {
             let end = summary["health"]?.string("end") ?? ""
             lock.withLock { _calls.append(end); _ids.append(recId) }
             await onPut?()
@@ -95,11 +96,11 @@ final class DayCheckpointTests: XCTestCase {
         _ = try DayStore(dir: days)
         let phone = Phone(), turn = DayUploadTurn()
         let c = DayCheckpointer(dir: days, book: book, turn: turn, env: .init(
-            client: phone, current: { phone.current }, identity: { try await phone.identity() }, network: { phone.network },
+            client: phone, accepted: { phone.accepted }, current: { phone.current }, identity: { try await phone.identity() }, network: { phone.network },
             analyser: { phone.ready ? phone.analyse : nil }, event: { phone.add($0) }, report: { _ in },
             now: { phone.now }, appVersion: "1.4.0", since: since))
         var env = DayUploader.Env(
-            client: phone, isRecording: { phone.current != nil }, identity: { try await phone.identity() },
+            client: phone, accepted: { phone.accepted }, isRecording: { phone.current != nil }, identity: { try await phone.identity() },
             network: { phone.network }, summarize: { DayUploadSummary.make($0, analysis: $1) }, event: { phone.add($0) },
             report: { _ in }, now: { phone.now }, appVersion: "1.4.0", since: since)
         env.watchEvery = 2_000_000
@@ -579,6 +580,25 @@ final class DayCheckpointTests: XCTestCase {
         await r.finals.pass()
         XCTAssertEqual(r.phone.calls, ["running", "running", "user"])
         XCTAssertEqual(web.urls, Array(repeating: "https://test/auth/v1/signup", count: 3))
+    }
+
+    /// The recording card not accepted, or accepted after this recording began: no checkpoint, no identity, no question.
+    func testARecordingFromBeforeTheAcceptanceSendsNoCheckpoint() async throws {
+        let r = try rig()
+        r.phone.session = false
+        r.phone.mayMake = true
+        let rec = try record(r)
+        for a in [nil, Disclosure.Accepted(version: 1, at: Self.start + 1)] {
+            r.phone.accepted = a
+            await r.tick()
+        }
+        try rec.end()
+        r.phone.current = nil
+        await r.finals.pass()
+        XCTAssertEqual(r.phone.calls, [])
+        XCTAssertEqual(r.phone.configAsked + r.phone.identityAsked, 0)
+        XCTAssertTrue(r.phone.events.isEmpty)
+        XCTAssertNil(r.book.page(Self.start))
     }
 
     /// A guard over the sources: only the upload's own files ask for the anonymous identity, never the recorder.
