@@ -98,6 +98,8 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                       elev: ((Float, Float) -> Float)? = null, startVideo: Boolean = false,
                       /** The picture the story page already made (DS4), so it is not drawn twice. */
                       pre: Pair<Bitmap, String>? = null,
+                      /** By date: the day of several recordings, whose film and date these are. Null: one recording, as before. */
+                      date: DateDay? = null,
                       /** "לראות את היום על ההר" under the video card: leaves the share and plays the day's film on the mountain. */
                       onSeeMountain: (() -> Unit)? = null, onBack: () -> Unit) {
     BackHandler { onBack() }
@@ -140,7 +142,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     }
     LaunchedEffect(story) {
         // the board's picture (L11); the moment kind for the measure still comes from the store's picture's rules
-        if (pic == null) pic = sharePicture(ctx, story, sm, paint, hide, night, track, name, elev)
+        if (pic == null) pic = sharePicture(ctx, story, sm, paint, hide, night, track, name, elev, date)
         Qa.log("redesign share open")
     }
     val top = pic?.second ?: "other"
@@ -154,7 +156,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
         making = 0f
         scope.launch {
             val f = File(File(ctx.cacheDir, "share").apply { mkdirs() }, "day.mp4")
-            val ok = withContext(Dispatchers.Default) { makeVideo(ctx, f, story, sm, paint, hide, night, mountainOf(ctx, night, elev)) { p -> making = p } }
+            val ok = withContext(Dispatchers.Default) { makeVideo(ctx, f, story, sm, paint, hide, night, mountainOf(ctx, night, elev), date) { p -> making = p } }
             making = null
             Qa.log("redesign share video ${if (ok) "made ${f.length()}" else "failed"}")
             val ws = waiters.toList(); waiters.clear()
@@ -170,7 +172,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     suspend fun buildScene(): StoryVideo.Scene? {
         val lang = Lang.current(ctx.resources)
         return withContext(Dispatchers.Default) {
-            runCatching { StoryVideo.scene(paint, DayPaint.film(paint, sm.maxAt), hide, night, shareWords(ctx, story, sm),
+            runCatching { StoryVideo.scene(paint, date?.film ?: DayPaint.film(paint, sm.maxAt), hide, night, shareWords(ctx, story, sm, date),
                 Lang.typeface(ctx, lang, false), regular(ctx, lang), lang.rtl, mountainOf(ctx, night, elev)) }.getOrNull()
         }
     }
@@ -363,22 +365,22 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
 
 /** The share picture of the day (L11) and the kind of its top moment; null when it cannot be drawn. Used by the share sheet and the story page's own preview. */
 internal suspend fun sharePicture(ctx: Context, story: StoryData, sm: DayModel.Summary, paint: DayPaint.Day, hide: List<LongArray>, night: Boolean,
-                                  track: () -> Track?, name: (String) -> String, elev: ((Float, Float) -> Float)?): Pair<Bitmap, String>? = withContext(Dispatchers.Default) {
+                                  track: () -> Track?, name: (String) -> String, elev: ((Float, Float) -> Float)?, date: DateDay? = null): Pair<Bitmap, String>? = withContext(Dispatchers.Default) {
     runCatching {
         val top = storyPicture(ctx, story, sm, track(), name).let { (b, t) -> b.recycle(); t }
         val lang = Lang.current(ctx.resources)
         // the title in the text's bold face, not the old language's display face (the designer, point 6)
-        StoryVideo.still(paint, hide, night, shareWords(ctx, story, sm), Lang.typeface(ctx, lang, false), regular(ctx, lang),
+        StoryVideo.still(paint, hide, night, shareWords(ctx, story, sm, date), Lang.typeface(ctx, lang, false), regular(ctx, lang),
             lang.rtl, sm.maxAt?.let { paint.track.at(it) }, mountainOf(ctx, night, elev)) to top
     }.getOrNull()
 }
 
 /** The day's words for the video, the picture's: the kind of day, four numbers, "Gudi" and "Gudauri · date". */
 private fun makeVideo(ctx: Context, out: File, story: StoryData, sm: DayModel.Summary, paint: DayPaint.Day, hide: List<LongArray>, night: Boolean,
-                      mountain: StoryVideo.Mountain?, progress: (Float) -> Unit): Boolean {
+                      mountain: StoryVideo.Mountain?, date: DateDay?, progress: (Float) -> Unit): Boolean {
     val lang = Lang.current(ctx.resources)
-    val words = shareWords(ctx, story, sm)
-    val film = DayPaint.film(paint, sm.maxAt)
+    val words = shareWords(ctx, story, sm, date)
+    val film = date?.film ?: DayPaint.film(paint, sm.maxAt)
     // every tenth in the test log, so a slow encoder (the emulator has none in hardware) is told apart from a stuck one
     var told = -1
     return StoryVideo.make(out, paint, film, hide, night, words, Lang.typeface(ctx, lang, false), regular(ctx, lang), lang.rtl, mountain) {
@@ -402,10 +404,10 @@ private fun variable(ctx: Context, res: Int, weight: Int): Typeface? {
 }
 
 /** The words of the picture and the video (L11): the kind of day, four numbers, "Gudi" and "Gudauri · date". */
-private fun shareWords(ctx: Context, story: StoryData, sm: DayModel.Summary): StoryVideo.Words {
+private fun shareWords(ctx: Context, story: StoryData, sm: DayModel.Summary, day: DateDay?): StoryVideo.Words {
     val locale = ctx.resources.configuration.locales[0]
     val head = MomentText.Words(ctx, locale, group = true).render(MomentText.head(story.theme, sm.descents, sm.dropM, sm.distM, locale), Moments.seed("story.head", sm.start)).first
-    val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(ZoneId.of(DayParams.TZ)))
+    val date = day?.let { dateText(it.date) } ?: DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(ZoneId.of(DayParams.TZ)))
     val numbers = listOf(sm.descents.toString() to ctx.resources.getQuantityString(R.plurals.app_day_sum_descents_n, sm.descents),
         metres(sm.dropM) to ctx.getString(R.string.app_rec_m_down),
         String.format(Locale.ROOT, "%.1f", sm.distM / 1000) to ctx.getString(R.string.app_run_km)) +

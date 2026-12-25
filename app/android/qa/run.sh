@@ -2327,11 +2327,27 @@ kobi() {
 # memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
 memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
 
+# drags over a list of days: list_drag <y1> <y2> <ms> <times>. On a slow emulator a drag can land as a touch on a card (run
+# 51723452356): the day that opened is closed, and the drags are done again
+list_drag() {
+  local k i; for k in 1 2 3; do
+    mark; for ((i = 0; i < $4; i++)); do drag 540 "$1" 540 "$2" "$3"; sleep 1; done
+    seen "redesign day open" 4 || return 0
+    note "a drag over the list opened a day, closing it ($k)"; mark; adb shell input keyevent 4; seen "redesign day closed" 60 || true; sleep 2
+  done
+}
+# the list by date is switched off only by the list itself: sent before it is on the screen, the mountain gets the command and
+# the switch stays on for the next scene (run 51723452356)
+by_date_off() {
+  mark; qa "--es qa.redesign day --es qa.tab days"; seen "redesign da\(ys\|tes\) [0-9]" 60 || true
+  mark; qa "--es qa.redesign bydate:off"; seen "redesign days [0-9]" 120 || note "the list by date may still be on"
+}
+
 # the frame times of the same three drags over the list that is on the screen: list_frames <name>
 list_frames() {
   adb shell dumpsys gfxinfo "$PKG" reset > /dev/null 2>&1
-  local i; for i in 1 2 3; do drag 540 1900 540 1000 3000; sleep 1; done; sleep 2
-  local g=""; for i in 1 2 3; do g=$(adb shell dumpsys -t 60 gfxinfo "$PKG" 2> /dev/null | tr -d '\r' | grep -m6 -E "Total frames rendered|^(50|90)th percentile|^(50|90)th gpu percentile" | paste -sd'|'); [ -n "$g" ] && break; sleep 5; done
+  list_drag 1900 1000 3000 3
+  local i g=""; for i in 1 2 3; do g=$(adb shell dumpsys -t 60 gfxinfo "$PKG" 2> /dev/null | tr -d '\r' | grep -m6 -E "Total frames rendered|^(50|90)th percentile|^(50|90)th gpu percentile" | paste -sd'|'); [ -n "$g" ] && break; sleep 5; done
   [ -n "$g" ] || fail "days by date: no frame times, $1"
   note "list frames, $1: $g"
 }
@@ -2378,13 +2394,13 @@ PYTHON
   mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"
   waitlog "redesign days 13 mountain" 240 || fail "days by date: today's list did not show the 13 recordings"
   sleep 2; shot redesign-dates-off; memlog "days by date: switch off"; list_frames "switch off"
-  for f in 1 2 3 4; do drag 540 900 540 2100 1500; sleep 1; done; sleep 3 # back to the top: the two lists share the scroll
+  list_drag 900 2100 1500 4 # back to the top: the two lists share the scroll
   mark; qa "--es qa.redesign bydate"
   if waitlog "redesign dates 4 days 4 recordings 3,1,1,6 mountain" 120; then sleep 2; shot redesign-dates-day; memlog "days by date: switch on"
   else fail "days by date: the list by date did not show 4 dates and 4 days"; fi
   waitlog "redesign dates others 2" 10 || fail "days by date: not 2 other recordings"
   list_frames "switch on"; shot redesign-dates-day-2
-  local i; for i in 1 2 3; do drag 540 1900 540 700 2500; sleep 1; done; sleep 4; shot redesign-dates-day-3; memlog "days by date: the end of the list"
+  list_drag 1900 700 2500 3; sleep 1; shot redesign-dates-day-3; memlog "days by date: the end of the list"
   # at the end of the list the date with six recordings is the card over the entry of the other recordings and the sample day
   mark; adb shell input tap 540 1455; waitlog "redesign date open 2027-01-09 of 6" 60 || fail "days by date: the date with 6 recordings was not touched"
   waitlog "redesign day open" 60 || fail "days by date: the date with 6 recordings did not open"; sleep 6; shot redesign-dates-open6; adb shell input keyevent 4; sleep 2
@@ -2410,7 +2426,7 @@ PYTHON
   mark; qa "--es qa.redesign menu"; sleep 4; shot redesign-dates-menu; qa "--es qa.redesign menu:off"; sleep 1
   # opening and counting wrote nothing: 13 logs are still there
   [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$')" = 13 ] || fail "days by date: a recording is missing"
-  qa "--es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1
+  by_date_off
   qa "--es qa.dayrec wipe"; qa "--es qa.group none --es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
@@ -2503,7 +2519,7 @@ PYTHON
   mark; qa "--es qa.redesign others:off"; sleep 1; mark; qa "--es qa.redesign records"; waitlog "redesign records .* mountain" 90 || fail "other recordings: the records did not open in English"; sleep 2; shot redesign-others-records-en; qa "--es qa.redesign records:off"; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   [ "$(or_count)" = 7 ] || fail "other recordings: 7 recordings were left alone, not all are there"
-  qa "--es qa.redesign day --es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1
+  by_date_off
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
@@ -2566,7 +2582,8 @@ PYTHON
   mark; qa "--es qa.mode day --es qa.redesign day --es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open in English"; sleep 3; shot redesign-date-en
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-en-ridge; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-en-seam
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  # started again before the cut recording is put there, not after: at a start its question comes up and covers the day
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; seen "app start" 60 || true; seen "redesign live open" 30 || true; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
   # DD60: the long one of three, by two touches; the numbers after are of the two that are left. The first was cut (DD54):
   # it comes now, because its question covers the screens after the app starts again
   adb push "$tmpd/cut-$del_a.jsonl" "/data/local/tmp/day-$del_a.jsonl" > /dev/null
@@ -2600,7 +2617,84 @@ PYTHON
   by_date_on 4 || true; mark; qa "--es qa.tab days/$del_c"; waitlog "redesign live day drawn" 60 || fail "day of a date: the page of one recording did not open"; sleep 2; shot redesign-date-one
   mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 30; qa "--es qa.redesign ridge:end"; waitlog "redesign place one recording rest" 15 || fail "day of a date: no delete on the page of one recording"; sleep 1; shot redesign-date-one-end
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-  qa "--es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+  by_date_off; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+}
+
+# The film, the story and the share of a date with several recordings (boards DD51, DD55, DD56), behind the same switch: one of
+# each for the date, held on both sides of a seam, not offered while one of its recordings is read (DD65), and the memory of the
+# film of six (docs/ROADMAP.md, item 30: qa-out/mem.txt), next to that of the sample day in the same process.
+day_media() {
+  local tmpd fxl f; tmpd=$(mktemp -d); fxl="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures/dayrec-logs"
+  mark; qa "--es qa.dayrec wipe"; waitlog "intent .qa.dayrec." 60 || fail "media of a date: the old recordings were not wiped"; sleep 2
+  python3 - "$fxl" "$tmpd" <<'PYTHON'
+import datetime, json, os, sys
+src, out = sys.argv[1:3]
+tz = datetime.timezone(datetime.timedelta(hours=4))
+ids = {}
+def put(name, case, when):
+    lines = [json.loads(l) for l in open(os.path.join(src, case + '.jsonl'), encoding='utf-8').read().split('\n') if l.strip()]
+    to = int(datetime.datetime.fromisoformat(when).replace(tzinfo=tz).timestamp() * 1000); by = to - lines[0]['start']
+    for o in lines:
+        for k in ('start', 't', 't0'):
+            if k in o: o[k] += by
+    open(os.path.join(out, 'day-%d.jsonl' % to), 'w').write('\n'.join(json.dumps(o, separators=(',', ':')) for o in lines) + '\n'); ids[name] = to
+put('two_a', 'full_day', '2027-01-11T09:30'); put('two_b', 'queue_and_hut', '2027-01-11T13:33')
+for i in range(6): put('six_%d' % i, 'full_day', '2027-01-09T%02d:00' % (3 + 3 * i + i // 2))
+open(os.path.join(out, 'ids'), 'w').write(''.join('%s=%d\n' % x for x in ids.items()))
+PYTHON
+  local two_a six_0; . "$tmpd/ids"
+  adb shell run-as "$PKG" mkdir -p files/dayrec
+  for f in "$tmpd"/day-*.jsonl; do
+    adb push "$f" "/data/local/tmp/$(basename "$f")" > /dev/null
+    adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "media of a date: a synthetic recording was not copied"
+    adb shell rm -f "/data/local/tmp/$(basename "$f")"
+  done
+  by_date_on 2 || { qa "--es qa.dayrec wipe"; rm -rf "$tmpd"; return 0; } # nothing below can work without it
+  dm_moments() { adb shell run-as "$PKG" "sh -c 'cd files/dayrec && cat *moments*.json | md5sum'" 2> /dev/null | tr -d '\r'; }
+  local was; was=$(dm_moments)
+  # every command brings the app back, and the mountain's surface is made again: a held picture waits until it is drawn
+  dm_held() { waitlog "redesign live day drawn" 40 || true; sleep 2; }
+  # DD65: nothing is offered while the second recording is read
+  qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"; waitlog "redesign live day drawn" 120 || fail "media of a date: the first recording was not drawn"
+  mark; qa "--es qa.redesign film:play"; waitlog "redesign date media waits" 15 || fail "media of a date: the film was offered while a recording is read"
+  mark; qa "--es qa.redesign story"; waitlog "redesign date media waits" 15 || fail "media of a date: the story was offered while a recording is read"; dm_held; shot redesign-date-media-wait
+  mark; qa "--es qa.redesign date:go"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: the second recording did not fill in"; sleep 4; shot redesign-date-media-day
+  # DD51: the seam is at 51.2 s of this film; before it the first recording, after it the second
+  mark; qa "--es qa.redesign film:20"; waitlog "redesign date film recording 1 of 2" 20 || fail "media of a date: no film"; dm_held; shot redesign-date-film
+  qa "--es qa.redesign film:50"; dm_held; shot redesign-date-film-before
+  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20 || fail "media of a date: the film did not go on to the second recording"; dm_held; shot redesign-date-film-after
+  qa "--es qa.redesign film:off"; sleep 1
+  # DD55, DD56
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20 || fail "media of a date: no story"; sleep 3; shot redesign-date-story
+  adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-date-story-2
+  mark; qa "--es qa.redesign share"; waitlog "redesign share open" 20 || fail "media of a date: the share sheet did not open"; sleep 5; shot redesign-date-share
+  qa "--es qa.redesign share:off"; sleep 1; qa "--es qa.redesign story:off"; sleep 1
+  # the ridge's own way to the story, and English at night
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-media-ridge; qa "--es qa.redesign ridge:off"; sleep 1
+  # the language starts the activity again with this day still open, and the day reads itself again: its line is waited for from
+  # before the change. Asking for the same day then opens nothing and logs nothing, and qa() marks the log anew
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1
+  waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: it did not open in English"
+  qa "--es qa.mode night --es qa.redesign day"; waitlog "redesign live day drawn [0-9]* night" 60 || fail "media of a date: it was not drawn at night"; sleep 2
+  mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20; dm_held; shot redesign-date-film-en-night; qa "--es qa.redesign film:off"; sleep 1
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20; sleep 8; shot redesign-date-story-en-night
+  mark; qa "--es qa.redesign share"; waitlog "redesign share open" 20; sleep 4; shot redesign-date-share-en-night
+  qa "--es qa.redesign share:off"; sleep 1; qa "--es qa.redesign story:off"; sleep 1; adb shell input keyevent 4; sleep 1
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; seen "app start" 60 || true; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  # the memory: the film of six twice to its end, then the sample day's once
+  dm_film() { # dm_film <name>
+    mark; qa "--es qa.redesign film:play"; waitlog "redesign day film start" 15 || { fail "media of a date: the film did not start, $1"; return; }
+    sleep 25; memlog "film, $1: middle"; waitlog "redesign day film end" 300 || fail "media of a date: the film did not end, $1"; memlog "film, $1: end"
+    qa "--es qa.redesign film:off"; sleep 2; }
+  memlog "film: before six"; mark; qa "--es qa.tab days/$six_0"; waitlog "redesign date day 2027-01-09 ok,ok,ok,ok,ok,ok" 300 || fail "media of a date: the date with six did not open"; sleep 5; memlog "film: six open"
+  mark; qa "--es qa.redesign film:21"; waitlog "redesign date film recording 3 of 6" 20 || fail "media of a date: the film of six is not in the third recording after its first seam"; dm_held; shot redesign-date-film-six
+  dm_film "six, first"; dm_film "six, second"
+  adb shell input keyevent 4; sleep 5; memlog "film: six closed"
+  mark; qa "--es qa.tab days/sample"; waitlog "redesign live day drawn" 90 || fail "media of a date: the sample day was not drawn"; sleep 5; memlog "film: sample open"
+  dm_film "sample"; adb shell input keyevent 4; sleep 5; memlog "film: sample closed"
+  # what was saved beside the recordings is as it was: the film, the story and the share only read it
+  [ -n "$was" ] && [ "$(dm_moments)" = "$was" ] || fail "media of a date: the saved moments changed"
+  by_date_off; qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
 }
 
 redesign5() {
@@ -2689,6 +2783,7 @@ bydate() {
   days_by_date
   other_recordings
   day_of_date
+  day_media
 }
 redesign4() {
   # the second part's second half, in a job of its own: recording (it starts the app itself)
