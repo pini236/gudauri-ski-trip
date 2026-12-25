@@ -20,3 +20,10 @@ Opus 5.6, branch `claude/days-by-date-quiet-android` from `main` (after the medi
 - Not in this lane: recorder, analysis and upload files, `DayList.kt` rules (A2 merged), iPhone files, `i18n/strings.json` new keys unless a board needs one (four languages, no explanatory lines).
 - CI is the compiler. `android` on the branch; `android-qa` `bydate` is dispatched by the manager (ask first). Add or update the PARITY rows. Do not edit `docs/STATUS.md`; report only at the end or when stuck, at most ten lines and the branch head.
 - When the fixtures are green, tell the manager at once (before the UI work is finished) so the iPhone builders can start on the fixtures.
+
+## Two small riders (added 25.12.2026 at the audit, DECISIONS 24 and 25), each its own commit
+
+4. **A17, end screen after Stop with no descents (`EmptyEnd.kt` and the example day's end screen):** drop the second "Example" tag at the top and show the length as hours and minutes without seconds, as board `DD29` draws it (3:28, not 3:28:18). The tag on the example day's own card stays. No new strings. The approved boards already show this, so no new board is needed (Pini did not decide it himself; the team follows the boards, DECISIONS 24).
+5. **A19, "Delete everything" while a recording runs:** `DayStore.deleteAll()` (`DayLog.kt:239`) deletes every day file including the one being recorded; the list calls it from `DayList.kt` (about line 316). Hide the line while a recording is in progress, in the list file only (no recorder file, `deleteAll` itself unchanged). Where the line exists with the flag off, this one condition is the only flag-off change in the lane. A unit or QA proof that the line is absent while recording and present otherwise.
+
+`DayList.kt` is allowed for rider 5 only; every other rule in "Hard rules" stays.
