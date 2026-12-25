@@ -27,6 +27,17 @@ What a phone knows of one recording (the input):
    a saved summary keeps its number (`summary` below: recordings added and deleted, one after the other).
    mode (day | run, a recording of one descent) is given but changes nothing: any mode counts.
 
+Part A2, the hide rule (its cases are in `hide`; every case of A1 has `shown` and `other` too, the ids only):
+6. hidden(): ONLY a recording that is `ok` and either has no descent or was not in Gudauri. A descent with no signal is a
+   descent. Not analysed, waiting to be analysed again, failed and being recorded now are never hidden: they stay in their date
+   and are not counted. A closed recording whose whole log was read and holds no location at all is `ok` with first null: it
+   says "no location"; a log that could not be read whole is `failed`.
+7. The list is dates() of the recordings that are not hidden (a date's sums, hours, tags and "2 recordings" are of those only),
+   and one entry with the number of the hidden ones, none when there are none. trip() is the same before and after hiding.
+8. other(): the hidden ones, flat, the newest start first (then id, the same way): the date it began, where (in | out | none: no
+   location received, whatever else), the descents, from/to/to_date as on a card, minutes: whole ones from its first reading to
+   its last, never 0. With no reading: from its start to its closing line (stop_at, given only where it matters).
+
 Every recording here is synthetic.
 """
 import datetime
@@ -99,6 +110,27 @@ def trip(recs, ski=None):
             'bars': [r1(sum(r['drop_m'] for r in days[d])) for d in sorted(days)]}
 
 
+def hidden(r):
+    return r['state'] == 'ok' and not (r['inside'] and r['descents'] > 0)
+
+
+def shown(recs):
+    return dates([r for r in recs if not hidden(r)])
+
+
+def other(recs):
+    out = []
+    for r in sorted((r for r in recs if hidden(r)), key=lambda r: (r['start'], r['id']), reverse=True):
+        a = r['start'] if r['first'] is None else r['first']
+        b = r['end'] if r['end'] is not None else r.get('stop_at')
+        date = day_of(r['start'], r['tz'])
+        to_date = day_of(b, r['tz']) if b is not None else date
+        out.append({'id': r['id'], 'date': date, 'where': 'none' if r['first'] is None else 'in' if r['inside'] else 'out', 'descents': r['descents'],
+                    'from': hm(a, r['tz']), 'to': hm(b, r['tz']) if b is not None else None, 'to_date': to_date if to_date != date else None,
+                    'minutes': max(1, (b - a) // 60000) if b is not None else None})
+    return out
+
+
 # --- the fixture ----------------------------------------------------------------------------------------------------
 
 def at(text, tz=TZ):
@@ -155,6 +187,41 @@ CASES = [
 ]
 
 
+def none(id, start, stop):
+    """A closed recording that never received a location: its log was read whole."""
+    return dict(rec(id, start, None, inside=False), stop_at=at(stop))
+
+
+FAR = dict(inside=False)
+SIX = dict(n=6, drop=1840.0, dist=12000.0, kmh=66.0)
+HOLE = dict(n=1, drop=410.0, dist=0.0, kmh=None)
+HIDE = [
+    ('in Gudauri with no descents: other', [rec('a', D + '2T08:41', D + '2T08:53')]),
+    ('outside Gudauri with no descents: other', [rec('a', D + '0T21:10', D + '0T21:34', **FAR)]),
+    ('outside Gudauri with descents: other, with their number', [rec('a', '2026-12-20T10:15', '2026-12-20T13:20', **SIX, **FAR)]),
+    ('no location received: other, from its start to its closing line', [none('a', '2026-12-23T16:02', '2026-12-23T16:09')]),
+    ('only a descent with no signal: a ski day, shown and counted', [rec('a', D + '2T09:00', D + '2T10:00', **HOLE)]),
+    ('only a descent with no signal, outside Gudauri: other', [rec('a', D + '2T09:00', D + '2T10:00', **HOLE, **FAR)]),
+    ('not analysed yet: shown, never "no descents"', [rec('a', D + '2T09:00', D + '2T10:00', state='pending')]),
+    ('waiting to be analysed again, beside one with no descents', [rec('a', D + '2T09:00', D + '2T10:00', state='pending'), rec('b', D + '2T11:00', D + '2T11:12')]),
+    ('the analysis failed: shown', [rec('a', D + '2T09:00', D + '2T10:00', state='failed')]),
+    ('the analysis failed, and no reading in Gudauri: shown all the same', [rec('a', D + '2T09:00', D + '2T10:00', state='failed', **FAR)]),
+    ('the log could not be read: shown', [rec('a', D + '2T09:00', None, state='failed', **FAR)]),
+    ('being recorded now, no descents yet: today, not hidden', [rec('a', D + '2T09:00', D + '2T09:05', state='running')]),
+    ('being recorded now, no location yet, on a date whose other recording is hidden', [rec('a', D + '2T08:41', D + '2T08:53'), rec('b', D + '2T09:00', None, state='running', **FAR)]),
+    ('a date with a ski recording and one with no descents: the date is of the first only', [rec('a', D + '2T08:41', D + '2T08:53', cut=True), rec('b', D + '2T10:00', D + '2T12:00', **MORNING)]),
+    ('a date with two ski recordings and two others: "2 recordings"', [
+        rec('a', D + '2T07:50', D + '2T08:20', **FAR), rec('b', D + '2T09:30', D + '2T11:04', **MORNING), rec('c', D + '2T11:39', D + '2T12:58', **NOON), rec('d', D + '2T21:00', D + '3T00:10')]),
+    ('a date whose recordings are all hidden leaves the list, the others stay', [
+        rec('a', D + '1T09:00', D + '1T10:00', **MORNING), rec('b', D + '2T08:41', D + '2T08:53'), rec('c', D + '2T15:00', D + '2T16:00', **SIX, **FAR), rec('d', D + '3T09:00', D + '3T10:00', **NOON)]),
+    ('no ski days, only others: an empty list and the entry', [rec('a', D + '2T08:41', D + '2T08:53'), rec('b', D + '0T21:10', D + '0T21:34', **FAR)]),
+    ('the list of the board: four, the newest first, given in another order', [
+        rec('d', '2026-12-20T10:15', '2026-12-20T13:20', **SIX, **FAR), rec('a', D + '2T08:41', D + '2T08:53'), none('c', '2026-12-23T16:02', '2026-12-23T16:09'), rec('b', D + '0T21:10', D + '0T21:34', **FAR)]),
+    ('another after midnight, and lengths of under a minute, an hour and more', [
+        rec('a', D + '2T23:52', D + '3T00:52'), rec('b', D + '3T09:00', D + '3T09:00:50', wait_s=20), rec('c', D + '3T10:00', D + '3T10:59')]),
+    ('the same start: by id, the last first', [rec('a', D + '2T09:00', D + '2T10:00'), rec('b', D + '2T09:00', D + '2T10:00', **FAR)]),
+]
+
 SKI = {'first': '2027-01-11', 'last': '2027-01-14'}
 ONE = dict(n=1, drop=300.0, dist=1500.0, kmh=48.0)
 SUMMARY = [  # (name, the recordings on the phone one after the other: a recording added, or the id of one deleted)
@@ -195,9 +262,12 @@ def fixture():
                  'order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and "Me"). '
                  'summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number '
                  'in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. '
-                 'Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
+                 'hide (part A2): dates are the cards that stay in the list, other the rows behind its entry, count its number (0: no entry); '
+                 'shown and other in cases: the ids (shown as given). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
         'day_of': server,
-        'cases': [{'name': n, 'recordings': rs, 'dates': dates(rs), 'trip': trip(rs)} for n, rs in CASES],
+        'cases': [{'name': n, 'recordings': rs, 'dates': dates(rs), 'trip': trip(rs),
+                   'shown': [r['id'] for r in rs if not hidden(r)], 'other': [r['id'] for r in other(rs)]} for n, rs in CASES],
+        'hide': [{'name': n, 'recordings': rs, 'dates': shown(rs), 'count': len(other(rs)), 'other': other(rs), 'trip': trip(rs)} for n, rs in HIDE],
         'ski_days': SKI,
         'summary': [{'name': n, 'steps': steps(ms)} for n, ms in SUMMARY],
     }
