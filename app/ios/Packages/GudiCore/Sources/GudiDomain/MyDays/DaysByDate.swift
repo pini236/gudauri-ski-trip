@@ -106,8 +106,8 @@ public enum DaysByDate {
 
     static func inside(_ date: String, _ ski: ClosedRange<Day>) -> Bool { ski.lowerBound.iso <= date && date <= ski.upperBound.iso }
 
-    /// The recording that opens for a date. The merged day (step B) replaces this one place.
-    public static func open(_ c: DateCard, _ go: (Rec) -> Void) { go(c.recs[0]) }
+    /// A date opens by one of its recordings: the first that is in its day, so the day of the date opens and not that recording's own end.
+    public static func open(_ c: DateCard, _ go: (Rec) -> Void) { go(DayScreen.inDay(c.recs).first ?? c.recs[0]) }
 
     /// The lines for a card's small window, without the points that fall within `part` of the drawing's size from the one before
     /// (about a pixel there): a date with six recordings has thousands of them. A gap (NaN) and both ends stay. Only for

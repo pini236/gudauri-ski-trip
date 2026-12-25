@@ -31,6 +31,8 @@ struct DayRidgePage: View {
     var onOpenDescent: (DayRec.DayModel.Descent) -> Void = { _ in }
     /// QA only: scroll to this percent of the rows when the page opens (the scrolled strip's shot).
     var qaScrollTo: Int?
+    /// By date (`DayOfDate`): the page ends with a line that deletes the recording (board DD23).
+    var onDelete: (() -> Void)?
     let onBack: () -> Void
     @Environment(\.ski) private var ski
     @Environment(\.layoutDirection) private var dir
@@ -50,25 +52,8 @@ struct DayRidgePage: View {
 
     private var ramp: [UInt32] { ski.colors.dark ? DayPaint.night : DayPaint.day }
 
-    private func liftName(_ o: DayRec.Segment) -> String {
-        runs?.lifts.first { $0.id == o.lift }?.name ?? (o.name?.isEmpty == false ? o.name! : nil) ?? o.lift ?? ""
-    }
-
     private var rows: [TL.Row] {
-        let segs = data.segs
-        let lifts = segs.filter { $0.type == "lift" }.map { o in
-            TL.LiftIn(t0: o.t0, name: liftName(o), kind: runs?.lifts.first { $0.id == o.lift }?.kind,
-                      minutes: Int((o.t1 - o.t0) / 60_000), riseM: o.riseM)
-        }
-        let items = data.day.chapters.flatMap(\.items)
-        return TL.rows(items: items, lifts: lifts,
-                       stopsOf: { d in segs.first { $0.type == "descent" && $0.t0 == d.t0 }?.stops?.count ?? 0 },
-                       topAt: data.day.summary.maxAt,
-                       gapOf: { d in TL.minuteGap(lines: data.paint.lines.map(\.t), t0: d.t0, t1: d.t1) },
-                       kindOf: { t0, after in
-            let st = segs.first { $0.type == "stop" && $0.t0 == t0 }
-            return TL.breakKind(lat: st?.lat, lon: st?.lon, places: places, afterLift: after)
-        })
+        TL.rows(day: data.day, segs: data.segs, paint: data.paint, runs: runs, places: places, topAt: data.day.summary.maxAt)
     }
 
     /// The rows by the chapter of the day (before 12:00, from 12:00), each chapter with its head.
@@ -103,10 +88,11 @@ struct DayRidgePage: View {
                         hero.onAppear { heroGone = false }.onDisappear { heroGone = true }
                         whereBar
                         ForEach(entries) { e in entry(e) }
+                        if let onDelete { DeleteOne(onDelete: onDelete).id("end") }
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40).frame(maxWidth: 560)
                 }
-                .onAppear { if let q = qaScrollTo { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("r\(max(rows.count * q / 100, 0))", anchor: .top) } } }
+                .onAppear { if let q = qaScrollTo { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(q > 100 ? "end" : "r\(max(rows.count * q / 100, 0))", anchor: q > 100 ? .bottom : .top) } } }
                 .overlay(alignment: .top) {
                     if heroGone {
                         RidgeStrip(paint: data.paint, elev: data.elev, ramp: ramp,
@@ -174,27 +160,12 @@ struct DayRidgePage: View {
             }
             FourNumbers(descents: sm.descents, distM: onlyHoles ? nil : sm.distM, dropM: sm.dropM, hours: TL.hours(startMs: sm.start, endMs: sm.end))
             RidgeChart(data: data, ramp: ramp, breaks: breakBands)
-            legend
+            RidgeLegend(breaks: !breakBands.isEmpty)
         }
     }
 
     private var breakBands: [(t0: Int64, minutes: Int)] {
         data.day.chapters.flatMap(\.items).compactMap { if case .rest(let t, let m, true) = $0 { return (t0: t, minutes: m) }; return nil }
-    }
-
-    private var legend: some View {
-        let c = ski.colors
-        return Flow(spacing: 14) {
-            LightScale(night: c.dark, lift: true)
-            if !breakBands.isEmpty {
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 3).fill(Color(rgb: 0xF2C13D).opacity(0.18)).frame(width: 18, height: 10)
-                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color(rgb: 0xE2B13C).opacity(0.4), lineWidth: 1))
-                    GudiText(S.appRecBreak, 11).foregroundStyle(c.muted)
-                }
-            }
-        }
-        .padding(.top, 4).padding(.bottom, 12)
     }
 
     private var whereBar: some View {
@@ -213,6 +184,25 @@ struct DayRidgePage: View {
         let d = Date(timeIntervalSince1970: Double(data.day.summary.start) / 1000)
         let p = cal.dateComponents([.day, .month, .year], from: d)
         return "\(p.day ?? 0).\(p.month ?? 0).\(p.year ?? 0)"
+    }
+}
+
+/// Under the chart: the speed scale, the rides, and the long breaks when there are some.
+struct RidgeLegend: View {
+    let breaks: Bool
+    @Environment(\.ski) private var ski
+    var body: some View {
+        Flow(spacing: 14) {
+            LightScale(night: ski.colors.dark, lift: true)
+            if breaks {
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3).fill(Color(rgb: 0xF2C13D).opacity(0.18)).frame(width: 18, height: 10)
+                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color(rgb: 0xE2B13C).opacity(0.4), lineWidth: 1))
+                    GudiText(S.appRecBreak, 11).foregroundStyle(ski.colors.muted)
+                }
+            }
+        }
+        .padding(.top, 4).padding(.bottom, 12)
     }
 }
 
@@ -351,8 +341,11 @@ struct RidgeChart: View {
 struct DayRidgeLoader: View {
     let start: Int64
     var sample = false
+    /// The folder it is in; nil: the days' own (or the example's).
+    var folder: URL?
     var onShare: () -> Void = {}
     var qaScrollTo: Int?
+    var onDelete: (() -> Void)?
     let onBack: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -363,7 +356,7 @@ struct DayRidgeLoader: View {
         Group {
             if let data {
                 DayRidgePage(data: data, sample: sample, places: model.places?.places.map { (kind: $0.kind, name: $0.name, lat: $0.lat, lon: $0.lon) } ?? [],
-                             runs: model.runs, onShare: onShare, qaScrollTo: qaScrollTo, onBack: onBack)
+                             runs: model.runs, onShare: onShare, qaScrollTo: qaScrollTo, onDelete: onDelete, onBack: onBack)
             } else {
                 ZStack {
                     ski.colors.snow.ignoresSafeArea()
@@ -372,7 +365,7 @@ struct DayRidgeLoader: View {
             }
         }
         .task {
-            let dir = sample ? SampleDay.folder : DayRecorder.folder
+            let dir = folder ?? (sample ? SampleDay.folder : DayRecorder.folder)
             let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
             guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
             let url = entry.url, terrain = model.terrainURL

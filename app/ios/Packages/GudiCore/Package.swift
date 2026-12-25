@@ -14,6 +14,6 @@ let package = Package(
         .target(name: "GudiData"),
         .target(name: "GudiDomain", dependencies: ["GudiData"]),
         .testTarget(name: "GudiDataTests", dependencies: ["GudiData"]),
-        .testTarget(name: "GudiDomainTests", dependencies: ["GudiDomain"]),
+        .testTarget(name: "GudiDomainTests", dependencies: ["GudiDomain"], exclude: ["Golden"]),
     ]
 )

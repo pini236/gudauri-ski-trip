@@ -5,7 +5,7 @@ typealias TL = DayRec.DayTimelineRules
 
 /// The pieces of the day's ridge page (boards DT1 to DT5): the four numbers, the "where the day went" bar, the rows on their
 /// spine and the scrolled strip. Pure views of the values they get. Android's `DayTimelineUi.kt`.
-enum TlNode { case lift, descent, cup, fork, bench, walk, queue }
+enum TlNode { case lift, descent, cup, fork, bench, walk, queue, off, wait }
 
 /// The glyphs, drawn small and plain, in a square of `side` (Android's `drawNode`).
 struct NodeGlyph: View {
@@ -39,6 +39,12 @@ struct NodeGlyph: View {
             case .queue:
                 line(0.25, 0.12, 0.75, 0.12); line(0.25, 0.88, 0.75, 0.88); line(0.3, 0.12, 0.7, 0.5); line(0.7, 0.5, 0.3, 0.88)
                 line(0.7, 0.12, 0.3, 0.5); line(0.3, 0.5, 0.7, 0.88)
+            case .off:
+                ctx.stroke(Path(ellipseIn: CGRect(x: w * 0.29, y: w * 0.29, width: w * 0.42, height: w * 0.42)), with: .color(color), style: st)
+                line(0.21, 0.79, 0.79, 0.21)
+            case .wait:
+                var p = Path(); p.addArc(center: pt(0.5, 0.5), radius: w * 0.3, startAngle: .degrees(-40), endAngle: .degrees(230), clockwise: false)
+                ctx.stroke(p, with: .color(color), style: st)
             }
         }
         .accessibilityHidden(true)
@@ -160,6 +166,8 @@ struct TimelineLine<Content: View>: View {
     let dotted: Bool
     /// Nothing was recorded here, so the node is a dashed ring (board DD63).
     var outline = false
+    /// Between the recordings of a date (boards DD53, DD65): a plain ring, and no spine through it.
+    var apart = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dts
 
@@ -169,15 +177,18 @@ struct TimelineLine<Content: View>: View {
                 .padding(.top, 8).environment(\.layoutDirection, .leftToRight)
             ZStack(alignment: .top) {
                 Canvas { ctx, size in
+                    if apart { return }
                     var p = Path(); p.move(to: CGPoint(x: size.width / 2, y: 0)); p.addLine(to: CGPoint(x: size.width / 2, y: size.height))
                     ctx.stroke(p, with: .color(spine), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dotted ? [2, 5] : []))
                 }
                 ZStack {
-                    if outline {
+                    if apart {
+                        Circle().inset(by: 1).stroke(nodeColor, lineWidth: 2)
+                    } else if outline {
                         Circle().fill(ski.colors.snow)
                         Circle().inset(by: 1).stroke(nodeColor, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                     } else { Circle().fill(nodeColor) }
-                    NodeGlyph(node: node, color: outline ? nodeColor : .white).frame(width: 18, height: 18)
+                    NodeGlyph(node: node, color: outline || apart ? nodeColor : .white).frame(width: 18, height: 18)
                 }
                     .frame(width: 30, height: 30).padding(.top, 4)
             }
