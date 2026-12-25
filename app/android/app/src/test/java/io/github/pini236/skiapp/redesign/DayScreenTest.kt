@@ -21,7 +21,7 @@ class DayScreenTest {
 
     private fun rec(o: JSONObject) = DaysByDate.Rec(o.getString("id"), o.getLong("start"), o.lng("first"), o.lng("end"), o.str("tz"),
         DaysByDate.State.valueOf(o.getString("state").uppercase()), o.getBoolean("inside"), o.getInt("descents"), o.getDouble("drop_m"), o.getDouble("dist_m"), o.dbl("max_kmh"),
-        o.lng("cut_at"), o.getBoolean("record"))
+        o.lng("cut_at"), o.getBoolean("record"), if (o.has("stop_at")) o.lng("stop_at") else null)
 
     /** One recording's rows, through the same model and rules as its own page. */
     private fun rowsOf(result: JSONObject, topAt: Long?): List<DayTimelineRules.Row> {
@@ -31,7 +31,8 @@ class DayScreenTest {
     }
 
     private fun text(r: DayScreen.Row): String = when (r) {
-        is DayScreen.Seam -> "seam ${r.t} ${r.at} ${r.to} ${r.minutes} ${r.cut}"
+        is DayScreen.Cut -> "cut ${r.t} ${r.at}"
+        is DayScreen.Blank -> "unrec ${r.id} ${r.why.name.lowercase()} ${r.t} ${r.at} ${r.to}"
         is DayScreen.Unread -> "${r.rec.state.name.lowercase()} ${r.rec.id} ${r.t} ${r.at} ${r.to}"
         is DayScreen.Own -> "${r.rec.id} ${r.t} ${r.at} " + when (val x = r.row) {
             is DayTimelineRules.Lift -> "lift ${x.name} ${x.minutes} ${x.queueMin}"
@@ -44,7 +45,8 @@ class DayScreenTest {
 
     private fun text(o: JSONObject): String = when (val k = o.getString("kind")) {
         "head" -> "head ${o.optString("part")}${o.optString("date")} ${o.getInt("descents")}"
-        "seam" -> "seam ${o.getLong("t")} ${o.getString("at")} ${o.getString("to")} ${o.getInt("min")} ${o.getBoolean("cut")}"
+        "cut" -> "cut ${o.getLong("t")} ${o.getString("at")}"
+        "unrec" -> "unrec ${o.getString("id")} ${o.getString("reason")} ${o.getLong("t")} ${o.getString("at")} ${o.str("to")}"
         "pending", "failed", "running" -> "$k ${o.getString("id")} ${o.getLong("t")} ${o.getString("at")} ${o.str("to")}"
         else -> "${o.getString("id")} ${o.getLong("t")} ${o.getString("at")} " + when (k) {
             "lift" -> "lift ${o.getString("name")} ${o.getInt("min")} ${o.getInt("queue")}"
@@ -72,12 +74,16 @@ class DayScreenTest {
         }
         if (page == DayScreen.Page.ONE) return
         assertEquals(name, want.getBoolean("whole"), DayScreen.whole(rs))
-        val rows = DayScreen.rows(rs) { r -> rowsOf(results.getValue(r.id), if (r.id == n?.maxId) n.maxAt else null) }
+        val groups = DayScreen.rows(recs) { r -> rowsOf(results.getValue(r.id), if (r.id == n?.maxId) n.maxAt else null) }
+        val rows = groups
             .flatMap { g -> listOf("head ${g.date ?: if (g.part == 0) "morning" else "noon"} ${g.descents}") + g.rows.map { text(it) } }
         assertEquals(name, want.getJSONArray("rows").objs().map { text(it) }, rows)
-        val seams = DayScreen.rows(rs) { r -> rowsOf(results.getValue(r.id), null) }.flatMap { it.rows }.filterIsInstance<DayScreen.Seam>()
-        assertEquals("$name hidden", want.getJSONArray("rows").objs().filter { it.getString("kind") == "seam" }.map { it.getBoolean("hidden") },
-            seams.map { DayScreen.hidden(recs, it.t, it.t + it.minutes * 60_000L) })
+        // the line goes on only to a row of the same recording, and never past the end
+        val flat = groups.flatMap { it.rows }
+        for (i in flat.indices) {
+            val a = (flat[i] as? DayScreen.Own)?.rec?.id
+            assertEquals("$name line $i", a != null && i < flat.size - 1 && (flat[i + 1] as? DayScreen.Own)?.rec?.id != a, DayScreen.ends(flat, i))
+        }
         val pieces = DayScreen.chart(rs)
         assertEquals(name, want.getJSONArray("chart").objs().map { o -> listOf(o.getString("kind"), o.getLong("from"), o.getLong("to"), if (o.has("ids")) o.getJSONArray("ids").strings() else o.lng("min")?.toInt()) },
             pieces.map { p -> listOf(if (p.seam) "seam" else "block", p.from, p.to, if (p.seam) p.minutes else p.ids) })
@@ -94,7 +100,7 @@ class DayScreenTest {
 
     @Test fun everyCaseAndEveryDeleteInAnyPhoneZone() {
         val cases = fx.getJSONArray("cases").objs()
-        assertTrue(cases.size >= 25)
+        assertTrue(cases.size >= 32)
         for (zone in listOf("Asia/Tbilisi", "America/Los_Angeles", "Pacific/Auckland")) {
             TimeZone.setDefault(TimeZone.getTimeZone(zone))
             for (c in cases) {
@@ -104,6 +110,20 @@ class DayScreenTest {
                 assertEquals(name, 1, DaysByDate.dates(recs).size)
                 check(name, recs, res, c.getJSONObject("screen"))
                 c.getJSONArray("delete").strings().zip(c.getJSONArray("after").objs()).forEach { (id, want) -> recs = recs.filter { it.id != id }; check("$name without $id", recs, res, want) }
+            }
+        }
+    }
+
+    /** The page of one recording: what came after midnight is last, under its date. */
+    @Test fun oneRecordingOverMidnight() {
+        for (zone in listOf("Asia/Tbilisi", "America/Los_Angeles", "Pacific/Auckland")) {
+            TimeZone.setDefault(TimeZone.getTimeZone(zone))
+            for (c in fx.getJSONArray("alone").objs()) {
+                val name = c.getString("name") + " " + zone; val r = rec(c.getJSONObject("recording")); val res = c.getJSONObject("result")
+                val rows = rowsOf(res, res.getJSONObject("stats").getJSONObject("max_at").getLong("t"))
+                val heads = DayScreen.heads(rows, io.github.pini236.skiapp.dayrec.upload.DaySummary.dayOf(r.start, r.tz), { it.t0 }, { r.tz })
+                assertEquals(name, c.getJSONArray("rows").objs().map { text(it) },
+                    heads.flatMap { h -> listOf("head ${h.date ?: if (h.part == 0) "morning" else "noon"} ${h.rows.count { it is DayTimelineRules.Descent }}") + h.rows.map { text(DayScreen.Own(r, it)) } })
             }
         }
     }

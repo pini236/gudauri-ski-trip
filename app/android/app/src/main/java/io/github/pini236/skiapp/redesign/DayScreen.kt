@@ -4,10 +4,10 @@ import io.github.pini236.skiapp.dayrec.upload.DaySummary
 import org.json.JSONObject
 
 /**
- * The day screen over several recordings of one date (step B of design/handoff/2026-12-24-days-by-date, boards DD50 to DD65).
+ * The day screen over several recordings of one date (step B of design/handoff/2026-12-24-days-by-date, boards DD50 to DD67).
  * Port of tools/dayrec/dayscreen.py, where the rules are written; the cases are tools/fixtures/day-screen.json. It only reads,
  * at display time: nothing on disk is merged or changed, and the moments' counters are never run. A date with one recording
- * ([Page.ONE]) is today's screen of that recording and never comes through here.
+ * ([Page.ONE]) is today's screen of that recording; of these rules it has only the [heads].
  */
 internal object DayScreen {
     /** A shorter time between two recordings is not shown. */
@@ -24,8 +24,11 @@ internal object DayScreen {
     sealed interface Row { val t: Long; val at: String }
     /** A row of one recording, as its own page has it. */
     class Own(val rec: DaysByDate.Rec, val row: DayTimelineRules.Row) : Row { override val t get() = row.t0; override val at get() = DaysByDate.hm(row.t0, rec.tz) }
-    /** Nothing was recorded here. Its own kind: no rule of a recording (a hole, a break, a queue) ever sees it. */
-    class Seam(override val t: Long, override val at: String, val to: String, val minutes: Int, val cut: Boolean) : Row
+    /** The recording that ended here had no closing line, and another comes later: only its tag (DD54). Time with no recording has no row. */
+    class Cut(override val t: Long, override val at: String) : Row
+    /** A recording between two of the day that has nothing to show (DD67): why, and its hours ([to] null: its end is not known). */
+    class Blank(val id: String, val why: Why, override val t: Long, override val at: String, val to: String?) : Row
+    enum class Why { NO_DESCENTS, NO_LOCATION }
     /** A recording that is not analysed: its hours only ([to] null: being recorded now, or it has no reading). */
     class Unread(val rec: DaysByDate.Rec, override val t: Long, override val at: String, val to: String?) : Row
     /** The rows under one head: [date] after midnight, else [part] (partOfDay). */
@@ -47,11 +50,16 @@ internal object DayScreen {
     fun inDay(recs: List<DaysByDate.Rec>): List<DaysByDate.Rec> =
         recs.sortedWith(compareBy({ it.start }, { it.id })).filter { it.state != DaysByDate.State.OK || DaysByDate.counts(it) }
 
-    /** Whether a recording that the day does not show lies, even in part, between two times (board DD67, not shown until it is approved). */
-    fun hidden(all: List<DaysByDate.Rec>, from: Long, to: Long): Boolean {
-        val mine = inDay(all).map { it.id }.toSet()
-        return all.any { it.id !in mine && span(it).first < to && span(it).last > from }
-    }
+    /**
+     * The recordings of the date with nothing to show that lie, even in part, between two times. One outside Gudauri with
+     * descents did work: it is in "Other recordings", and nothing is said of it here.
+     */
+    private fun nothing(all: List<DaysByDate.Rec>, from: Long, to: Long): List<Pair<Blank, String?>> =
+        all.sortedWith(compareBy({ it.start }, { it.id })).filter { DaysByDate.hidden(it) && (it.first == null || it.descents == 0) }.mapNotNull { r ->
+            val a = span(r).first; val b = r.end ?: r.stopAt
+            if (a >= to || (b ?: a) <= from) null
+            else Blank(r.id, if (r.first == null) Why.NO_LOCATION else Why.NO_DESCENTS, a, DaysByDate.hm(a, r.tz), b?.let { DaysByDate.hm(it, r.tz) }) to r.tz
+        }
 
     fun page(inDay: List<DaysByDate.Rec>) = when (inDay.size) { 0 -> Page.CLOSED; 1 -> Page.ONE; else -> Page.MERGED }
 
@@ -83,30 +91,59 @@ internal object DayScreen {
 
     fun segsOf(result: JSONObject): List<JSONObject> = result.optJSONArray("segments")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
 
-    /** The timeline. [rowsOf]: the rows of one analysed recording, made for it alone, so its rules never see a neighbour. */
-    fun rows(inDay: List<DaysByDate.Rec>, rowsOf: (DaysByDate.Rec) -> List<DayTimelineRules.Row>): List<Group> {
+    /**
+     * The timeline of the date's recordings, [all] of them: the ones that are not in the day can have a row too ([Blank]).
+     * [rowsOf]: the rows of one analysed recording, made for it alone, so its rules never see a neighbour.
+     */
+    fun rows(all: List<DaysByDate.Rec>, rowsOf: (DaysByDate.Rec) -> List<DayTimelineRules.Row>): List<Group> {
+        val inDay = inDay(all)
         if (inDay.isEmpty()) return emptyList()
-        val all = ArrayList<Pair<Row, String?>>() // with its time zone
+        val out = ArrayList<Pair<Row, String?>>() // with its time zone
+        val said = HashSet<String>()
         var before: DaysByDate.Rec? = null // the one with the latest end so far
         for (r in inDay) {
             val s = span(r)
             before?.let { p ->
                 val e = span(p).last
-                if (s.first - e >= SEAM_MS) all += Seam(e, DaysByDate.hm(e, p.tz), DaysByDate.hm(s.first, r.tz), wholeMin(s.first - e), p.cutAt != null && p.state != DaysByDate.State.RUNNING) to p.tz
+                if (s.first - e >= SEAM_MS) {
+                    if (p.cutAt != null && p.state != DaysByDate.State.RUNNING) out += Cut(e, DaysByDate.hm(e, p.tz)) to p.tz
+                    out += nothing(all, e, s.first).filter { said.add(it.first.id) }
+                }
             }
-            if (r.state == DaysByDate.State.OK) { for (x in rowsOf(r)) all += Own(r, x) to r.tz }
-            else all += Unread(r, s.first, DaysByDate.hm(s.first, r.tz), if (r.state == DaysByDate.State.RUNNING || r.end == null) null else DaysByDate.hm(s.last, r.tz)) to r.tz
+            if (r.state == DaysByDate.State.OK) { for (x in rowsOf(r)) out += Own(r, x) to r.tz }
+            else out += Unread(r, s.first, DaysByDate.hm(s.first, r.tz), if (r.state == DaysByDate.State.RUNNING || r.end == null) null else DaysByDate.hm(s.last, r.tz)) to r.tz
             if (before == null || s.last > span(before!!).last) before = r
         }
-        val day = DaySummary.dayOf(inDay[0].start, inDay[0].tz)
-        val out = ArrayList<Group>()
-        for ((x, tz) in all.sortedBy { it.first.t }) { // stable: at one time, the earlier recording's rows, then the seam
-            val date = DaySummary.dayOf(x.t, tz).takeIf { it > day }
-            val part = if (date != null) 1 else partOfDay(DaysByDate.hm(x.t, tz).substring(0, 2).toInt())
-            val g = out.lastOrNull()
-            if (g != null && g.date == date && g.part == part) (g.rows as ArrayList<Row>) += x else out += Group(part, date, arrayListOf(x))
+        // stable: at one time, the earlier recording's rows, then the gap's, then the next one's
+        return heads(out.sortedBy { it.first.t }, DaySummary.dayOf(inDay[0].start, inDay[0].tz), { it.first.t }, { it.second }).map { h -> Group(h.part, h.date, h.rows.map { it.first }) }
+    }
+
+    /** Rows under one head: see [Group]. */
+    class Head<R>(val part: Int, val date: String?, val rows: List<R>)
+
+    /**
+     * The heads over [rows], which are in time order: morning and noon of [day], and the date once a row is of a later one, so
+     * what came after midnight stays last (DD62). For the merged day and for the page of one recording.
+     */
+    fun <R> heads(rows: List<R>, day: String, t: (R) -> Long, tz: (R) -> String?): List<Head<R>> {
+        val out = ArrayList<Head<R>>()
+        for (x in rows) {
+            val date = DaySummary.dayOf(t(x), tz(x)).takeIf { it > day }
+            val part = if (date != null) 1 else partOfDay(DaysByDate.hm(t(x), tz(x)).substring(0, 2).toInt())
+            val h = out.lastOrNull()
+            if (h != null && h.date == date && h.part == part) (h.rows as ArrayList<R>) += x else out += Head(part, date, arrayListOf(x))
         }
         return out
+    }
+
+    /**
+     * Whether no line leads from row [i] on: what follows it is not of the same recording. No line joins two recordings, and
+     * the last row of one that is followed by another has a little more space under it (DD53). [rows]: of the whole day.
+     */
+    fun ends(rows: List<Row>, i: Int): Boolean {
+        val own = rows[i] as? Own ?: return false
+        val next = rows.getOrNull(i + 1) ?: return false
+        return (next as? Own)?.rec?.id != own.rec.id
     }
 
     private fun wholeMin(ms: Long) = ((ms + 30_000L) / 60_000L).toInt()

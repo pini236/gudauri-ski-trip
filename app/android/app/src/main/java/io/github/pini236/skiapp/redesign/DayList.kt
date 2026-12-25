@@ -153,8 +153,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
             val read = if (byDate) files.map { f -> readRecording(ctx, f) } else emptyList()
             val best = runCatching { MomentsStore.history(files.firstOrNull()?.parentFile ?: ctx.filesDir).optJSONObject("best") }.getOrNull() ?: JSONObject()
             val saved = savedDays(files)
-            val perRec = Records.rows(best, saved)
-            val rows = if (byDate) Records.byDate(perRec, read.map { it.rec(false) }, saved) else perRec
+            val rows = if (byDate) Records.byDate(best, read.map { it.rec(false) }, saved) else Records.rows(best, saved)
             val recordDay = rows.firstOrNull { it.what == "max_kmh" }?.day?.id
             val m = scene?.let { sc -> OnMountain.load(ctx, night, sc.terrain::elev) }
             val faint = if (m != null) projectRuns(m, scene?.runs) else emptyList()

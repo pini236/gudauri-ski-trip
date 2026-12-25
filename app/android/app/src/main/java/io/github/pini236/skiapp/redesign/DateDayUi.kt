@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -220,7 +221,7 @@ internal fun hoursOf(d: DateDay): String {
     return "${DaysByDate.hm(DayScreen.span(d.recs[0]).first, d.recs[0].tz)}–${DaysByDate.hm(DayScreen.span(last).last, last.tz)}" + if (end != d.date) " (${short(end)})" else ""
 }
 
-/** The ridge of a date and its timeline, over all its recordings (boards DD52, DD53, DD60, DD62, DD65). The page of one recording is [DayRidge]. */
+/** The ridge of a date and its timeline, over all its recordings (boards DD52, DD53, DD54, DD60, DD62, DD65, DD67). The page of one recording is [DayRidge]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics, onDelete: (File) -> Unit,
@@ -237,7 +238,9 @@ internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics
     val tc = TlColors(ink, muted, rule, glass, night)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val groups = remember(d, places) { d.rows(runs, places?.places.orEmpty()) }
-    LaunchedEffect(d) { Qa.log("redesign date ridge ${groups.sumOf { it.rows.size }} seams ${groups.sumOf { g -> g.rows.count { it is DayScreen.Seam } }} heads ${groups.size}") }
+    // the rows of the day one after another, to know which one ends its recording
+    val flat = remember(groups) { groups.flatMap { it.rows } }
+    LaunchedEffect(d) { Qa.log("redesign date ridge ${flat.size} seams ${d.pieces.count { it.seam }} heads ${groups.size} cut ${flat.count { it is DayScreen.Cut }} nothing ${flat.count { it is DayScreen.Blank }}") }
     // one descent as a film, from its own recording
     var film by remember(d) { mutableStateOf<Pair<DateDay.Part, DayModel.Descent>?>(null) }
     BackHandler(film != null) { film = null }
@@ -248,8 +251,8 @@ internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics
     LaunchedEffect(RedesignQa.seq) {
         when (RedesignQa.cmd) {
             "ridge:end" -> { listState.scrollToItem(rowTimes.size); Qa.log("redesign day ridge end") }
-            // the row before the first seam under the strip, and the first head with a date
-            "ridge:seam" -> { val i = rowTimes.indexOf(groups.firstNotNullOfOrNull { g -> g.rows.firstOrNull { it is DayScreen.Seam } }?.t); if (i > 0) listState.scrollToItem(i - 1, -(180 * dens).toInt()); Qa.log("redesign day ridge seam") }
+            // the last row of the first recording under the strip, and the first head with a date
+            "ridge:seam" -> { val i = rowTimes.indexOf(flat.indices.firstOrNull { DayScreen.ends(flat, it) }?.let { flat[it].t }); if (i > 0) listState.scrollToItem(i - 1, -(180 * dens).toInt()); Qa.log("redesign day ridge seam") }
             "ridge:midnight" -> { val i = 3 + groups.takeWhile { it.date == null }.sumOf { it.rows.size + 1 }; listState.scrollToItem((i - 2).coerceAtLeast(0), -(140 * dens).toInt()); Qa.log("redesign day ridge midnight") }
         }
     }
@@ -274,9 +277,14 @@ internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics
                 }
                 items(g.rows) { r ->
                     when (r) {
-                        is DayScreen.Seam -> SeamRow(r, tc)
+                        is DayScreen.Cut -> CutRow(r, tc)
+                        is DayScreen.Blank -> BlankRow(r, tc)
                         is DayScreen.Unread -> UnreadRow(r, tc)
-                        is DayScreen.Own -> OwnRow(r, d, runs, ramp, tc) { p, x -> haptics.tick(.3f); film = p to x }
+                        is DayScreen.Own -> {
+                            val ends = remember(flat, r) { DayScreen.ends(flat, flat.indexOf(r)) }
+                            OwnRow(r, d, runs, ramp, if (ends) tc.noLine() else tc) { p, x -> haptics.tick(.3f); film = p to x }
+                            if (ends) Spacer(Modifier.height(12.dp))
+                        }
                     }
                 }
             }
@@ -307,7 +315,7 @@ internal fun dateText(date: String): String = LocalDate.parse(date).let { "${it.
 
 /** The head of the rows after midnight (DD62): their date, as the day's list writes it. */
 @Composable
-private fun DateHead(date: String, descents: Int, c: TlColors) {
+internal fun DateHead(date: String, descents: Int, c: TlColors) {
     val locale = LocalContext.current.resources.configuration.locales[0]
     Row(Modifier.padding(top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(DateTimeFormatter.ofPattern("EEE", locale).format(LocalDate.parse(date)) + " · " + ltr(short(date)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = c.muted)
@@ -332,24 +340,36 @@ private fun OwnRow(r: DayScreen.Own, d: DateDay, runs: Runs?, ramp: IntArray, c:
     }
 }
 
-/** Nothing was recorded here (DD53, DD54): its length, its hours, and when the recording before it was cut. */
+/** The recording before the gap was cut (DD54): its tag alone. */
 @Composable
-private fun SeamRow(r: DayScreen.Seam, c: TlColors) {
+private fun CutRow(r: DayScreen.Cut, c: TlColors) {
     TimelineLine(r.at, Node.Off, c.muted, c.muted, dotted = false, c = c, modifier = Modifier.semantics(mergeDescendants = true) { }, hollow = true) {
-        Text(stringResource(R.string.app_day_unrec, length(r.minutes)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.ink)
-        Text(ltr("${r.at}–${r.to}"), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
-        if (r.cut) {
-            val col = Color(if (c.night) 0xFFFFB454 else 0xFFB45F06)
-            Text(stringResource(R.string.app_md_cut, r.at), Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(col.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 2.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = col)
-        }
+        val col = Color(if (c.night) 0xFFFFB454 else 0xFFB45F06)
+        Text(stringResource(R.string.app_md_cut, r.at), Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(col.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 2.dp),
+            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = col)
     }
 }
 
-/** A recording that is not analysed (DD65): "processing", or only its hours when that failed or it is being recorded now. */
+/** A recording in the gap with nothing to show (DD67): why, in the words of "Other recordings", and its hours. Not a button. */
+@Composable
+private fun BlankRow(r: DayScreen.Blank, c: TlColors) {
+    TimelineLine(r.at, Node.Off, c.muted, c.muted, dotted = false, c = c, modifier = Modifier.semantics(mergeDescendants = true) { }, hollow = true) {
+        Text(stringResource(when (r.why) { DayScreen.Why.NO_DESCENTS -> R.string.app_md_rec_none; DayScreen.Why.NO_LOCATION -> R.string.app_md_loc_none }),
+            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.ink)
+        Text(ltr(r.at + (r.to?.let { "–$it" } ?: "")), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
+    }
+}
+
+/** A recording that is not analysed (DD65, DD67): "processing", or only its hours when that failed or it is being recorded now. */
 @Composable
 private fun UnreadRow(r: DayScreen.Unread, c: TlColors) {
     val hours = ltr(r.at + (r.to?.let { "–$it" } ?: ""))
+    if (r.rec.state == DaysByDate.State.FAILED) {
+        TimelineLine(r.at, Node.Off, c.muted, c.muted, dotted = false, c = c, modifier = Modifier.semantics(mergeDescendants = true) { }, hollow = true) {
+            Text(hours, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.ink)
+        }
+        return
+    }
     TimelineLine(r.at, Node.Wait, c.muted, c.muted, dotted = false, c = c, modifier = Modifier.semantics(mergeDescendants = true) { }, hollow = true) {
         if (r.rec.state == DaysByDate.State.PENDING) Text(stringResource(R.string.app_day_loading), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.ink)
         Text(hours, fontFamily = Gudi, fontSize = 13.sp, color = c.muted, modifier = Modifier.padding(top = if (r.rec.state == DaysByDate.State.PENDING) 0.dp else 4.dp))

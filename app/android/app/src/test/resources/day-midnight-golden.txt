@@ -1,0 +1,41 @@
+== full_day 22:00
+head noon 6
+22:00 lift
+22:10 descent
+22:15 lift
+22:22 descent
+22:27 lift
+22:34 descent
+22:38 lift
+22:50 descent
+22:54 lift
+23:02 descent
+23:09 lift
+23:17 lift
+23:24 descent
+23:28 lift
+23:34 break
+head 2027-01-16 6
+00:09 descent
+00:17 lift
+00:24 descent
+00:26 lift
+00:34 descent
+00:37 lift
+00:47 descent
+00:58 walk
+01:05 lift
+01:14 descent
+01:17 lift
+01:21 descent
+== queue_and_hut 23:40
+head noon 0
+23:40 lift
+23:53 break
+head 2027-01-17 1
+00:18 descent
+== run_short_stop 23:58
+head noon 1
+23:58 descent
+head 2027-01-18 0
+00:01 lift

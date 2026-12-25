@@ -25,8 +25,13 @@ internal object Records {
     /**
      * The numbers "in a day" by date (tools/dayrec/days.py `records`, rule 9; Pini, 24.12.2026): the biggest date in place of the
      * biggest recording. A bigger record of the history stays as [rows] has it. The other rows are of one descent: as they are.
+     * All of them only from Gudauri (rule 10): the history [best] is read through [here] and never written.
      */
-    fun byDate(rows: List<Row>, recs: List<DaysByDate.Rec>, days: List<SavedDay>): List<Row> {
+    fun byDate(best: JSONObject, recs: List<DaysByDate.Rec>, days: List<SavedDay>): List<Row> {
+        val away = recs.filter { DaysByDate.hidden(it) }.map { it.id }.toSet()
+        val ours = days.filter { it.id !in away }
+        val out = recs.filter { DaysByDate.hidden(it) && !it.inside }.map { it.id }.toSet()
+        val rows = rows(here(best, ours, days.filter { it.id in out }), ours)
         val cards = DaysByDate.dates(recs.filterNot(DaysByDate::hidden)).asReversed().filter { it.descents > 0 }
         return rows.map { r ->
             val of: (DaysByDate.DateCard) -> Double = when (r.what) {
@@ -37,9 +42,33 @@ internal object Records {
             }
             val top = cards.maxByOrNull(of) // the first of equal ones
             if (top == null || of(top) <= 0 || (r.value != null && r.value > of(top) + .05)) return@map r
-            Row(r.what, of(top), days.firstOrNull { it.id == top.recs.first { x -> x.state == DaysByDate.State.OK && x.descents > 0 }.id },
+            Row(r.what, of(top), ours.firstOrNull { it.id == top.recs.first { x -> x.state == DaysByDate.State.OK && x.descents > 0 }.id },
                 fresh = top === cards.last() && cards.dropLast(1).all { of(it) < of(top) }, date = top)
         }
+    }
+
+    /** What a recording could have written in the history under a key; a recording of one descent writes no "in a day". */
+    private fun own(what: String, d: SavedDay): Double? = when (what) {
+        "longest_m" -> descents(d.result).filter { !it.optBoolean("gap") }.mapNotNull { num(it, "dist_m") }.maxOrNull()
+        "steep_deg" -> items(d.moments).firstOrNull { it.optString("key") == "steepest" }?.let { num(it.optJSONObject("p"), "deg") }
+        "max_kmh" -> num(d.result.optJSONObject("stats"), what)
+        else -> if (isDay(d.result)) num(d.result.optJSONObject("stats"), what) else null
+    }
+
+    /**
+     * The history's records as they are read: one that is bigger than everything of [ours], and that a recording of [outside]
+     * has, was set outside Gudauri and is no record; the greatest of ours stands in its place, or none. One that no recording
+     * has is of a deleted day and stays.
+     */
+    fun here(best: JSONObject, ours: List<SavedDay>, outside: List<SavedDay>): JSONObject {
+        val out = JSONObject(best.toString())
+        for (what in ORDER) {
+            val old = num(best, what) ?: continue
+            val mine = ours.mapNotNull { own(what, it) }
+            if (outside.none { d -> own(what, d)?.let { near(it, old) } == true } || mine.any { it > old || near(it, old) }) continue
+            mine.filter { it > 0 }.maxOrNull()?.let { out.put(what, it) } ?: out.remove(what)
+        }
+        return out
     }
 
     /** The order of the six rows (the handoff's table). */

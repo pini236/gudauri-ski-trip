@@ -160,21 +160,40 @@ class DaysByDateTest {
         assertEquals(legacy(files), DaysByDate.count(files, now, by = false))
     }
 
-    /** D9: the numbers "in a day" are of a date; without a bigger date the row is the one of before, untouched. */
+    /** A saved day with what the fixture says of a recording, as its analysis and its moments would. */
+    private fun saved(o: JSONObject): Records.SavedDay {
+        val r = rec(o); val longest = if (o.has("longest_m")) o.dblOrNull("longest_m") else null
+        val downs = (0 until r.descents).joinToString(",") { """{"type":"descent","t0":$it,"t1":$it,"dist_m":${if (it == 0) longest ?: 0.0 else 0.0}}""" }
+        val res = JSONObject("""{"mode":"${o.getString("mode")}","segments":[$downs],"stats":{"descents":${r.descents},"drop_m":${r.dropM},"ski_dist_m":${r.distM},"max_kmh":${r.maxKmh}}}""")
+        val deg = if (o.has("steep_deg")) o.dblOrNull("steep_deg") else null
+        return Records.SavedDay(r.id, r.start, res, deg?.let { JSONObject("""{"items":[{"key":"steepest","t":0,"p":{"run":"x","deg":${it.toInt()},"ever":false}}]}""") })
+    }
+
+    /** D9 and rule 10: the numbers "in a day" are of a date, and only from Gudauri. The history itself is only read. */
     @Test fun theBiggestDayIsADate() = inEveryZone {
         for (c in fix.getJSONArray("records").objs()) {
-            val n = c.getString("name"); val best = c.getJSONObject("best")
-            val recs = c.getJSONArray("recordings").objs().map(::rec)
-            val saved = recs.map { Records.SavedDay(it.id, it.start, JSONObject(), null) }
-            val before = Records.ORDER.map { Records.Row(it, if (best.has(it)) best.dblOrNull(it) else 7.0, null) }
-            val after = Records.byDate(before, recs, saved)
-            assertEquals(n, Records.ORDER, after.map { it.what })
-            for ((b, a) in before.zip(after)) {
-                val e = c.getJSONObject("expect").optJSONObject(b.what)
-                if (e == null || e.isNull("date")) { assertTrue("$n ${b.what}", a === b); continue }
-                assertEquals("$n ${b.what}", e.getDouble("value"), a.value!!, .051)
-                assertEquals("$n ${b.what}", listOf<Any?>(e.getString("date"), e.getBoolean("fresh")), listOf<Any?>(a.date?.date, a.fresh))
-                assertEquals("$n ${b.what}", a.date!!.recs.first { it.state == DaysByDate.State.OK && it.descents > 0 }.id, a.day?.id)
+            val n = c.getString("name"); val best = c.getJSONObject("best"); val was = best.toString()
+            val os = c.getJSONArray("recordings").objs(); val recs = os.map(::rec)
+            val rows = Records.byDate(best, recs, os.filter { it.getString("state") == "ok" }.map(::saved))
+            assertEquals(n, Records.ORDER, rows.map { it.what }); assertEquals(n, was, best.toString())
+            for (r in rows) {
+                val e = c.getJSONObject("expect").optJSONObject(r.what) ?: continue
+                val tag = "$n ${r.what}"
+                assertEquals(tag, e.isNull("value"), r.value == null)
+                if (r.value != null) assertEquals(tag, e.getDouble("value"), r.value!!, .051)
+                assertEquals(tag, listOf<Any?>(e.str("date"), e.getBoolean("fresh")), listOf<Any?>(r.date?.date, r.date != null && r.fresh))
+                if (r.date != null) assertEquals(tag, r.date!!.recs.first { it.state == DaysByDate.State.OK && it.descents > 0 }.id, r.day?.id)
+            }
+        }
+    }
+
+    @Test fun theRecordsOfADescentAreFromGudauri() = inEveryZone {
+        for (c in fix.getJSONArray("of_descent").objs()) {
+            val n = c.getString("name"); val best = c.getJSONObject("best"); val os = c.getJSONArray("recordings").objs()
+            val rows = Records.byDate(best, os.map(::rec), os.filter { it.getString("state") == "ok" }.map(::saved)).associateBy { it.what }
+            for ((what, e) in c.getJSONObject("expect").let { x -> x.keys().asSequence().map { it to x.getJSONObject(it) }.toList() }) {
+                assertEquals("$n $what", e.dblOrNull("value"), rows.getValue(what).value)
+                assertEquals("$n $what", e.str("id"), rows.getValue(what).day?.id)
             }
         }
     }
