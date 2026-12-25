@@ -2446,7 +2446,7 @@ PYTHON
   qa "--es qa.redesign date:wait"; sleep 1; mark; qa "--es qa.tab days/$two_a"
   waitlog "redesign live day drawn" 120 || fail "day of a date: the first recording was not drawn while the second waits"; sleep 2; shot redesign-date-wait
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30 || fail "day of a date: the ridge did not open while one waits"
-  sleep 1; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; drag 540 1900 540 300 2500; sleep 1; shot redesign-date-wait-end
+  sleep 1; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-wait-rows; qa "--es qa.redesign ridge:end"; sleep 2; shot redesign-date-wait-end
   mark; qa "--es qa.redesign ridge:off"; qa "--es qa.redesign date:go"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: the second recording did not fill in"
   sleep 4; shot redesign-date-day
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge .* seams 1 " 30 || fail "day of a date: no seam between the two recordings"; sleep 1; shot redesign-date-ridge
@@ -2457,6 +2457,12 @@ PYTHON
   mark; qa "--es qa.tab days/$mid_a"; waitlog "redesign date day 2027-01-12 ok,ok" 120 || fail "day of a date: the date that crosses midnight did not open"
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; qa "--es qa.redesign ridge:midnight"; sleep 2; shot redesign-date-midnight
   adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  # English, left to right
+  adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
+  mark; qa "--es qa.mode day --es qa.redesign day --es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "day of a date: it did not open in English"; sleep 3; shot redesign-date-en
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-en-ridge; qa "--es qa.redesign ridge:seam"; sleep 2; shot redesign-date-en-seam
+  adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
   # DD60: the long one of three, by two touches; the numbers after are of the two that are left
   mark; qa "--es qa.mode night --es qa.tab days/$del_a"; waitlog "redesign date day 2027-01-13 ok,ok,ok" 120 || fail "day of a date: the date with three did not open"; sleep 3; shot redesign-date-night
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-three
@@ -2695,8 +2701,8 @@ redesign4() {
   else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
   rd_nosignal
-  days_by_date
   day_of_date
+  days_by_date
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
   for lc in ru ka en; do
