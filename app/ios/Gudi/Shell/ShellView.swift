@@ -314,6 +314,8 @@ struct ShellView: View {
                              if let e = (try? DayStore(dir: DayRecorder.folder))?.days().first(where: { $0.start == u.start }) { DayStore.deleteDay(e) }
                              shell.dayEnd = nil
                          })
+                    // the dock stays over this screen: at large text the buttons scroll clear of it
+                    .contentMargins(.bottom, dockHeight + 8, for: .scrollContent)
                     .background(.ultraThinMaterial).transition(.opacity)
                     .escapeAction { shell.dayEnd = nil }
             case .noDescent(let u)?:
