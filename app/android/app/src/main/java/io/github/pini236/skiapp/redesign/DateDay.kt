@@ -89,6 +89,11 @@ internal class DateDay(val date: String, all: List<Part>, private val rules: JSO
             return DaySummary.dayOf(start, h?.optString("tz")?.ifEmpty { null })
         }
 
+        /** The date to keep over a restart (the recording itself may be deleted by then), with the recording it is of. */
+        fun toSave(date: String, f: File) = "${f.name} $date"
+        /** The date that was kept, only when it is of [f]. */
+        fun savedDate(saved: String?, f: File): String? = saved?.takeIf { it.startsWith(f.name + " ") }?.substringAfterLast(' ')
+
         fun files(dir: File, date: String): List<File> = DaysByDate.recordings(dir).filter { dateOf(it) == date }.sortedBy { DaysByDate.idOf(it).toLongOrNull() ?: 0L }
 
         /**

@@ -58,6 +58,12 @@ From opening the six to the end of the second film: 50 MB, and the second film a
 
 **A lead for ROADMAP item 30:** the heap follows the times the mountain's surface is made again (each time the app comes back, `redesign live textures ok`), not the film: 545 MB over 44 of them and 394 MB over 33, about 12 MB each, and the same on `main` (537 over 44, run 51709085080). While a film runs with none, 3 to 7 MB per half. A correlation on an emulator, whose software GPU may count its textures in this heap; not proven, not looked for in the code.
 
+## Red run 51723452356 (25.12.2026, slow emulator)
+
+- App defect (step B, flag off), fixed: `rememberSaveable(file.path)` does not check its input when a value is restored. A day page whose activity started again but which was closed before it came back left its date in the saved state, and the next day page took it: the date had no other recordings there, so a date of two opened as one recording. The kept date now carries its recording (`DateDay.savedDate`, tested).
+- The same pattern holds `ridge`, `story` and `shareOnly` in `DayMountain.kt` (today's page, in the store). By reading only: the ridge or the story of a closed page could open over the next day. Not changed here.
+- Script, fixed: a drag over the list landed as a touch and opened a day; `bydate:off` was sent before the list was on the screen, so the switch stayed on for the next scene; a cut recording was copied before the app had started again, and its question covered the delete.
+
 ## Proposal: a shared fixture before the iPhone port
 
 Not built. `tools/fixtures/day-media.json` with the reference rules in `tools/dayrec/daymedia.py`, made the way `day-screen.json` and `dayscreen.py` are. Today the rules exist only in Kotlin (`DateStory.of`, `DayPaint.film`), so the Python has to be written from the rules here and checked against Kotlin, and an architect should look at the shape first (two platforms).

@@ -116,7 +116,8 @@ private sealed interface Shown {
 @Composable
 internal fun DayOfDate(file: File, scene: MapScene, mode: DayNight.Mode, haptics: Haptics, onSample: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    var date by rememberSaveable(file.path) { mutableStateOf<String?>(null) }
+    // with whose date it is: what a page that did not come back after a restart had saved is given to the next page that opens
+    var saved by rememberSaveable(file.path) { mutableStateOf<String?>(null) }
     var shown by remember(file) { mutableStateOf<Shown>(Shown.Reading) }
     var again by remember(file) { mutableIntStateOf(0) }
     LaunchedEffect(file, again) {
@@ -124,7 +125,7 @@ internal fun DayOfDate(file: File, scene: MapScene, mode: DayNight.Mode, haptics
             // the recorder closes the day that was just stopped, and writes its result; wait for it, up to a minute (as its own screen)
             var waited = 0
             while (DayRec.recording && (DayRec.current == null || DayRec.current == file) && waited < 200) { delay(300); waited++ }
-            val d = date ?: DateDay.dateOf(file)?.also { date = it }
+            val d = DateDay.savedDate(saved, file) ?: DateDay.dateOf(file)?.also { saved = DateDay.toSave(it, file) }
             val files = if (d == null) emptyList() else DateDay.files(DayRec.store(context).dir, d)
             if (d == null || files.size < 2) { shown = Shown.One(files.firstOrNull() ?: file, false); return@withContext }
             fun running(f: File) = f == DayRec.current

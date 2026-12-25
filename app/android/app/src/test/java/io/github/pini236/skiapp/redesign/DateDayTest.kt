@@ -141,6 +141,14 @@ class DateDayTest {
         assertEquals("opening a day, twice, changes no file: not the moments, not their counters", before, disk())
     }
 
+    @Test fun aKeptDateIsOnlyOfItsOwnRecording() {
+        val a = File(tmp.root, "day-1798172417000.jsonl"); val b = File(tmp.root, "day-1799645400000.jsonl")
+        val kept = DateDay.toSave("2026-12-25", a)
+        assertEquals("2026-12-25", DateDay.savedDate(kept, a))
+        assertNull("another page's date", DateDay.savedDate(kept, b))
+        assertNull(DateDay.savedDate(null, a))
+    }
+
     @Test fun aRecordingDeleted() {
         val a = put("run_single", "2027-01-12T09:00"); val b = put("full_day", "2027-01-12T10:30"); val c = put("queue_and_hut", "2027-01-12T17:30")
         val kept = listOf(a, c).associateWith { DayStore.momentsOf(it).readText() }
