@@ -18,7 +18,29 @@ internal object Records {
     class Row(
         val what: String, val value: Double?, val day: SavedDay?, val runs: List<String> = emptyList(),
         val at: DoubleArray? = null, val atT: Long? = null, val fresh: Boolean = false,
+        /** By date (D9): the date's card, whose sum this is; [day] is then its first recording. */
+        val date: DaysByDate.DateCard? = null,
     )
+
+    /**
+     * The numbers "in a day" by date (tools/dayrec/days.py `records`, rule 9; Pini, 24.12.2026): the biggest date in place of the
+     * biggest recording. A bigger record of the history stays as [rows] has it. The other rows are of one descent: as they are.
+     */
+    fun byDate(rows: List<Row>, recs: List<DaysByDate.Rec>, days: List<SavedDay>): List<Row> {
+        val cards = DaysByDate.dates(recs.filterNot(DaysByDate::hidden)).asReversed().filter { it.descents > 0 }
+        return rows.map { r ->
+            val of: (DaysByDate.DateCard) -> Double = when (r.what) {
+                "drop_m" -> ({ c -> c.dropM })
+                "descents" -> ({ c -> c.descents.toDouble() })
+                "ski_dist_m" -> ({ c -> c.distM })
+                else -> return@map r
+            }
+            val top = cards.maxByOrNull(of) // the first of equal ones
+            if (top == null || of(top) <= 0 || (r.value != null && r.value > of(top) + .05)) return@map r
+            Row(r.what, of(top), days.firstOrNull { it.id == top.recs.first { x -> x.state == DaysByDate.State.OK && x.descents > 0 }.id },
+                fresh = top === cards.last() && cards.dropLast(1).all { of(it) < of(top) }, date = top)
+        }
+    }
 
     /** The order of the six rows (the handoff's table). */
     val ORDER = listOf("max_kmh", "longest_m", "drop_m", "descents", "ski_dist_m", "steep_deg")

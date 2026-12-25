@@ -98,14 +98,16 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
             val files = DayRec.store(ctx).days().filter { !io.github.pini236.skiapp.dayrec.SampleDay.isSample(it) }
             val saved = savedDays(files)
             val best = runCatching { MomentsStore.history(files.firstOrNull()?.parentFile ?: ctx.filesDir).optJSONObject("best") }.getOrNull() ?: JSONObject()
-            val rs = Records.rows(best, saved)
+            val rs = Records.rows(best, saved).let { rs -> if (DaysByDate.on()) Records.byDate(rs, files.map { DaysByDate.light(it, it == DayRec.current) }, saved) else rs }
             val m = scene?.let { sc -> OnMountain.load(ctx, night, sc.terrain::elev) }
             val faint = if (m != null) projectRuns(m, scene?.runs) else emptyList()
             val map = HashMap<String, Tile>()
             for (r in rs) {
                 val day = r.day ?: continue
                 val f = files.firstOrNull { it.name == "day-${day.id}.jsonl" } ?: continue
-                val lines = dayLines(f, day.result)
+                // a date (D9): the lines and the descents of all its recordings
+                val parts = r.date?.recs?.mapNotNull { x -> saved.firstOrNull { it.id == x.id }?.let { s -> files.firstOrNull { it.name == "day-${s.id}.jsonl" }?.to(s) } }?.takeIf { it.isNotEmpty() } ?: listOf(f to day)
+                val lines = parts.flatMap { (pf, d) -> dayLines(pf, d.result) }
                 // the lines the drawing is about: the descent of the record, or the whole day
                 val about = when (r.what) {
                     "max_kmh", "longest_m" -> {
@@ -117,10 +119,11 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                 }
                 val win = if (m == null) null else WinData(faint, projectDay(m, about),
                     r.at?.let { a -> m.view.proj?.let { pj -> OnMountain.project(pj, m.elev, floatArrayOf(Geo.x(a[1]), Geo.y(a[0])), 2f) } })
-                val drops = day.result.optJSONArray("segments")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+                val drops = parts.flatMap { (_, d) -> d.result.optJSONArray("segments")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty() }
                     .filter { it.optString("type") == "descent" }.map { it.optDouble("drop_m", 0.0) }
                 val profile = if (r.what == "drop_m" && scene != null) runCatching {
-                    val pts = DayLog.read(f).points
+                    // one recording's ground, the biggest of the date: two are never drawn as one line
+                    val pts = DayLog.read(parts.maxByOrNull { (_, d) -> d.result.optJSONObject("stats")?.optDouble("drop_m", 0.0) ?: 0.0 }!!.first).points
                     val n = 64; val step = (pts.size / n).coerceAtLeast(1)
                     FloatArray(minOf(n, pts.size / step)) { i -> val p = pts[i * step]; scene.terrain.elev(Geo.x(p.lon), Geo.y(p.lat)) }
                 }.getOrNull() else null
@@ -189,7 +192,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                         for (what in pair) {
                             val r = list.firstOrNull { it.what == what } ?: Records.Row(what, null, null)
                             RecordTile(r, tiles[what], mountain, night, k, ramp, Modifier.weight(1f), ::runName, ::dateOf, ghost = empty || r.value == null) {
-                                r.day?.let { d -> haptics.tick(.3f); Qa.log("redesign records open $what"); onOpenDay(d.id) }
+                                r.day?.let { d -> haptics.tick(.3f); Qa.log("redesign records open $what"); r.date?.let { c -> DaysByDate.open(c, onOpenDay) } ?: onOpenDay(d.id) }
                             }
                         }
                     }
