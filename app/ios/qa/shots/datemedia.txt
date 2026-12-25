@@ -26,6 +26,7 @@ dm-video-he-night he night 0 dateday:two:video
 dm-film-he-day he day 0 dateday:two:film
 dm-film2-he-day he day 0 dateday:two:film2
 dm-film2-ru-night ru night 0 dateday:two:film2
+dm-film2-en-ax2 en day 0 dateday:two:film2+text=ax2
 # one recording, beside them: today's page and the example's story
 dm-one-he-day he day 0 dateday:one
 dm-sample-he-day he day 0 story:page

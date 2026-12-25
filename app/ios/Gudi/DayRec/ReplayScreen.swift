@@ -100,6 +100,7 @@ struct ReplayScreen: View {
                 Spacer(minLength: 0)
                 Text(track == nil ? "" : time).font(ski.type.text(16, .bold)).foregroundStyle(c.muted)
             }
+            if let day { soFar(day.soFar(now)) }
             Slider(value: $at, in: 0...span) { editing in if editing { playing = false } }
                 .disabled(track == nil)
                 .accessibilityLabel(S.appDayReplay)
@@ -120,6 +121,20 @@ struct ReplayScreen: View {
         .frame(maxWidth: .infinity)
         .background(c.paper)
         .overlay(alignment: .top) { Rectangle().fill(c.rule).frame(height: 1) }
+    }
+
+    /// By date (board DD51): the descents and the metres down so far.
+    private func soFar(_ n: (descents: Int, dropM: Double)) -> some View {
+        HStack(alignment: .top, spacing: 18) {
+            ForEach([(String(n.descents), S.appDaySumDescentsN(count: n.descents)), (DayRec.LiveNumbers.metres(n.dropM), S.appRecMDown)], id: \.1) { v, k in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(v).font(ski.type.text(16, .bold)).monospacedDigit().foregroundStyle(ski.colors.ink)
+                    Text(k).font(ski.type.text(12)).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func load() async {

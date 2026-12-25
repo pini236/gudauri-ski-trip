@@ -214,6 +214,17 @@ final class DateDayTests: XCTestCase {
             let shown = (0...1800).map { clock.at(Float($0) * 1000 / 30, of: 60_000) }
             XCTAssertEqual(shown.first, s.start); XCTAssertEqual(shown, shown.sorted())
             XCTAssertTrue(shown.allSatisfy { $0 <= seam.from || $0 >= seam.to - 1000 })
+            // the numbers so far only grow, stand still between the recordings, and end as the date's own
+            let far = shown.map(d.soFar)
+            XCTAssertEqual(far.first?.descents, 0); XCTAssertEqual(far.first?.dropM, 0)
+            XCTAssertTrue(zip(far, far.dropFirst()).allSatisfy { $0.descents <= $1.descents && $0.dropM <= $1.dropM })
+            let first = try XCTUnwrap(d.read[0].result?.stats), before = d.soFar(seam.from), after = d.soFar(seam.to - 1), end = d.soFar(s.end)
+            XCTAssertEqual(before.descents, first.descents); XCTAssertEqual(before.dropM, first.dropM, accuracy: 0.01)
+            XCTAssertEqual(after.descents, before.descents); XCTAssertEqual(after.dropM, before.dropM)
+            XCTAssertEqual(end.descents, n.descents); XCTAssertEqual(end.dropM, n.dropM, accuracy: 0.01)
+            // half of a descent's time is half of its metres
+            let whole = d.read[0].segs.first { $0.type == "descent" }!, half = d.soFar((whole.t0 + whole.t1) / 2)
+            XCTAssertEqual(half.descents, 1); XCTAssertEqual(half.dropM, (whole.dropM ?? 0) / 2, accuracy: 0.1)
             XCTAssertTrue(shown.contains { $0 <= seam.from }); XCTAssertTrue(shown.contains { $0 >= seam.to })
         }
         XCTAssertEqual(try disk(), before, "nothing is written: not the moments, not their counters")

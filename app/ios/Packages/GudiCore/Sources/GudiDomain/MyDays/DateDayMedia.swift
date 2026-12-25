@@ -23,6 +23,17 @@ extension DateDay {
                      maxKmh: numbers?.maxKmh, maxAt: numbers?.maxAt, maxLat: top?.maxLat, maxLon: top?.maxLon)
     }
 
+    /// The descents that have begun and the metres down by the film's moment `t`, over all the recordings (board DD51): a descent that is
+    /// going on gives its part of the metres by its time, as on Android (`DateFilmPanel`).
+    public func soFar(_ t: Int64) -> (descents: Int, dropM: Double) {
+        var n = 0, drop = 0.0
+        for case .descent(let d) in read.flatMap({ $0.day?.chapters.flatMap(\.items) ?? [] }) where d.t0 <= t {
+            n += 1
+            drop += t >= d.t1 ? d.dropM : d.dropM * Double(t - d.t0) / Double(max(d.t1 - d.t0, 1))
+        }
+        return (n, drop)
+    }
+
     /// The time zone of the recording that `t` is in, else of the one before it.
     public func zone(_ t: Int64) -> TimeZone {
         let r = recs.first { let s = DayScreen.span($0); return s.from <= t && t <= s.to } ?? recs.last { DayScreen.span($0).from <= t } ?? recs.first
