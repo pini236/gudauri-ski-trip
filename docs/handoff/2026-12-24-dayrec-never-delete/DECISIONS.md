@@ -265,3 +265,20 @@ His words: `תדחה את מחיקת הכל לאחרי שנסיים עם סבב 
 - What the builder found and what the item must handle when it starts (also in `docs/ROADMAP.md`, first item after the round): the existing `deleteAll` leaves each recording's `<start>.moments.json` (use the shared per-recording delete), does not skip a recording in progress (hide the line while recording), and the iPhone boards do not draw it (only Android `DD1`), so a small board comes first (rule 7).
 - Owner when it starts: the A2 iPhone builder `session_017QrNw8p4GJL6dos4wUUwRr`, or a fresh Opus 5.6 session under D21. Nothing built. WAITING A18 closed.
 - A19 (Android: "delete everything" removes a recording in progress) is a separate small fix and is not touched by this answer. A20 clarified by the sending session: the missing picture is the Android day screen's mountain picture on the iPhone day screen; he has not said before or after the flight.
+
+## 20. The iPhone mountain on the day screen waits too (A20), and the documentation rule, 25.12.2026 08:33 Israel time (06:33:47Z; relayed by the data session, cited tag)
+
+His words: `נשאיר את זה לאחרי סבב התיקונים הנוכחי, אבל חובה לתעדכ הכל כל הזמן כדי ששום דבר לא יתפספס`.
+
+- The mountain picture on the iPhone day screen (the Android day screen's mountain picture, missing on the iPhone) is deferred to right after the current round of fixes closes, second in line after "delete everything" (DECISIONS 19). WAITING A20 closed.
+- Rule (his): everything is documented all the time so nothing is missed. Every change of state, decision or deferral enters the documents in the same work round in which it happened (DECISIONS, WAITING, ROADMAP, STATUS).
+- `docs/ROADMAP.md` now holds one list, "Right after the current round of fixes", in his order, and a separate list of what the team deferred itself until after the trip, so it is clear which is his and which is ours.
+
+## 21. The recording-card line, short (A7), 25.12.2026 08:36 Israel time (06:36:09Z; relayed by the data session, cited tag; no `prev_id` shown, the note says it answers A7)
+
+His words: `1. תכתוב בקצרה בלי מסלולים רכבלים וסיכום`.
+
+- Read as: the line before a recording must be short and must not list the contents (no routes, lifts or summary). The proposed text is the sending session's, not his words: `נתוני היום נשמרים גם אצלנו, כדי לשפר את האפליקציה`.
+- NOT final. Sent to the architect (25.12.2026 06:4xZ) for one check against Google's prominent disclosure and Apple 5.1.1; if the short line is not enough, the architect says exactly what is missing and it goes back to Pini before any change. If approved: four languages, a board first if rule 7 requires, both phones with this version. WAITING A7 stays open until the verdict. Console guide section 4 is updated with the verdict.
+- Still open with him: the reason text for a recording whose analysis failed (the sending session proposed `לא הצלחנו לנתח את ההקלטה`); WAITING A21.
+

@@ -769,4 +769,15 @@
 - (25.12.2026, Pini's rule "what follows from what we set, you decide") A day with nothing to tell: the story page opens empty on one recording today, and the merged date copies it. Not offering a story on such a day is a good change but touches today's page on both phones (golden test); after the trip. Also the iPhone "delete everything" is sized by the A2 iPhone builder (Pini: add it if it is only a button and an existing API).
 - (25.12.2026, A2 iPhone builder's sizing of "delete everything", checked by the manager in the code) Android `DayStore.deleteAll()` (`DayLog.kt:239`) deletes every day file, the recording in progress included; the list calls it (`DayList.kt:316`). Guard: hide the "delete everything" line while a recording runs (a change in the list file, not the recorder). iPhone: `DayStore.deleteAll()` leaves each `<start>.moments.json` and also does not skip a running recording; a loop over `deleteDay` queues one server delete per recording and leaves the history. Any iPhone button must close both holes. Sent to Pini as a question 25.12 06:13Z (recommendation: after the trip).
 - (25.12.2026, Pini's rule on midnight, DECISIONS 18) A "Night" label for hours after 00:00 on the day page (today a recording that starts at 00:12 sits under "Morning"); needs a board and four languages; after the trip.
-- (25.12.2026, Pini 08:32 Israel, DECISIONS 19) FIRST item after the current round of fixes closes: iPhone "delete everything" in the days list. It needs: a board first (only Android `DD1` draws it), the shared per-recording delete (the old `deleteAll` leaves each `<start>.moments.json` behind), and the line hidden while a recording is in progress (today `deleteAll` does not skip it). Owner: the A2 iPhone builder or a fresh Opus 5.6 session.
+
+## Right after the current round of fixes (Pini's order, 25.12.2026, DECISIONS 19 and 20)
+
+These are his. They start the moment the current round of fixes closes (not "after the trip"). Everything is documented in the same work round it changes (his rule, DECISIONS 20).
+
+1. iPhone "delete everything" in the days list (DECISIONS 19). Needs a board first (only Android `DD1` draws it), the shared per-recording delete (the old `deleteAll` leaves each `<start>.moments.json` behind), and the line hidden while a recording is in progress (today `deleteAll` does not skip it). Owner: the A2 iPhone builder or a fresh Opus 5.6 session.
+2. The mountain picture on the iPhone day screen, as on the Android day screen (DECISIONS 20). Scope to confirm with the iPhone step B builder before it starts (the iPhone page shows chart and timeline, no mountain window).
+
+## Deferred by the team itself until after the trip (not Pini's order)
+
+Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.
+
