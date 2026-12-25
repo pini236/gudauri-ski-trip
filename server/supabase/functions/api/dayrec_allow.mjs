@@ -63,6 +63,11 @@ const itemShape = object({ k: oneOf(KIND), n: array(MAX_KEYS, (v) => typeof v ==
 const item = (v) => itemShape(v) && v.n.every((key) => (v.k === "lift" ? LIFT : PISTE).test(key));
 const summary = object({ v: (v) => v === 1, health, totals, seq: array(MAX_SEQ, item), seq_more: bool }, ["v", "health", "totals", "seq"]);
 
+/** The version of the recording card the person accepted: a whole number, 1 or more. Sent beside the summary, not in it. */
+export function allowedDisclosure(v) {
+  return Number.isSafeInteger(v) && v >= 1;
+}
+
 /** True only for a summary in exactly the allowed shape and size. */
 export function allowedSummary(v) {
   return summary(v) && new TextEncoder().encode(JSON.stringify(v)).length <= MAX_BYTES;

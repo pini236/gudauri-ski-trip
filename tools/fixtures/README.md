@@ -135,7 +135,7 @@ The `summary` of `dayrec_day_put` from the analysis result and the stop reason: 
 
 ## Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries")
 
-`dayrec-day.json`, written by `node tools/dayrecday/test.js --write` from the server's allow-list `server/supabase/functions/api/dayrec_allow.mjs`. Each case is `{name, ok, summary}`: with `ok` the server takes it, otherwise `bad_shape`. An app's own summaries must be of the `ok` kind. `health.end` `running` is a checkpoint of a recording still going on.
+`dayrec-day.json`, written by `node tools/dayrecday/test.js --write` from the server's allow-list `server/supabase/functions/api/dayrec_allow.mjs`. Each case is `{name, ok, summary}`: with `ok` the server takes it, otherwise `bad_shape`. An app's own summaries must be of the `ok` kind. `health.end` `running` is a checkpoint of a recording still going on. `disclosures` (25.12.2026) is a second list, `{name, ok, disclosure}`, for the param of that name beside `summary` (no key: not sent).
 
 ## My days by date (`days-by-date.json`)
 

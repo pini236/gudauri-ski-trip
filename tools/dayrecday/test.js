@@ -79,20 +79,38 @@ C('half a gaps object', false, (s) => { delete s.health.gaps.max_s; });
 C('version 2', false, (s) => { s.v = 2; });
 C('no seq', false, (s) => { delete s.seq; });
 
+// The `disclosure` param of dayrec_day_put, beside `summary`. A case without the key: the param is not sent.
+const disclosures = [
+  { name: 'the first card', ok: true, disclosure: 1 },
+  { name: 'a later card', ok: true, disclosure: 2 },
+  { name: 'not sent (a build without the card)', ok: false },
+  { name: 'null', ok: false, disclosure: null },
+  { name: 'zero', ok: false, disclosure: 0 },
+  { name: 'negative', ok: false, disclosure: -1 },
+  { name: 'a fraction', ok: false, disclosure: 1.5 },
+  { name: 'a number as text', ok: false, disclosure: '1' },
+  { name: 'a boolean', ok: false, disclosure: true },
+  { name: 'a list', ok: false, disclosure: [1] }
+];
+
 (async () => {
   const allow = await import('../../server/supabase/functions/api/dayrec_allow.mjs');
   let fails = 0;
   for (const c of cases) {
     if (allow.allowedSummary(c.summary) !== c.ok) { fails++; console.log('FAIL ' + c.name + ': expected ' + c.ok); }
   }
+  for (const c of disclosures) {
+    if (allow.allowedDisclosure(c.disclosure) !== c.ok) { fails++; console.log('FAIL disclosure, ' + c.name + ': expected ' + c.ok); }
+  }
   const text = JSON.stringify({
     schema: 1,
-    note: 'Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries"), written by tools/dayrecday/test.js --write. ok: the server takes it; else bad_shape.',
+    note: 'Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries"), written by tools/dayrecday/test.js --write. ok: the server takes it; else bad_shape. disclosures: the same for the disclosure param beside it.',
     max_bytes: allow.MAX_BYTES,
-    cases
+    cases,
+    disclosures
   }) + '\n';
   if (!fails && WRITE) fs.writeFileSync(OUT, text);
   else if (!fails && (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text)) { fails++; console.log('FAIL the fixture on disk is not current: run with --write'); }
-  console.log(cases.length + ' cases, ' + fails + ' failed');
+  console.log(cases.length + disclosures.length + ' cases, ' + fails + ' failed');
   process.exit(fails ? 1 : 0);
 })();
