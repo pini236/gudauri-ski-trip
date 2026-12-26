@@ -34,12 +34,15 @@ struct DayRidgePage: View {
     var qaScrollTo: Int?
     /// By date (`DayOfDate`): the page ends with a line that deletes the recording (board DD23).
     var onDelete: (() -> Void)?
+    /// The mountain picture (`DayMountainPicture`) opens the film of the day.
+    var onFilm: (() -> Void)?
     let onBack: () -> Void
     @Environment(\.ski) private var ski
     @Environment(\.layoutDirection) private var dir
     @Environment(\.dynamicTypeSize) private var dts
     @State private var visible: Set<Int64> = []
     @State private var heroGone = false
+    @State private var mountain = DayPictureState()
 
     private enum Entry: Identifiable {
         /// `date`: of the rows after midnight, by date only.
@@ -97,6 +100,7 @@ struct DayRidgePage: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
+                        if DayMountainPicture.on, let p = picture { DayPictureCard(picture: p, state: mountain, onFilm: DayMountainPicture.film ? onFilm : nil) }
                         hero.onAppear { heroGone = false }.onDisappear { heroGone = true }
                         whereBar
                         ForEach(entries) { e in entry(e) }
@@ -111,7 +115,7 @@ struct DayRidgePage: View {
                     await QaScroll.go(proxy, to.0, to.1)
                 }
                 .overlay(alignment: .top) {
-                    if heroGone {
+                    if heroGone, !mountain.seen { // the numbers also leave at the bottom, under the picture
                         RidgeStrip(paint: data.paint, elev: data.elev, ramp: ramp,
                                    window: TL.window(visible: Array(visible), next: next(times), t0: data.paint.t0, t1: data.paint.t1)) { t in
                             if let i = TL.scrollTarget(times: times.map { Optional($0) }, t: t) {
@@ -125,8 +129,13 @@ struct DayRidgePage: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: heroGone)
+        .onDisappear { mountain.drop() }
         .foregroundStyle(c.ink)
         .dayBar(title: S.appRidgeTitle + " \u{00B7} " + date, sample: sample, share: onlyHoles ? nil : onShare)
+    }
+
+    private var picture: DayPicture? {
+        DayPicture([.init(id: "", day: data.day, paint: data.paint)], topId: "", name: { k in runs?.pistes.first { $0.key == k }?.name })
     }
 
     /// Every descent was in a hole of the recording (board DD64): no kilometres, and nothing to share.
@@ -378,6 +387,7 @@ struct DayRidgeLoader: View {
     var onShare: () -> Void = {}
     var qaScrollTo: Int?
     var onDelete: (() -> Void)?
+    var onFilm: (() -> Void)?
     let onBack: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -388,7 +398,7 @@ struct DayRidgeLoader: View {
         Group {
             if let data {
                 DayRidgePage(data: data, sample: sample, places: model.places?.places.map { (kind: $0.kind, name: $0.name, lat: $0.lat, lon: $0.lon) } ?? [],
-                             runs: model.runs, onShare: onShare, qaScrollTo: qaScrollTo, onDelete: onDelete, onBack: onBack)
+                             runs: model.runs, onShare: onShare, qaScrollTo: qaScrollTo, onDelete: onDelete, onFilm: onFilm, onBack: onBack)
             } else {
                 ZStack {
                     ski.colors.snow.ignoresSafeArea()

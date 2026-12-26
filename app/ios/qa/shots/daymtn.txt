@@ -1,0 +1,39 @@
+# The mountain picture on the day screen (boards DD98 to DD105; off in the app, `DayMountainPicture.enabled`): the example day, and made-up
+# recordings cut from it, on the real pages. Run with `-f shots=daymtn`. Flags: `daymtn=1`, `wait`, `nofilm`, `nopic`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+# the days are made and analysed once, before the pages (see dateday.txt); the last must say "all ready"
+mt-warm he day 0 dateday:warm
+mt-warm he day 0 dateday:warm
+mt-warm he day 0 dateday:warm
+mt-warm he day 0 dateday:warm
+mt-warm he day 0 dateday:warm
+mt-warm he day 0 dateday:warm
+mt-times he day 0 dateday:warm
+# one recording (DD98, DD99, DD102), with the line of the Kobi side under it
+mt-one-he-day he day 0 dayrec3:ridge+daymtn=1
+mt-one-he-night he night 0 dayrec3:ridge+daymtn=1
+mt-one-en-day en day 0 dayrec3:ridge+daymtn=1
+mt-one-ru-night ru night 0 dayrec3:ridge+daymtn=1
+mt-one-ka-day ka day 0 dayrec3:ridge+daymtn=1
+# large text (DD103): the picture and the pin keep their size, the button and the line grow, and no strip covers the top
+mt-one-he-ax2 he day 0 dayrec3:ridge+daymtn=1+text=ax2
+mt-one-ru-ax2 ru day 0 dayrec3:ridge+daymtn=1+text=ax2
+# scrolled: the strip is there when the numbers and the chart are gone
+mt-strip-he-day he day 0 dayrec3:ridge-strip+daymtn=1
+# several recordings (DD100): one picture, one pin
+mt-two-he-day he day 0 dateday:two+daymtn=1
+mt-two-en-night en night 0 dateday:two+daymtn=1
+mt-six-he-day he day 0 dateday:six+daymtn=1
+# the states (DD104): loading, one still analysed (no button), cut, some with no signal, no film on the phone, the picture cannot be read
+mt-wait-he-day he day 0 dayrec3:ridge+daymtn=wait
+mt-hold-he-day he day 0 dateday:two:hold+daymtn=1
+mt-cut-he-day he day 0 dateday:cut+daymtn=1
+mt-somehole-he-day he day 0 dayrec3:ridge-somehole+daymtn=1
+mt-nofilm-he-day he day 0 dayrec3:ridge+daymtn=nofilm
+mt-nopic-he-day he day 0 dayrec3:ridge+daymtn=nopic
+# every descent with no signal (DD101): the bare mountain
+mt-hole-he-day he day 0 dayrec3:ridge-hole+daymtn=1
+mt-hole-he-night he night 0 dayrec3:ridge-hole+daymtn=1
+# off: the pages as they are today
+mt-off-one-he-day he day 0 dayrec3:ridge
+mt-off-two-he-day he day 0 dateday:two

@@ -8,9 +8,10 @@ struct DayRec3QAScreen: View {
     let arg: String
     var body: some View {
         switch arg {
-        case "ridge": DayRidgeLoader(start: 0, sample: true, onBack: {})
-        case "ridge-strip": DayRidgeLoader(start: 0, sample: true, qaScrollTo: 50, onBack: {})
+        case "ridge": DayRidgeLoader(start: 0, sample: true, onFilm: {}, onBack: {})
+        case "ridge-strip": DayRidgeLoader(start: 0, sample: true, qaScrollTo: 50, onFilm: {}, onBack: {})
         case "ridge-hole": DayRidgePage(data: GapQA.holeDay(), sample: false, onBack: {})
+        case "ridge-somehole": SomeHoleQA()
         case "mydays": SampleDaysList(empty: false)
         case "mydays-empty": SampleDaysList(empty: true)
         case "warn": StopWarningOverBreak(notMovedMin: 55, leftMin: 5, onKeep: {}).background(QABack())

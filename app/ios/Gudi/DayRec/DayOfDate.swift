@@ -13,6 +13,9 @@ struct DayOfDate: View {
     /// The story and the share of one recording, and of a date with several (its date).
     var onShare: (Int64) -> Void = { _ in }
     var onShareDate: (String) -> Void = { _ in }
+    /// The film, the same way (the mountain picture, `DayMountainPicture`).
+    var onFilm: (Int64) -> Void = { _ in }
+    var onFilmDate: (String) -> Void = { _ in }
     #if DEBUG
     var qa = DateDayQA.Ask()
     #endif
@@ -28,7 +31,7 @@ struct DayOfDate: View {
                 ZStack { ski.colors.snow.ignoresSafeArea(); ProgressView(S.appDayLoading) }
             case .one(let s):
                 DayRidgeLoader(start: s, folder: state.dir, onShare: { onShare(s) }, qaScrollTo: qaEnd,
-                               onDelete: s == DaysByDate.running(model) ? nil : { delete(s) }, onBack: onBack).id(s) // never the one being recorded
+                               onDelete: s == DaysByDate.running(model) ? nil : { delete(s) }, onFilm: { onFilm(s) }, onBack: onBack).id(s) // never the one being recorded
             case .merged(let d):
                 page(d).task(id: d.ready ? d.recs.map(\.id) : []) { await state.tell(d, tries: 20) }
             }
@@ -50,7 +53,7 @@ struct DayOfDate: View {
     private var qaEnd: Int? { qa.at == "end" ? 101 : qa.at == "midnight" ? 102 : nil }
     private var hold: Bool { qa.hold }
     private func page(_ d: DateDay) -> some View {
-        DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, qaAt: qa.at, qaArmed: qa.armed, onShare: share(d), onDelete: delete)
+        DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, qaAt: qa.at, qaArmed: qa.armed, onShare: share(d), onFilm: { onFilmDate(d.date) }, onDelete: delete)
             .task(id: d.parts.count) {
                 // the delete's shot: the middle one goes, through the same delete
                 if let k = qa.delete, d.parts.count == k { try? await Task.sleep(for: .seconds(1)); delete(d.parts[k / 2].entry.start) }
@@ -59,7 +62,7 @@ struct DayOfDate: View {
     #else
     private var qaEnd: Int? { nil }
     private var hold: Bool { false }
-    private func page(_ d: DateDay) -> some View { DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, onShare: share(d), onDelete: delete) }
+    private func page(_ d: DateDay) -> some View { DateRidgePage(d: d, groups: d.rows(runs: model.runs, places: places), runs: model.runs, onShare: share(d), onFilm: { onFilmDate(d.date) }, onDelete: delete) }
     #endif
 
     private var places: [(kind: String, name: String?, lat: Double, lon: Double)] {
@@ -200,11 +203,14 @@ struct DateRidgePage: View {
     var qaArmed = false
     /// The story and the share of the whole date; nil: not offered.
     var onShare: (() -> Void)?
+    /// The mountain picture (`DayMountainPicture`) opens the film of the date, once it is ready.
+    var onFilm: (() -> Void)?
     let onDelete: (Int64) -> Void
     @Environment(\.ski) private var ski
     @State private var visible: Set<Int64> = []
     @State private var heroGone = false
     @State private var endSeen = false
+    @State private var mountain = DayPictureState()
 
     private enum Entry: Identifiable {
         case head(Int, DayScreen.Group)
@@ -223,6 +229,7 @@ struct DateRidgePage: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
+                        if DayMountainPicture.on, let p = picture { DayPictureCard(picture: p, state: mountain, onFilm: d.ready && DayMountainPicture.film ? onFilm : nil) }
                         hero.onAppear { heroGone = false }.onDisappear { heroGone = true }
                         if let n = d.numbers { WhereBar(w: n.spent, ramp: ramp) }
                         ForEach(entries) { e in entry(e) }
@@ -232,7 +239,7 @@ struct DateRidgePage: View {
                 }
                 .task { await qaScroll(rows, proxy) }
                 .overlay(alignment: .top) {
-                    if heroGone, !d.pieces.isEmpty {
+                    if heroGone, !mountain.seen, !d.pieces.isEmpty {
                         DateStrip(d: d, ramp: ramp, window: TL.window(visible: Array(visible), next: next(times), t0: d.paint.t0, t1: d.paint.t1)) { t in
                             if let i = TL.scrollTarget(times: times.map { Optional($0) }, t: t) {
                                 Fx.shared.tick(0.2)
@@ -245,8 +252,14 @@ struct DateRidgePage: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: heroGone)
+        .onDisappear { mountain.drop() }
         .foregroundStyle(c.ink)
         .dayBar(title: S.appRidgeTitle + " \u{00B7} " + DateWords.long(d.date), share: onShare)
+    }
+
+    private var picture: DayPicture? {
+        DayPicture(d.parts.compactMap { p in p.day.map { DayPicture.Part(id: p.rec.id, day: $0, paint: p.paint) } }, topId: d.numbers?.maxId,
+                   name: { k in runs?.pistes.first { $0.key == k }?.name })
     }
 
     private var entries: [Entry] {
