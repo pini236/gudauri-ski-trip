@@ -1,6 +1,6 @@
-# "Delete everything" at the end of the list by date (boards DD90 to DD97; off in the app, `bydate` turns it on here). `all=armed`: the first tap,
-# and the line stays; `all=gone`: both taps, really deleting made-up recordings (never the days' folder); `rec=1`: as while a day is recorded.
-# DD97 is a table of what goes: no screen, checked by DayUploadTests. The armed sentence is the by-date one, until the strings have it.
+# "Delete everything" at the end of the list by date (boards DD90 to DD97; on in the app, `bydate` gives made-up recordings). `all=armed`: the first tap,
+# and the line stays; `all=gone`: both taps, really deleting made-up recordings (never the days' folder); `rec=1`: as while a day is recorded (the newest one).
+# DD97 is a table of what goes: no screen, checked by DayUploadTests.
 # The warm shots only build their recordings. Run with `-f shots=delall`.
 #   <name> <lang> <day|night> <qaTrip 0|1> <route|->
 da-warm-list he day 0 days+bydate=list

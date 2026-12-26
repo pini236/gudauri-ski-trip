@@ -16,7 +16,7 @@ struct DeleteAllLine: View {
     var body: some View {
         let sure = taps.armed
         Button(action: tap) {
-            GudiText(sure ? sentence : S.appDaysDeleteAll, 15, 700).foregroundStyle(sure ? .white : ski.colors.red)
+            GudiText(sure ? S.appDaysDeleteAllSure : S.appDaysDeleteAll, 15, 700).foregroundStyle(sure ? .white : ski.colors.red)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, minHeight: 48)
                 .background(sure ? Color(rgb: 0xD1342B) : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).contentShape(Rectangle())
@@ -38,9 +38,19 @@ struct DeleteAllLine: View {
 
     private func tap() {
         switch taps.tap(at: ProcessInfo.processInfo.systemUptime, recording: recording()) {
-        case .armed: Fx.shared.tick(0.3); onArmed()
+        case .armed: Fx.shared.tick(0.3); onArmed(); say()
         case .delete: Fx.shared.tick(0.4); onDelete()
         case .ignored, .refused: break
+        }
+    }
+
+    /// The words changed under VoiceOver's focus: said aloud, so that nobody repeats the double tap thinking nothing happened. After the
+    /// tap's own sound, which would cut it.
+    private func say() {
+        guard voice else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            if taps.armed { UIAccessibility.post(notification: .announcement, argument: S.appDaysDeleteAllSure) }
         }
     }
 
@@ -48,7 +58,6 @@ struct DeleteAllLine: View {
     /// The screenshots' own (`all=armed`: the first tap, and the line stays; `all=gone`: both taps, on made-up recordings).
     private var ask: String? { UserDefaults.standard.string(forKey: "qa.all") }
     private var hold: Bool { ask != nil }
-    private var sentence: String { DatesQA.sure ?? S.appDaysDeleteAllSure }
 
     private func qa() async {
         guard ask == "armed" || ask == "gone", UserDefaults.standard.string(forKey: "qa.bydate") != nil else { return }
@@ -59,7 +68,6 @@ struct DeleteAllLine: View {
     }
     #else
     private var hold: Bool { false }
-    private var sentence: String { S.appDaysDeleteAllSure }
     #endif
 }
 

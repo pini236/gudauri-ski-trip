@@ -50,8 +50,11 @@ final class BoundaryTests: XCTestCase {
     }
 
     @MainActor
-    func testAccuracyDoneFromSideQueue() {
+    func testAccuracyDoneFromSideQueue() throws {
+        // the handler really begins a recording in the days folder: it is taken away again, or it is the newest day of the tests after this one
+        let store = try DayStore(dir: DayRecorder.folder), before = Set(store.days().map(\.start))
         let rec = DayRecorder()
+        defer { rec.stop(); for e in store.days() where !before.contains(e.start) { store.delete(e) } }
         nonisolated(unsafe) let h = DayRecorder.accuracyDone(rec)
         onSideQueue { h(nil) }
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))

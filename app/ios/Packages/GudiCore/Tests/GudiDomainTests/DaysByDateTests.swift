@@ -206,8 +206,8 @@ final class DaysByDateTests: XCTestCase {
         XCTAssertEqual(list.days, 1); XCTAssertEqual(menu.days, 1); XCTAssertEqual(menu.distM, list.distM)
     }
 
-    /// The flag is off: the list is a row per recording, as before this change (the lines of the screen then, kept here).
-    func testTheListWithTheFlagOffIsAsBefore() throws {
+    /// The old list, drawn only with the flag off, stays as it was: a row per recording (the lines of the screen then, kept here).
+    func testTheOldListIsAsBefore() throws {
         let names = ["full_day", "shared_tatra", "lift_basic", "run_from_middle", "crash_resume"]
         var starts: [Int64] = []
         for (i, n) in names.enumerated() { starts.append(try put(n, 11 + i / 2, 9 + i)) }
@@ -261,6 +261,21 @@ final class DaysByDateTests: XCTestCase {
             let c = try XCTUnwrap(DaysByDate.dates([r]).first)
             XCTAssertEqual(c.show, .hours); XCTAssertNil(c.to); XCTAssertNil(c.cutAt)
         }
+    }
+
+    /// Half a minute standing still in Gudauri (the case of the app's `DayKeptTests`): analysed, with no descents, so it is behind the entry
+    /// and gets the end screen that says so.
+    func testAStillRecordingIsBehindTheEntry() throws {
+        func d(_ p: String) throws -> Data { try Data(contentsOf: Repo.root.appendingPathComponent(p)) }
+        let params = try DayRec.Params(d("tools/fixtures/dayrec-params.json"))
+        let net = try DayRec.Net(runsAndLifts: d("site/data/runs-and-lifts.json"), terrain: Terrain.parse(d("site/data/terrain.json")), params: params)
+        let start: Int64 = 1_799_645_400_000, w = try DayStore(dir: dir).begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: start))
+        for i in 0..<30 { w.append(.point(.init(t: start + Int64(i) * 1000, lat: 42.4770, lon: 44.4760, alt: 2000, spd: 0, sacc: 1, hacc: 5, vacc: 5))) }
+        try w.close(start + 60_000, reason: "user")
+        let e = try XCTUnwrap(DayStore(dir: dir).days().first), day = try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url)))
+        let r = DaysByDate.rec(e, day, DayRec.Analyzer(net: net, params: params).final(day, holes: true), running: false)
+        XCTAssertEqual(r.state, .ok); XCTAssertTrue(r.inside); XCTAssertEqual(r.descents, 0)
+        XCTAssertTrue(DaysByDate.hidden(r))
     }
 
     /// From real files: a day whose result is missing stays in the list whatever its journal holds; a lift ride alone is behind the entry.
@@ -345,14 +360,21 @@ final class DaysByDateTests: XCTestCase {
     }
 }
 
-/// The texts the list by date shares with the Android list (flipped on in Android, 25.12.2026): the iPhone does not use
-/// `app.day_records` (an Android-only key), so these words stay by date whatever the iPhone's own flag says. Android's
-/// `DaysByDateFlagTest` holds the same words.
+/// The list by date is on on both phones (Android 25.12.2026, the iPhone 26.12.2026), and the three texts it shares with Android are the
+/// by-date ones. Android's `DaysByDateFlagTest` holds the same words.
 final class DaysByDateFlagTests: XCTestCase {
+    func testItIsOn() { XCTAssertTrue(DaysByDate.enabled) }
+
     func testTheSharedTextsAreByDate() throws {
         let all = try RulesFixture.loadAt("i18n/strings.json")["strings"] as! [String: Any]
         let byDate = [
             "app.day_records": ["השיאים", "Records", "Рекорды", "რეკორდები"],
+            "app.days_delete_sure": ["למחוק את ההקלטה? לחצו שוב לאישור.", "Delete this recording? Tap again to confirm.",
+                                     "Удалить запись? Нажмите ещё раз для подтверждения.", "წაიშალოს ჩანაწერი? დასადასტურებლად კვლავ დააჭირეთ."],
+            "app.days_delete_all_sure": ["למחוק את כל ההקלטות, גם את האחרות, ואת ההיסטוריה? לחצו שוב לאישור.",
+                                         "Delete all recordings, including Other recordings, and history? Tap again to confirm.",
+                                         "Удалить все записи, включая другие, и историю? Нажмите ещё раз для подтверждения.",
+                                         "წაიშალოს ყველა ჩანაწერი, სხვებიც, და ისტორია? დასადასტურებლად კვლავ დააჭირეთ."],
         ]
         for (k, want) in byDate {
             let e = all[k] as! [String: Any]
