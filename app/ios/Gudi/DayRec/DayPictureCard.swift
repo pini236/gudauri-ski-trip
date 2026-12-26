@@ -5,7 +5,7 @@ import GudiDomain
 /// The mountain picture on the day screen (boards DD98 to DD105). Off until its shots are seen; the screenshots ask for it with
 /// `+daymtn=1`, or `wait` (it never loads), `nofilm` (a phone with no 3D map) and `nopic` (the picture cannot be read).
 enum DayMountainPicture {
-    static let enabled = false
+    static let enabled = true
     static var on: Bool { enabled || ask != nil }
     static var ask: String? {
         #if DEBUG
