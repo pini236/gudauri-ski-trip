@@ -33,21 +33,18 @@ enum DatesQA {
         ],
     ]
 
-    /// The sentence of "Delete everything" by date, as the commit that turns the list on writes it in the strings
-    /// (design/handoff/2026-12-24-days-by-date/README.md); nil once it is on.
-    @MainActor static var sure: String? {
-        guard !DaysByDate.enabled, UserDefaults.standard.string(forKey: "qa.bydate") != nil else { return nil }
-        switch Strings.shared.lang.rawValue {
-        case "he": return "למחוק את כל ההקלטות, גם את האחרות, ואת ההיסטוריה? לחצו שוב לאישור."
-        case "ru": return "Удалить все записи, включая другие, и историю? Нажмите ещё раз для подтверждения."
-        case "ka": return "წაიშალოს ყველა ჩანაწერი, სხვებიც, და ისტორია? დასადასტურებლად კვლავ დააჭირეთ."
-        default: return "Delete all recordings, including Other recordings, and history? Tap again to confirm."
-        }
+    private static func place(_ set: String) -> URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("qa-dates-\(set)", isDirectory: true)
+    }
+
+    /// `rec=1`: the newest made-up recording is the one being made now, so its date is drawn as it is during a recording.
+    static var running: Int64? {
+        guard UserDefaults.standard.string(forKey: "qa.rec") != nil, let set = UserDefaults.standard.string(forKey: "qa.bydate") else { return nil }
+        return (try? DayStore(dir: place(set)))?.days().map(\.start).max()
     }
 
     @MainActor static func folder(_ set: String) async -> URL {
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        let dir = base.appendingPathComponent("qa-dates-\(set)", isDirectory: true)
+        let dir = place(set)
         let done = dir.appendingPathComponent(MomentsBook.historyFile)
         guard !FileManager.default.fileExists(atPath: done.path), let e = SampleDay.entry(),
               let r = await DayEngine.shared.final(e, dir: SampleDay.folder) else { return dir }

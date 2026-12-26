@@ -2,8 +2,8 @@ import SwiftUI
 import GudiDomain
 
 /// My days by date (part A1, boards DD2, DD4, DD6): a card per date with the sums of its recordings, the lines of all of them in
-/// one window, and the trip card over the dates. The rules are `DaysByDate` (shared with Android); this file draws them. Off
-/// (`DaysByDate.enabled`) until the merged day screen; the screenshots ask for it with `bydate=...`.
+/// one window, and the trip card over the dates. The rules are `DaysByDate` (shared with Android); this file draws them. On by
+/// `DaysByDate.enabled`; the screenshots read made-up recordings with `bydate=...`.
 extension DaysByDate {
     static var on: Bool {
         #if DEBUG
@@ -21,7 +21,7 @@ extension DaysByDate {
         return DayRecorder.folder
     }
 
-    /// The menu tile's line: the trip's days and kilometres by the one count, nil when there is none (or the list by date is off).
+    /// The menu tile's line: the trip's days and kilometres by the one count, nil when there is none (or with the list by date off).
     @MainActor static func menuLine(_ model: AppModel) async -> String? {
         guard on else { return nil }
         let dir = await source(), now = running(model)
@@ -30,7 +30,12 @@ extension DaysByDate {
     }
 
     /// The recording being made now: it belongs to today and is not read as finished.
-    @MainActor static func running(_ model: AppModel) -> Int64? { model.dayRecorder?.recording == true ? DayStore.latest()?.start : nil }
+    @MainActor static func running(_ model: AppModel) -> Int64? {
+        #if DEBUG
+        if let s = DatesQA.running { return s }
+        #endif
+        return model.dayRecorder?.recording == true ? DayStore.latest()?.start : nil
+    }
 }
 
 /// What the list by date shows: the cards, the newest first, the trip over them, and what is behind "Other recordings".

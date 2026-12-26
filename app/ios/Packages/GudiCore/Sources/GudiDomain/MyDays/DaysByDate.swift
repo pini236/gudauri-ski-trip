@@ -5,10 +5,10 @@ import GudiData
 /// tools/dayrec/days.py, where the rules are written; the cases are tools/fixtures/days-by-date.json, as on Android
 /// (`DaysByDate.kt`). It only reads: nothing recorded or saved is written here, and the moments' counters are never run.
 public enum DaysByDate {
-    /// Off until the merged day screen (step B) is ready on both phones: with it off the list and the menu are as before.
-    /// There is no fallback list (Pini, 24.12.2026), so this and step B reach the store together. The commit that turns it on
-    /// also changes the texts of `DaysByDateFlagTests`.
-    public static let enabled = false
+    /// On since 26.12.2026 (register R33): the list, the day of a date, the records, the end after Stop and the menu tile go by date,
+    /// as on Android. The old list stays in the code and is drawn only with this false; the texts are the by-date ones either way
+    /// (`DaysByDateFlagTests`).
+    public static let enabled = true
 
     public enum State: String, Sendable { case ok, pending, failed, running }
 

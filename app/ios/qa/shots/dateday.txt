@@ -1,4 +1,4 @@
-# The day of a date with several recordings (step B, boards DD57, DD58, DD54, DD67, DD60B, DD62, DD65, DD23; off in the app): made-up recordings
+# The day of a date with several recordings (step B, boards DD57, DD58, DD54, DD67, DD60B, DD62, DD65, DD23; on in the app): made-up recordings
 # cut from the example day, read by the real loader into the real page. Run with `-f shots=dateday`.
 #   <name> <lang> <day|night> <qaTrip 0|1> <route|->
 # the days are made and analysed once, before the pages: each launch goes on where the last one stopped, and the last shot of the
