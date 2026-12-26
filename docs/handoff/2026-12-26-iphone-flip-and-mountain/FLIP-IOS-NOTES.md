@@ -29,7 +29,12 @@ Not changed by the flag: the example day, the run-done card, recording, the summ
 - Lists not touched that draw something else from now on: `shell-noride-he-day` (`shell.txt`) and `entry-records-he-day` (`dayrec3.txt`).
 
 ## Trip card (R32 follow-up)
-Digits in run A, measured by connected dark shapes in the 1206x2622 shots: `bd-list-he-day` 60 to 61 px, `bd-list-ka-xl` 63 to 65 px (larger text size), en, ru, ka and he night 60 to 61 px, `bd-cards-he-day` 60 to 61 px, the old list `bd-off-he-day` 60 to 61 px. All full size, with the cards loaded. The cause of R32 is not known and it was not steady, so `bd-list-he-day-2` and `bd-list-ka-xl-2` take the same screens again. The run of this branch: not done yet.
+Digits in run A, measured by connected dark shapes in the 1206x2622 shots: `bd-list-he-day` 60 to 61 px, `bd-list-ka-xl` 63 to 65 px (larger text size), en, ru, ka and he night 60 to 61 px, `bd-cards-he-day` 60 to 61 px, the old list `bd-off-he-day` 60 to 61 px. All full size, with the cards loaded. The cause of R32 is not known and it was not steady, so `bd-list-he-day-2` and `bd-list-ka-xl-2` take the same screens again. Run 51971150212 (`5d992a564`, the flag on): `bd-list-he-day-2` 60 to 61 px, `bd-list-ka-xl` and `bd-list-ka-xl-2` 63 to 65 px. `bd-list-he-day` was taken before the cards loaded (empty state), so it measures nothing.
+
+While the list is being read the screen says there are no ski days yet and offers to record, also to someone who has days. The old list did the same (both start from an empty value); not changed here.
+
+## App tests in run 51971150212
+Two of 15 failed, both `DayKeptTests`. By reading: `BoundaryTests.testAccuracyDoneFromSideQueue` really begins a recording in the days folder and left it there, unclosed and with no readings. It is newer than the recording `DayKeptTests` makes (start one minute back), so `settle()` judged it. With the flag off that gave the no-descent end, so the test passed on the wrong recording; with it on, an unclosed recording with no readings is "failed" and gets no end screen, as designed. The app is not changed: `BoundaryTests` now removes what it began, and `DayKeptTests` checks that the end is of its own recording.
 
 ## "Delete everything" and VoiceOver (read, not tried with VoiceOver)
 - Label: the armed line is a button whose label is the whole sentence (what goes, and "tap again to confirm"). Fine as it was.

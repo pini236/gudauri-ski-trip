@@ -20,8 +20,11 @@ final class DayKeptTests: XCTestCase {
             try? FileManager.default.removeItem(at: journal)
             try? FileManager.default.removeItem(at: result)
         }
+        XCTAssertEqual(DayStore.latest()?.start, start, "a newer recording was left by another test: it is the one that would be judged")
         let end = await ShellDayEnd.settle()
-        guard case .noDescent? = end else { return XCTFail("expected the no-descent end, got \(String(describing: end))") }
+        guard case .noDescent(let d)? = end else { return XCTFail("expected the no-descent end, got \(String(describing: end))") }
+        XCTAssertEqual(d.start, start, "the end is of this recording")
+        XCTAssertEqual(d.located, points > 0); XCTAssertEqual(d.inResort, points > 0); XCTAssertNil(d.away)
         XCTAssertTrue(FileManager.default.fileExists(atPath: journal.path), "the journal of a day with no descent is kept")
         XCTAssertTrue(store.days().contains { $0.start == start }, "and it stays in the days store")
     }
