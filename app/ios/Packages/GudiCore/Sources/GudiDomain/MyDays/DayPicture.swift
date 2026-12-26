@@ -55,7 +55,10 @@ public struct DayPicture: Sendable {
 
     /// Changes when what is drawn changes.
     public var stamp: [Int64] {
-        [Int64(lines.count), lines.first?.t.first ?? 0, lines.last?.t.last ?? 0, Int64(lines.reduce(0) { $0 + $1.t.count }), Int64(top?.x ?? 0), Int64(top?.y ?? 0), bare ? 1 : 0]
+        let from: Int64 = lines.first?.t.first ?? 0, to: Int64 = lines.last?.t.last ?? 0
+        let points: Int = lines.reduce(0) { $0 + $1.t.count }
+        let x: Float = top?.x ?? 0, y: Float = top?.y ?? 0
+        return [Int64(lines.count), from, to, Int64(points), Int64(x), Int64(y), bare ? 1 : 0]
     }
 
     // MARK: the pin
