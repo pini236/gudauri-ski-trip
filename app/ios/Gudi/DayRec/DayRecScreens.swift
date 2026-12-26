@@ -32,9 +32,11 @@ private struct DayRidgeRoute: View {
     var body: some View {
         // by date (step B): the day of the recording's date; one recording is the same page
         if DaysByDate.on, !sample {
-            DayOfDate(start: start, onShare: { model.go(.story($0)) }, onShareDate: { model.go(.storyDate($0)) }, onBack: { model.back() })
+            DayOfDate(start: start, onShare: { model.go(.story($0)) }, onShareDate: { model.go(.storyDate($0)) },
+                      onFilm: { model.go(.replay($0)) }, onFilmDate: { model.go(.replayDate($0)) }, onBack: { model.back() })
         } else {
-            DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
+            DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) },
+                           onFilm: { model.go(sample ? .replaySample : .replay(start)) }, onBack: { model.back() })
         }
     }
 }
