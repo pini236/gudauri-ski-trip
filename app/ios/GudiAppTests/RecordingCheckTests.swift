@@ -63,7 +63,7 @@ final class RecordingCheckTests: XCTestCase {
 
     /// 500 trips to the background with readings between them: a flush each time, one file, nothing lost.
     @MainActor func testFiveHundredTripsToTheBackground() async throws {
-        let rec = try await begun(), t = Date()
+        let rec = try await begun(), t = Date().addingTimeInterval(-600) // in the past: a day whose last reading is after its stop is not closed
         for i in 0..<500 {
             rec.locationManager(CLLocationManager(), didUpdateLocations: [place(t + Double(i), dx: Double(i) * 5)])
             await Task.yield()
@@ -146,7 +146,7 @@ final class RecordingCheckTests: XCTestCase {
         if FileManager.default.fileExists(atPath: dir.path) {
             try (lines.joined(separator: "\n") + "\n").write(to: dir.appendingPathComponent("recording-app-tests.txt"), atomically: true, encoding: .utf8)
         }
-        for l in lines { print("RECCHECK|" + l) }
+        for l in lines { print("RECCHECK (a measurement, not an error: the workflow prints lines with this word) " + l) }
     }
 
     /// The painted day's strokes as `DayPaintLayer` draws them, over a flat projection.

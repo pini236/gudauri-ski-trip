@@ -10,10 +10,11 @@ final class RecordingCheckUITests: XCTestCase {
     private var out: [String] = []
     private var walk: [(Double, Double)] = []
     private var step = 0
+    private let born = Date()
 
     private func say(_ s: String) {
-        out.append(s); print("RECCHECK|" + s)
-        log("scanned\trecording\t" + s)
+        out.append(String(format: "%5.0f s ", Date().timeIntervalSince(born)) + s); print("RECCHECK|" + s)
+        log("scanned\trecording\t" + (out.last ?? ""))
         try? (out.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent("shots/recording-ui.txt"), atomically: true, encoding: .utf8)
     }
 
@@ -146,7 +147,7 @@ final class RecordingCheckUITests: XCTestCase {
         let text = try String(contentsOf: root.appendingPathComponent("tools/fixtures/dayrec-logs/full_day.jsonl"), encoding: .utf8)
         walk = text.split(separator: "\n").compactMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
             .compactMap { r in (r["la"] as? Double).flatMap { la in (r["lo"] as? Double).map { (la, $0) } } }
-        let app = XCUIApplication()
+        let app = XCUIApplication(), began = Date()
         move(1)
 
         // 1. the first recording, by the buttons
@@ -159,14 +160,14 @@ final class RecordingCheckUITests: XCTestCase {
         move(10); shot("3-recording")
         var j = journals().last
         say("1 recording: \(journals().count) file, \(state(j))")
-        measure("1 a new recording, page up", seconds: 30)
+        measure("1 a new recording, page up", seconds: 20)
 
         // 2. twelve trips to the background, the lock button, a minute away
-        for _ in 0..<12 { XCUIDevice.shared.press(.home); move(1); app.activate(); move(1) }
-        say("2 after 12 trips to the background: \(app.state == .runningForeground ? "in front" : "state \(app.state.rawValue)"), \(state(j))")
+        for _ in 0..<6 { XCUIDevice.shared.press(.home); move(1); app.activate(); move(1) }
+        say("2 after 6 trips to the background: \(app.state == .runningForeground ? "in front" : "state \(app.state.rawValue)"), \(state(j))")
         XCUIDevice.shared.press(.home); move(5)
-        let a = count(j); measure("2 a minute in the background", seconds: 60)
-        say("2 readings written in that minute (synced each 30 s): \(count(j) - a)")
+        let a = count(j); measure("2 a minute in the background", seconds: 45)
+        say("2 readings written in that time (synced each 30 s): \(count(j) - a)")
         app.activate(); move(2)
         let lock = NSSelectorFromString("pressLockButton")
         if XCUIDevice.shared.responds(to: lock) {
@@ -199,7 +200,9 @@ final class RecordingCheckUITests: XCTestCase {
         app.terminate()
 
         // 5. a long day that was cut, opened and gone on with; the picture and then the live model
-        for (h, live) in [(1, false), (8, false), (8, true)] {
+        for (h, live) in [(8, false), (1, false), (8, true)] {
+            // the workflow's step has 15 minutes, and prints nothing if it is cut
+            guard Date().timeIntervalSince(began) < 540 else { say("5 no time left for \(h) h, live \(live)"); continue }
             for u in journals() { try? FileManager.default.removeItem(at: u) }
             j = try seed(hours: h)
             let c = Date(); launch(app, live: live)
@@ -208,7 +211,7 @@ final class RecordingCheckUITests: XCTestCase {
             guard tap(app, "Go on") else { shot("12-\(h)h-\(live)-fail"); continue }
             for _ in 0..<6 { move(1); answerSystem() }
             shot("12-\(h)h-\(live)")
-            measure("5 the page of a \(h) h day, live model \(live ? "on" : "off")", seconds: 60)
+            measure("5 the page of a \(h) h day, live model \(live ? "on" : "off")", seconds: 30)
             let q = Date(); let ok = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Hold to finish")).firstMatch.exists
             say(String(format: "5 one question to the screen took %.1f s (%@)", Date().timeIntervalSince(q), ok ? "answered" : "no finish button"))
             shot("13-\(h)h-\(live)-end")
