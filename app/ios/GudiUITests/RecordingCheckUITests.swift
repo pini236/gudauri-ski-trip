@@ -152,7 +152,8 @@ final class RecordingCheckUITests: XCTestCase {
 
         // 1. the first recording, by the buttons
         launch(app); move(3); shot("1-open")
-        say("1 record button: \(tap(app, "Record skiing."))")
+        // the dock's red button: by its place, the dock's end (its name is also a sign's elsewhere)
+        app.coordinate(withNormalizedOffset: .init(dx: 0.917, dy: 0.917)).tap()
         for _ in 0..<6 { answerSystem(); move(1); if app.staticTexts["Record on this phone only"].exists || app.buttons["Record on this phone only"].exists { break } }
         shot("2-card")
         say("1 card, this phone only: \(tap(app, "Record on this phone only"))")
@@ -187,22 +188,12 @@ final class RecordingCheckUITests: XCTestCase {
         move(35); shot("7-resumed")
         say("3 went on: \(journals().count) file, \(count(j) - k1) more readings, \(state(j))")
 
-        // 4. the location permission is taken away in the middle
-        app.resetAuthorizationStatus(for: .location); move(3)
-        say("4 permission reset while recording: app state \(app.state.rawValue) (4 = in front, 1 = not running), \(state(j))"); shot("8-permission")
-        let p0 = count(j); move(35)
-        say("4 readings in 35 s after it: \(count(j) - p0)"); shot("9-permission-later")
-        app.terminate(); launch(app); move(4)
-        say("4 reopened without the permission; Go on: \(tap(app, "Go on"))"); move(2); shot("10-goon-no-permission")
-        say("4 the cut day: \(state(j)); files \(journals().count)")
-        for _ in 0..<3 { answerSystem(); _ = tap(app, "Record on this phone only", wait: 2); move(2); answerSystem() }
-        move(5); say("4 after answering: files \(journals().count), newest \(state(journals().last))"); shot("11-after-permission")
         app.terminate()
 
         // 5. a long day that was cut, opened and gone on with; the picture and then the live model
         for (h, live) in [(8, false), (1, false), (8, true)] {
             // the workflow's step has 15 minutes, and prints nothing if it is cut
-            guard Date().timeIntervalSince(began) < 540 else { say("5 no time left for \(h) h, live \(live)"); continue }
+            guard Date().timeIntervalSince(began) < 480 else { say("5 no time left for \(h) h, live \(live)"); continue }
             for u in journals() { try? FileManager.default.removeItem(at: u) }
             j = try seed(hours: h)
             let c = Date(); launch(app, live: live)
@@ -218,6 +209,21 @@ final class RecordingCheckUITests: XCTestCase {
             say("5 \(state(j))")
             app.terminate()
         }
+
+        // 4. the location permission is taken away in the middle
+        for u in journals() { try? FileManager.default.removeItem(at: u) }
+        j = try seed(hours: 1); launch(app); say("4 a recording first; Go on: \(tap(app, "Go on"))"); move(8)
+        app.resetAuthorizationStatus(for: .location); move(3)
+        say("4 permission reset while recording: app state \(app.state.rawValue) (4 = in front, 1 = not running), \(state(j))"); shot("8-permission")
+        let p0 = count(j); move(35)
+        say("4 readings in 35 s after it: \(count(j) - p0)"); shot("9-permission-later")
+        app.terminate(); launch(app); move(4)
+        say("4 reopened without the permission; Go on: \(tap(app, "Go on"))"); move(2); shot("10-goon-no-permission")
+        say("4 the cut day: \(state(j)); files \(journals().count)")
+        for _ in 0..<3 { answerSystem(); _ = tap(app, "Record on this phone only", wait: 2); move(2); answerSystem() }
+        move(5); say("4 after answering: files \(journals().count), newest \(state(journals().last))"); shot("11-after-permission")
+        app.terminate()
+
         for l in ((try? String(contentsOf: root.appendingPathComponent("shots/recording-app-tests.txt"), encoding: .utf8)) ?? "no app test numbers").split(separator: "\n") { say("app tests: " + l) }
         say("done")
     }
