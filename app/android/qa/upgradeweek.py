@@ -4,8 +4,9 @@
 usage: upgradeweek.py <live.jsonl> <live file name> <full_day fixture> <out dir>
 
 The old store build recorded ONE real day through its own screens (<live.jsonl>, as the recorder wrote it). This makes six more
-days with other dates, so the phone holds a week:
-  out/early/  four copies of the real recording, 1 to 4 days earlier (other hour each): the old app opens its list and works them out
+days with other dates, so the phone holds a week (nine recordings on seven dates):
+  out/early/  four copies of the real recording, 1 to 4 days earlier (other hour each), and two more on days that already hold one
+              (the day itself, and the one 2 days earlier): the old app opens its list and works them out
   out/late/   two more, never opened in the old app: the synthetic full day (3.5 hours, a big file) 5 days earlier, and a copy of the
               real recording cut in the middle of a line, 6 days earlier, as a phone killed in the cold leaves it
 Only the time keys of each line move (t, start, end: 13-digit epoch milliseconds); the place, heights and the rest stay. A file is
@@ -46,6 +47,11 @@ def main():
     for k in (1, 2, 3, 4):  # a day earlier each, the start an hour and a bit later each time
         d = -k * DAY + k * 2_220_000
         write(os.path.join(out, "early"), t0 + d, shift(live, d))
+    # two days hold TWO recordings (a skier stops and starts again): the day of the real recording (3 hours earlier, the same date
+    # in Tbilisi) and the day 2 days earlier (90 minutes after its first one)
+    write(os.path.join(out, "early"), t0 - 3 * 3_600_000, shift(live, -3 * 3_600_000))
+    d2 = -2 * DAY + 2 * 2_220_000 + 5_400_000
+    write(os.path.join(out, "early"), t0 + d2, shift(live, d2))
     full = open(full_path, encoding="utf-8", newline="").read()
     first = int(re.search(r'"start":(\d{13})', full).group(1))
     target = t0 - 5 * DAY

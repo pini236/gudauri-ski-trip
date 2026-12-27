@@ -10,9 +10,9 @@
 #      the new app is opened, and the same day is looked at in it
 #   4. checks: same package and first-install time, version up, the raw recording byte for byte the same, no crash, the day is in
 #      the new app's list; the screenshots and the texts of each screen are the evidence (qa-out style: shots/ and texts-*.txt)
-#   4b. a week (Pini, 27.12.2026 20:57): before the update six more recordings with other dates are put into the old app's folder
+#   4b. a week (Pini, 27.12.2026 20:57): before the update eight more recordings (seven dates in all, two days with two recordings) are put into the old app's folder
 #      (qa/upgradeweek.py; four are opened in the old app's list, two never are, one of them cut in the middle of a line), so the phone
-#      holds seven; after the update and after TWO openings of the new app the recording files must be the same in count, names and hash
+#      holds nine; after the update and after TWO openings of the new app the recording files must be the same in count, names and hash
 #   5. one more thing the update is for: in the NEW app a short recording far from Gudauri (Tel Aviv) is kept, as the plain phone
 #      test at home could not show (the old store code deleted it); the recording card is answered with "record on the phone only"
 # The mountain animates, so the screen dump often fails there: the screens that matter are read from the screenshots, and the
@@ -254,7 +254,7 @@ if [ -n "$LIVE" ]; then
   open_menu_days old-week
   texts old-week-days; seen_texts old-week-days
   adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 35 / 100)) 700; sleep 3; shot old-week-days-2
-  note "old: analysis files after its list was opened: $(adb shell "ls /data/data/$PKG/files/dayrec/" 2> /dev/null | tr -d '\r' | grep -cE '^day-[0-9]+\.analysis\.json$') (five days were put there, one was recorded)"
+  note "old: analysis files after its list was opened: $(adb shell "ls /data/data/$PKG/files/dayrec/" 2> /dev/null | tr -d '\r' | grep -cE '^day-[0-9]+\.analysis\.json$') (six recordings were put there, one was recorded)"
   adb shell am force-stop "$PKG"; sleep 2
   putweek late
   WEEK=1
@@ -313,7 +313,7 @@ rawlogs after-second-open > "$OUT/rawlogs-second.txt"
 if [ -n "$ROOT" ]; then
   note "recording files: before the update $(wc -l < "$OUT/rawlogs-before.txt"), after the first opening $(wc -l < "$OUT/rawlogs-after.txt"), after the second $(wc -l < "$OUT/rawlogs-second.txt"); names: $(awk '{print $2}' "$OUT/rawlogs-second.txt" | sed 's#.*/##' | tr '\n' ' ')"
   diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" > /dev/null && note "every recording file, count, name and hash, is the same after the second opening" || { fail "a recording file changed or went by the second opening"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" | head | tee -a "$OUT/summary.txt"; }
-  [ "$WEEK" -eq 1 ] && [ "$(wc -l < "$OUT/rawlogs-before.txt")" -ge 7 ] || fail "the week was not put on the phone: $(wc -l < "$OUT/rawlogs-before.txt") recording files before the update"
+  [ "$WEEK" -eq 1 ] && [ "$(wc -l < "$OUT/rawlogs-before.txt")" -ge 9 ] || fail "the week was not put on the phone: $(wc -l < "$OUT/rawlogs-before.txt") recording files before the update"
   adb shell "cd /data/data/$PKG/files/dayrec && for f in day-*.analysis.json; do echo \"\$f \$(grep -o '\"analysis\":[0-9]*' \$f | head -1)\"; done" 2> /dev/null | tr -d '\r' | tee "$OUT/analysis-versions-second.txt" | sed 's/^/  /' | tee -a "$OUT/summary.txt"
 fi
 
