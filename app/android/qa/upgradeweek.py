@@ -62,6 +62,8 @@ def main():
     if cut.endswith("\n"):
         cut = cut[:-1]
     write(os.path.join(out, "late"), t0 + d, cut)
+    with open(os.path.join(out, "cut.txt"), "w", encoding="utf-8") as f:  # the name of the cut one, for the checks
+        f.write("day-%d.jsonl" % (t0 + d))
 
 
 main()

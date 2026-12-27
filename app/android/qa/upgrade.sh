@@ -112,6 +112,28 @@ datafiles() { # datafiles <name>: every file of the app's private folder with it
   adb shell "cd /data/data/$PKG && find . -type f ! -path './cache/*' ! -path './code_cache/*' -exec sha256sum {} +" 2> /dev/null | tr -d '\r' | sort -k2 > "$OUT/data-$1.sha"
   adb shell "cd /data/data/$PKG && find . -type f ! -path './cache/*' ! -path './code_cache/*' -exec stat -c '%s %n' {} +" 2> /dev/null | tr -d '\r' | sort -k2 > "$OUT/data-$1.size"
 }
+sameraw() { # sameraw <before list> <after list>: the recording files are the same, the cut day apart (it is looked at by cutcheck)
+  diff -q <(grep -v "${CUT:-NO-SUCH-FILE}" "$1") <(grep -v "${CUT:-NO-SUCH-FILE}" "$2") > /dev/null
+}
+cutcheck() { # cutcheck <label>: the cut day (torn last line): every whole line it had is still the start of the file
+  [ -n "$ROOT" ] && [ -n "$CUT" ] || return 0
+  adb pull "/data/data/$PKG/files/dayrec/$CUT" "$OUT/cut-$1.jsonl" > /dev/null 2>&1
+  python3 - "$OUT/week/late/$CUT" "$OUT/cut-$1.jsonl" <<'PY' | tee -a "$OUT/summary.txt"
+import sys
+a = open(sys.argv[1], "rb").read()
+try:
+    b = open(sys.argv[2], "rb").read()
+except OSError:
+    print("cut day: the file is gone"); sys.exit(1)
+whole = a[: a.rfind(b"\n") + 1]
+ok = b.startswith(whole)
+print("cut day (%s): %d bytes before, %d after; every whole line it had is still the start of the file: %s; torn tail of %d bytes %s; %d bytes added after the whole lines" % (
+    sys.argv[2].rsplit("-", 1)[-1].replace(".jsonl", ""), len(a), len(b), ok, len(a) - len(whole),
+    "kept" if b.startswith(a) else "not kept", len(b) - len(whole) if ok else -1))
+sys.exit(0 if ok else 1)
+PY
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail "the cut day lost a whole line"
+}
 rawlogs() { grep -E '/files/dayrec/day-[0-9]+\.jsonl$' "$OUT/data-$1.sha" 2> /dev/null; }
 
 # ---- the device ----
@@ -231,7 +253,7 @@ DESC=0; analysis_summary old
 # =================== a week of days (Pini, 27.12.2026 20:57: someone who skied a whole week must not lose any recording) ===================
 # the day just recorded stays the real one; six more days with other dates are put into the old app's recording folder the way the
 # recorder writes them (qa/upgradeweek.py): four are opened in the old app's list (it works them out), two are never opened in it
-LIVE=""; WEEK=0
+LIVE=""; WEEK=0; CUT=""
 if [ -n "$ROOT" ]; then
   LIVE=$(adb shell "ls /data/data/$PKG/files/dayrec/" 2> /dev/null | tr -d '\r' | grep -E '^day-[0-9]+\.jsonl$' | head -1)
 fi
@@ -240,6 +262,7 @@ if [ -n "$LIVE" ]; then
   mkdir -p "$OUT/week"
   adb pull "/data/data/$PKG/files/dayrec/$LIVE" "$OUT/week/live.jsonl" > /dev/null 2>&1
   python3 "$HERE/upgradeweek.py" "$OUT/week/live.jsonl" "$LIVE" "$FX/dayrec-logs/full_day.jsonl" "$OUT/week" | tee -a "$OUT/summary.txt"
+  CUT=$(cat "$OUT/week/cut.txt" 2> /dev/null)
   OWNER=$(adb shell stat -c %u:%g "/data/data/$PKG/files/dayrec/$LIVE" | tr -d '\r'); MODE=$(adb shell stat -c %a "/data/data/$PKG/files/dayrec/$LIVE" | tr -d '\r')
   putweek() { # putweek <folder>: every recording file of it into the app's folder, owned and labelled as the app's own
     local f b
@@ -282,7 +305,12 @@ kill "$LOGCAT" 2> /dev/null; adb logcat -v time > "$OUT/logcat-new.txt" 2>&1 & L
 adb shell am start -W -n "$ACT" > /dev/null
 sleep 25; shot new-open; texts new-open; note "new open: $(tr '\n' '|' < "$OUT/texts-new-open.txt" | head -c 400)"
 # the new version asks once for the recording card on the first opening: "not now" (nothing is accepted, nothing is sent)
-tapbtn "~^לא עכשיו$" 500 915; sleep 3; shot new-mountain
+for i in 1 2 3; do
+  xy=$(where "~^לסגור את היום$"); [ -n "$xy" ] && { shot new-cut-sheet; tap $xy; note "new: the 'day was cut' sheet is answered with 'close the day', as a person can"; sleep 4; continue; }
+  xy=$(where "~^לא עכשיו$"); [ -n "$xy" ] && { tap $xy; sleep 3; continue; }
+  break
+done
+sleep 2; shot new-mountain
 
 # the days list of the NEW app: the menu, "הימים שלי", the first card, its day
 open_menu_days new
@@ -299,7 +327,8 @@ done
 sleep 3; datafiles after-open
 rawlogs after-open > "$OUT/rawlogs-after.txt"
 if [ -n "$ROOT" ]; then
-  diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" > /dev/null && note "every recording file is byte for byte the same after the update and the first opening" || { fail "a recording file changed or went"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" | head | tee -a "$OUT/summary.txt"; }
+  sameraw "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" && note "every recording file but the cut one is byte for byte the same after the update and the first opening" || { fail "a recording file changed or went"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" | head | tee -a "$OUT/summary.txt"; }
+  cutcheck first-open
   diff "$OUT/data-before-upgrade.sha" "$OUT/data-after-open.sha" > "$OUT/data-changes.txt"; note "files of the app's folder that the new version added or changed: $(grep -c '^>' "$OUT/data-changes.txt") ($(grep -c '^<' "$OUT/data-changes.txt") before-versions gone; see data-changes.txt)"
 fi
 
@@ -312,7 +341,9 @@ sleep 3; datafiles after-second-open
 rawlogs after-second-open > "$OUT/rawlogs-second.txt"
 if [ -n "$ROOT" ]; then
   note "recording files: before the update $(wc -l < "$OUT/rawlogs-before.txt"), after the first opening $(wc -l < "$OUT/rawlogs-after.txt"), after the second $(wc -l < "$OUT/rawlogs-second.txt"); names: $(awk '{print $2}' "$OUT/rawlogs-second.txt" | sed 's#.*/##' | tr '\n' ' ')"
-  diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" > /dev/null && note "every recording file, count, name and hash, is the same after the second opening" || { fail "a recording file changed or went by the second opening"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" | head | tee -a "$OUT/summary.txt"; }
+  sameraw "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" && note "every recording file but the cut one, count, name and hash, is the same after the second opening" || { fail "a recording file changed or went by the second opening"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" | head | tee -a "$OUT/summary.txt"; }
+  [ "$(wc -l < "$OUT/rawlogs-before.txt")" = "$(wc -l < "$OUT/rawlogs-second.txt")" ] || fail "the number of recording files changed"
+  cutcheck second-open
   [ "$WEEK" -eq 1 ] && [ "$(wc -l < "$OUT/rawlogs-before.txt")" -ge 9 ] || fail "the week was not put on the phone: $(wc -l < "$OUT/rawlogs-before.txt") recording files before the update"
   adb shell "cd /data/data/$PKG/files/dayrec && for f in day-*.analysis.json; do echo \"\$f \$(grep -o '\"analysis\":[0-9]*' \$f | head -1)\"; done" 2> /dev/null | tr -d '\r' | tee "$OUT/analysis-versions-second.txt" | sed 's/^/  /' | tee -a "$OUT/summary.txt"
 fi
