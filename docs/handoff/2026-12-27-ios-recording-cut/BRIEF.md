@@ -35,13 +35,18 @@ iPhone: 9 recordings of two skiers have an end, 7 started a ski day and never se
 2. The recording goes on by itself after the app is opened again.
 3. The usage reports are kept until there is signal.
 
+## Pini's answers (27.12.2026, relayed, DECISIONS 26 item 37)
+
+- A series of tests of recording on the iPhone, in a strong Opus 5.6 session.
+- Going on after a cut should just happen: "it is supposed to just record, and that's all". So no canvas for it: the question sheet goes
+  away when the cut day is recent and in Gudauri; today's sheet stays for an old cut day. The window and the other edge cases go to the architect.
+
 ## What this needs before any code (manager's reading, for the architect and Pini)
 
 1. **Cause first, read only:** add reporting of how the app ended (MetricKit exit reasons: memory, watchdog, user), no identifying data;
    a Sentry look at watchdog events; a memory look at the live screen over a long day (3D map, Live Activity, the 30-second numbers pass).
    Without it fixes 2 and 3 treat the symptom.
-2. **Going on by itself changes what the person sees and what is recorded: canvas first (CLAUDE.md rule 7), Pini approves.** Open
-   questions for him: how old a cut day may be and still go on without asking (a recording the person ended by closing the app on
+2. **Going on by itself** (Pini: no design needed, see above). Edge cases for the architect: how old a cut day may be and still go on without asking (a recording the person ended by closing the app on
    purpose must not restart hours later); only inside Gudauri; what the person sees when it went on; Android does the same today
    (a sheet that asks), so the parity row in `docs/PARITY.md` changes with it. Location permission as it was granted (when in use
    or always) decides if it can run in the background after a reopen.
@@ -51,6 +56,30 @@ iPhone: 9 recordings of two skiers have an end, 7 started a ski day and never se
 4. A missing `dayrec_stop` after `crash_recovery` / resume is a measurement gap in `docs/GROWTH.md` (the contract): the end of a cut day is
    not reported at all today.
 5. Linux tests for the rules (age limit, which states go on by themselves, the queue file), one Mac run for the screens, no store upload.
+
+## Builder brief (ready, the session is NOT opened: it opens on Pini's word in the manager session)
+
+Model: Opus 5.6, high effort (Pini). Branch `claude/ios-recording-cut` from `main`. Area: `app/ios/Gudi/DayRec/DayRecorder.swift` and what it
+needs, `Gudi/App/Telemetry.swift`, `Gudi/App/CrashReporting.swift`, `Packages/GudiCore/Sources/GudiDomain/DayRec/` rules, tests, a PARITY row;
+NOT the list by date, the mountain picture, strings, shared fixtures, `server/`, `.github/workflows/` (DevOps). No Swift compiler for the app
+in the cloud: Linux tests for the rules (`swift test --package-path app/ios/Packages/GudiCore`), the Mac only through ONE manual run that the
+manager dispatches on the builder's ask; no TestFlight, no store upload, the checkpoint switch stays OFF.
+
+Work, in this order:
+1. **The series of tests (Pini's ask), before any fix:** (a) Linux rule tests for the cut-day state: a day cut at many places (cut mid-line,
+   with and without a closing line, before the first point, a second cut after a resume) reads to the last whole point and is offered or
+   resumed as designed; (b) an app test on the simulator that records a synthetic Gudauri day from `tools/fixtures/dayrec-logs` through the
+   location simulation, ends the process at several moments (`simctl terminate`), opens again and checks what the recorder state is and that
+   the file only grows; (c) a long-day memory test: a synthetic 8 hour recording at one reading a second with the live screen, and the
+   numbers and feed passes running, measuring memory growth (`XCTMemoryMetric` or footprint); (d) a telemetry test: events written with no
+   network, the app ended, the next start.
+2. **Find the cause of the closes:** report how the app ended (MetricKit exit reasons, no identifying data), check Sentry watchdog tracking,
+   read the memory result of 1c. A finding with evidence, not a guess, back to the manager before the fix.
+3. **Go on by itself after a cut** inside the window the architect sets (same Gudauri date, a short while old, permission still given, not ended by
+   the person), with today's sheet for older cut days; `resume` and the close with `crash_recovery` report a `dayrec_stop` or a new event so the
+   measurement has no hole (change to `docs/GROWTH.md` through the architect).
+4. **Keep events on the phone until there is signal** (a small file queue with a size and age limit, no position in any event), only after the
+   architect's reading; check the same gap on Android and write it down (ROADMAP), do not fix Android here.
 
 ## Owner and state
 
