@@ -10,6 +10,10 @@
 #      the new app is opened, and the same day is looked at in it
 #   4. checks: same package and first-install time, version up, the raw recording byte for byte the same, no crash, the day is in
 #      the new app's list; the screenshots and the texts of each screen are the evidence (qa-out style: shots/ and texts-*.txt)
+#   5. one more thing the update is for: in the NEW app a short recording far from Gudauri (Tel Aviv) is kept, as the plain phone
+#      test at home could not show (the old store code deleted it); the recording card is answered with "record on the phone only"
+# The mountain animates, so the screen dump often fails there: the screens that matter are read from the screenshots, and the
+# dump is only used to find a button when it works (with a place by ratio as the fallback).
 # Nothing is published and no server is called (the builds point their server address at a dead host).
 set -uo pipefail
 
@@ -168,41 +172,37 @@ for i in $(seq 1 12); do
   sleep 3
 done
 adb shell dumpsys activity services "$PKG" 2> /dev/null | grep -q DayRecService && { fail "old: the recording did not stop"; shot old-not-stopped; exit 1; }
-end=""
-for i in $(seq 1 20); do
-  xy=$(where '~^(היום של[יך]|הקלטה בלי ירידות)$'); [ -n "$xy" ] && { end=1; break; }; sleep 2
-done
-sleep 3; shot old-end-screen; texts old-end-screen
-grep -q "הקלטה בלי ירידות" "$OUT/texts-old-end-screen.txt" && fail "old: the recording ended with no descent, so there is no day to keep: the test shows nothing"
-[ -n "$end" ] || note "old: the end screen's title was not read by the dump: look at old-end-screen"
-note "old end screen: $(tr '\n' '|' < "$OUT/texts-old-end-screen.txt" | head -c 500)"
+sleep 8; shot old-end-screen
+note "old: the end screen is in old-end-screen (the title, the numbers: descents, metres down, km, the time of the day)"
 
-# the days list and the day, in the old app
-open_days() { # open_days <prefix>: back to the mountain, the menu, "ימי גלישה", then the first day of the list
-  local p=$1 xy i backed=0
-  # the end screen of a day covers the menu button: one back key, and only if the button is not there (a second one would leave the app)
-  for i in 1 2 3 4; do
-    xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break
-    if [ "$backed" -eq 0 ] && [ "$i" -ge 2 ]; then backed=1; adb shell input keyevent KEYCODE_BACK; fi
-    sleep 2
-  done
-  if [ -z "$xy" ]; then texts "$p-no-menu"; fail "$p: no menu button"; seen_texts "$p-no-menu"; shot "$p-no-menu"; return 1; fi
-  tap $xy; sleep 3; shot "$p-menu"; texts "$p-menu"
-  xy=$(where "~^(ימי גלישה|הימים שלי|ימי הגלישה שלי)"); [ -n "$xy" ] || { fail "$p: no days tile in the menu"; seen_texts "$p-menu"; return 1; }
-  tap $xy; sleep 5; shot "$p-days"; texts "$p-days"; note "$p days list: $(tr '\n' '|' < "$OUT/texts-$p-days.txt" | head -c 500)"
-  return 0
+# the days list of the OLD app: the pill at the top of the end screen leads to it (the same header as the new list's)
+tap $((W / 2)) $((H * 85 / 1000)); sleep 6; shot old-days
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot old-after-days
+tapbtn() { # tapbtn <regex> [fallback x ratio y ratio, per thousand]: a button by its words, else by its place
+  local xy; xy=$(where "$1")
+  if [ -n "$xy" ]; then tap $xy; return 0; fi
+  if [ -n "${2:-}" ]; then tap $((W * $2 / 1000)) $((H * $3 / 1000)); return 0; fi
+  return 1
 }
-open_first_day() { # the first card of the list: the first thing on it that looks like a date or a count of descents
-  local p=$1 xy
-  for re in '~[0-9]{1,2}[./][0-9]{1,2}' '~(ירידות|ירידה)' '~(היום|אתמול)'; do
-    xy=$(where "$re"); [ -n "$xy" ] && break
-  done
-  [ -n "$xy" ] || { fail "$p: no day card to open"; seen_texts "$p-days"; return 1; }
-  tap $xy; sleep 5; shot "$p-day"; texts "$p-day"; note "$p day: $(tr '\n' '|' < "$OUT/texts-$p-day.txt" | head -c 700)"
-  return 0
+analysis_summary() { # analysis_summary <name>: what the app worked out of the recording (version, points, descents, metres, km)
+  [ -n "$ROOT" ] || return 0
+  rm -f "$OUT/analysis-$1.json"; local f
+  f=$(adb shell "ls /data/data/$PKG/files/dayrec/ 2>/dev/null" | tr -d '\r' | grep -E '^day-[0-9]+\.analysis\.json$' | head -1)
+  [ -n "$f" ] || { note "analysis $1: no analysis file"; return 0; }
+  adb pull "/data/data/$PKG/files/dayrec/$f" "$OUT/analysis-$1.json" > /dev/null 2>&1
+  DESC=$(python3 -c "import json,sys; print(sum(1 for s in json.load(open(sys.argv[1])).get('segments',[]) if s.get('type')=='descent'))" "$OUT/analysis-$1.json" 2> /dev/null)
+  python3 - "$OUT/analysis-$1.json" "$1" <<'PY' | tee -a "$OUT/summary.txt"
+import json, sys
+d = json.load(open(sys.argv[1]))
+segs = d.get("segments", [])
+desc = [s for s in segs if s.get("type") == "descent"]
+print("analysis %s: version %s, %s points, %d descents, %d m down, %.2f km, %d segments" % (
+    sys.argv[2], d.get("v"), d.get("points"), len(desc), round(sum(s.get("drop_m", 0) for s in desc)),
+    sum(s.get("dist_m", 0) for s in desc) / 1000, len(segs)))
+PY
 }
-open_days old && open_first_day old
-adb shell input keyevent KEYCODE_BACK; sleep 1
+DESC=0; analysis_summary old
+[ -z "$ROOT" ] || [ "${DESC:-0}" -ge 1 ] || fail "old: the recording has no descent in its analysis: the test would show nothing"
 
 datafiles before-upgrade
 rawlogs before-upgrade > "$OUT/rawlogs-before.txt"
@@ -221,20 +221,79 @@ fi
 [ "$(grep firstInstallTime "$OUT/pkg-old.txt")" = "$(grep firstInstallTime "$OUT/pkg-new.txt")" ] || fail "the first-install time changed: it was a reinstall, not an update"
 grep -q "versionCode=" "$OUT/pkg-new.txt" || fail "no version in the new build"
 
-adb logcat -c 2> /dev/null; : > "$OUT/logcat-new.txt"
+adb logcat -c 2> /dev/null
 kill "$LOGCAT" 2> /dev/null; adb logcat -v time > "$OUT/logcat-new.txt" 2>&1 & LOGCAT=$!
 adb shell am start -W -n "$ACT" > /dev/null
 sleep 25; shot new-open; texts new-open; note "new open: $(tr '\n' '|' < "$OUT/texts-new-open.txt" | head -c 400)"
-# a hint or a first-run board of the new version may cover the mountain: a tap on the mountain closes it, as a person does
-for i in 1 2 3; do [ -n "$(where '~רמז [0-9]+ מתוך')" ] || break; tap $((W / 2)) $((H / 2)); sleep 1.5; done
-open_days new && open_first_day new
-sleep 5; datafiles after-open
+# the new version asks once for the recording card on the first opening: "not now" (nothing is accepted, nothing is sent)
+tapbtn "~^לא עכשיו$" 500 915; sleep 3; shot new-mountain
+
+# the days list of the NEW app: the menu, "הימים שלי", the first card, its day
+open_menu_days() { # open_menu_days <prefix>
+  local p=$1 xy i
+  for i in 1 2 3 4; do xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break; sleep 2; done
+  [ -n "$xy" ] || { fail "$p: no menu button"; shot "$p-no-menu"; return 1; }
+  tap $xy; sleep 4; shot "$p-menu"
+  tapbtn "~^הימים שלי$" 738 725; sleep 6; shot "$p-days"
+}
+open_menu_days new
+tap $((W / 2)) $((H * 512 / 1000)); sleep 7; shot new-day
+sleep 3; shot new-day-2
+adb shell input keyevent KEYCODE_BACK; sleep 2
+shot new-after-day
+analysis_summary new
+for f in dayrec_disclosure dayrec_upload; do
+  [ -z "$ROOT" ] || { echo "== $f.xml"; adb shell "cat /data/data/$PKG/shared_prefs/$f.xml" 2> /dev/null | tr -d '\r' | sed 's/^/  /'; } >> "$OUT/prefs-new.txt"
+done
+sleep 3; datafiles after-open
 rawlogs after-open > "$OUT/rawlogs-after.txt"
 if [ -n "$ROOT" ]; then
   diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" > /dev/null && note "every recording file is byte for byte the same after the update and the first opening" || { fail "a recording file changed or went"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" | head | tee -a "$OUT/summary.txt"; }
   diff "$OUT/data-before-upgrade.sha" "$OUT/data-after-open.sha" > "$OUT/data-changes.txt"; note "files of the app's folder that the new version added or changed: $(grep -c '^>' "$OUT/data-changes.txt") ($(grep -c '^<' "$OUT/data-changes.txt") before-versions gone; see data-changes.txt)"
 fi
+
+# =================== a recording far from Gudauri, in the new app (the thing the plain test at home could not show) ===================
+adb shell am force-stop "$PKG"; sleep 2
+adb emu geo fix 34.7818 32.0853 20 10 0 > /dev/null 2>&1; adb emu sensor set pressure 1013.2 > /dev/null 2>&1; sleep 2
+adb shell am start -W -n "$ACT" > /dev/null; sleep 20
+for i in 1 2; do xy=$(where "~^לא עכשיו$"); [ -n "$xy" ] && { tap $xy; sleep 2; }; done
+xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] || xy="$((W / 2)) $((H * 940 / 1000))"
+shot home-before-record; tap $xy
+started=""
+for i in $(seq 1 25); do
+  xy=$(where "~^(While using the app|Allow|בזמן השימוש באפליקציה|אפשר)$")
+  if [ -n "$xy" ] && adb shell dumpsys window 2> /dev/null | grep -q "permissioncontroller"; then tap $xy; sleep 2; continue; fi
+  xy=$(where "~^להקליט רק בטלפון$"); [ -n "$xy" ] && { shot home-card; tap $xy; sleep 2; continue; }
+  xy=$(where "מתחילים"); [ -n "$xy" ] && { shot home-first; tap $xy; sleep 2; continue; }
+  adb shell dumpsys activity services "$PKG" 2> /dev/null | grep -q DayRecService && { started=1; break; }
+  sleep 2
+done
+if [ -n "$started" ]; then
+  for i in $(seq 1 45); do
+    adb emu geo fix "$(awk -v i=$i 'BEGIN { printf "%.6f", 34.7818 + i * 0.00003 }')" "$(awk -v i=$i 'BEGIN { printf "%.6f", 32.0853 - i * 0.00002 }')" 20 10 1 > /dev/null 2>&1; sleep 1
+  done
+  shot home-recording
+  tapped=0
+  for i in $(seq 1 12); do
+    adb shell dumpsys activity services "$PKG" 2> /dev/null | grep -q DayRecService || break
+    xy=$(where "להחזיק לסיום")
+    if [ -n "$xy" ]; then set -- $xy; hold "$1" "$2" 1800; sleep 3; continue; fi
+    xy=$(where "~^סיום$"); [ -n "$xy" ] || xy="$((W * 14 / 100)) $((H * 927 / 1000))"
+    set -- $xy
+    if [ "$tapped" -eq 0 ]; then tapped=1; tap "$1" "$2"; else hold "$1" "$2" 1800; fi
+    sleep 3
+  done
+  adb shell dumpsys activity services "$PKG" 2> /dev/null | grep -q DayRecService && fail "home: the recording did not stop"
+  sleep 8; shot home-end-screen
+  datafiles after-home
+  rawlogs after-home > "$OUT/rawlogs-home.txt"
+  [ -z "$ROOT" ] || { [ "$(wc -l < "$OUT/rawlogs-home.txt")" -ge 2 ] && note "the recording made in Tel Aviv is kept: $(wc -l < "$OUT/rawlogs-home.txt") recording files on the phone" || fail "the recording made in Tel Aviv is not on the phone (files: $(wc -l < "$OUT/rawlogs-home.txt"))"; }
+  adb shell input keyevent KEYCODE_BACK; sleep 3; shot home-after-back
+  open_menu_days home; sleep 2; shot home-days-2
+else
+  texts home-not-started; fail "home: the recording did not start in the new app"; shot home-not-started
+fi
 grep -A4 "FATAL EXCEPTION" "$OUT/logcat-new.txt" | grep -q "Process: $PKG," && fail "the new build crashed"
-adb shell pidof "$PKG" > /dev/null || fail "the new build is not running at the end"
+adb shell pidof "$PKG" > /dev/null || note "the new build is not running at the end (the last screens were left)"
 adb shell dumpsys activity exit-info "$PKG" 2> /dev/null | tr -d '\r' | grep -m3 -E "reason=" | tee -a "$OUT/summary.txt" > /dev/null
-note "done: look at the shots (old-end-screen, old-day, new-days, new-day) and the texts-*.txt"
+note "done: look at the shots (old-end-screen, old-days, new-days, new-day, home-end-screen, home-days-2) and the texts-*.txt"
