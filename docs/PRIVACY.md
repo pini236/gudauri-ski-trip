@@ -8,7 +8,7 @@
 
 **מדיניות פרטיות: Gudi: Gudauri Ski Map**
 
-בתוקף מ-24.12.2026
+בתוקף מ-27.12.2026
 
 Gudi: Gudauri Ski Map היא אפליקציה לאנדרואיד ולאייפון (המזהה `io.github.pini236.skiapp`) ואתר (`gudauri-ski-trip.vercel.app`) עם מפת הסקי של גודאורי, גאורגיה. פיני זולברג, אדם פרטי מישראל, פיתח אותם ואחראי עליהם. לכל שאלה או בקשה: pinisagent@gmail.com.
 
@@ -107,7 +107,7 @@ Gudi: Gudauri Ski Map היא אפליקציה לאנדרואיד ולאייפו�
 
 **Privacy Policy: Gudi: Gudauri Ski Map**
 
-Effective December 24, 2026
+Effective December 27, 2026
 
 Gudi: Gudauri Ski Map is an app for Android and iPhone (package `io.github.pini236.skiapp`) and a website (`gudauri-ski-trip.vercel.app`) with a ski map of Gudauri, Georgia. They are developed and run by Pini Zolberg, a private individual in Israel. For any question or request: pinisagent@gmail.com.
 
@@ -206,7 +206,7 @@ If this policy changes, we will update the date at the top. We will also announc
 
 **Политика конфиденциальности: Gudi: Gudauri Ski Map**
 
-Действует с 24 декабря 2026 г.
+Действует с 27 декабря 2026 г.
 
 Gudi: Gudauri Ski Map — это приложение для Android и iPhone (пакет `io.github.pini236.skiapp`) и сайт (`gudauri-ski-trip.vercel.app`) с горнолыжной картой Гудаури, Грузия. Их разрабатывает и поддерживает Пини Зольберг, частное лицо в Израиле. По любым вопросам и просьбам: pinisagent@gmail.com.
 
@@ -305,7 +305,7 @@ Gudi: Gudauri Ski Map — это приложение для Android и iPhone (
 
 **კონფიდენციალურობის პოლიტიკა: Gudi: Gudauri Ski Map**
 
-ძალაშია 2026 წლის 24 დეკემბრიდან
+ძალაშია 2026 წლის 27 დეკემბრიდან
 
 Gudi: Gudauri Ski Map არის Android-ისა და iPhone-ის აპლიკაცია (პაკეტი `io.github.pini236.skiapp`) და ვებსაიტი (`gudauri-ski-trip.vercel.app`) გუდაურის (საქართველო) სათხილამურო რუკით. მათ ქმნის და მართავს პინი ზოლბერგი, კერძო პირი ისრაელიდან. ნებისმიერი კითხვის ან თხოვნისთვის: pinisagent@gmail.com.
 
