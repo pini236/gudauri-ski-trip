@@ -241,7 +241,7 @@ final class RecordingStressTests: XCTestCase {
 
     // MARK: 5, the update from 1.3.2
 
-    /// A week as 1.3.2 left it (journals, one saved result of analysis 2, one cut day): every day is found, the journals are not
+    /// A week as 1.3.2 left it (six journals, the last one cut): every day is found, the journals are not
     /// touched by reading, and the cut one is offered.
     func testAWeekFromTheStoreVersion() throws {
         let store = try DayStore(dir: dir)
