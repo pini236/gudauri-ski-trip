@@ -40,7 +40,7 @@ final class RecordingCheckTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(30))
     }
 
-    private func newest() throws -> (DayStore.Entry, DayJournal.Day) {
+    @MainActor private func newest() throws -> (DayStore.Entry, DayJournal.Day) {
         let e = try XCTUnwrap(DayStore.latest())
         return (e, try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url))))
     }

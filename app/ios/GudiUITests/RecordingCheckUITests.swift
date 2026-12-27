@@ -13,11 +13,23 @@ final class RecordingCheckUITests: XCTestCase {
 
     private func say(_ s: String) {
         out.append(s); print("RECCHECK|" + s)
+        log("scanned\trecording\t" + s)
         try? (out.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent("shots/recording-ui.txt"), atomically: true, encoding: .utf8)
     }
 
+    /// Into the audit's own report, which the workflow prints (its "scanned" lines), so the result is read from the log.
+    private func log(_ line: String) {
+        guard let p = ProcessInfo.processInfo.environment["A11Y_OUT"], let h = FileHandle(forWritingAtPath: p) else { return }
+        _ = try? h.seekToEnd(); try? h.write(contentsOf: Data((line + "\n").utf8)); try? h.close()
+    }
+
+    /// The picture next to the others, and a small one in the log.
     @MainActor private func shot(_ n: String) {
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: root.appendingPathComponent("shots/rec-\(n).png"))
+        let s = XCUIScreen.main.screenshot()
+        try? s.pngRepresentation.write(to: root.appendingPathComponent("shots/rec-\(n).png"))
+        let size = CGSize(width: 240, height: 240 * s.image.size.height / max(s.image.size.width, 1)), f = UIGraphicsImageRendererFormat(); f.scale = 1
+        let small = UIGraphicsImageRenderer(size: size, format: f).image { _ in s.image.draw(in: CGRect(origin: .zero, size: size)) }
+        if let j = small.jpegData(compressionQuality: 0.45) { log("scanned\tPIC\t\(n)\t" + j.base64EncodedString()) }
     }
 
     // MARK: the app's files, seen from the test's side (the simulator's folders are the Mac's)
@@ -203,6 +215,7 @@ final class RecordingCheckUITests: XCTestCase {
             say("5 \(state(j))")
             app.terminate()
         }
+        for l in ((try? String(contentsOf: root.appendingPathComponent("shots/recording-app-tests.txt"), encoding: .utf8)) ?? "no app test numbers").split(separator: "\n") { say("app tests: " + l) }
         say("done")
     }
 }
