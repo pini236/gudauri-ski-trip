@@ -10,6 +10,9 @@
 #      the new app is opened, and the same day is looked at in it
 #   4. checks: same package and first-install time, version up, the raw recording byte for byte the same, no crash, the day is in
 #      the new app's list; the screenshots and the texts of each screen are the evidence (qa-out style: shots/ and texts-*.txt)
+#   4b. a week (Pini, 27.12.2026 20:57): before the update six more recordings with other dates are put into the old app's folder
+#      (qa/upgradeweek.py; four are opened in the old app's list, two never are, one of them cut in the middle of a line), so the phone
+#      holds seven; after the update and after TWO openings of the new app the recording files must be the same in count, names and hash
 #   5. one more thing the update is for: in the NEW app a short recording far from Gudauri (Tel Aviv) is kept, as the plain phone
 #      test at home could not show (the old store code deleted it); the recording card is answered with "record on the phone only"
 # The mountain animates, so the screen dump often fails there: the screens that matter are read from the screenshots, and the
@@ -207,8 +210,8 @@ adb shell input keyevent KEYCODE_BACK; sleep 4
 open_menu_days old
 analysis_summary() { # analysis_summary <name>: what the app worked out of the recording (version, points, descents, metres, km)
   [ -n "$ROOT" ] || return 0
-  rm -f "$OUT/analysis-$1.json"; local f
-  f=$(adb shell "ls /data/data/$PKG/files/dayrec/ 2>/dev/null" | tr -d '\r' | grep -E '^day-[0-9]+\.analysis\.json$' | head -1)
+  rm -f "$OUT/analysis-$1.json"; local f="${2:-}"
+  [ -n "$f" ] || f=$(adb shell "ls /data/data/$PKG/files/dayrec/ 2>/dev/null" | tr -d '\r' | grep -E '^day-[0-9]+\.analysis\.json$' | head -1)
   [ -n "$f" ] || { note "analysis $1: no analysis file"; return 0; }
   adb pull "/data/data/$PKG/files/dayrec/$f" "$OUT/analysis-$1.json" > /dev/null 2>&1
   DESC=$(python3 -c "import json,sys; print(sum(1 for s in json.load(open(sys.argv[1])).get('segments',[]) if s.get('type')=='descent'))" "$OUT/analysis-$1.json" 2> /dev/null)
@@ -217,13 +220,45 @@ import json, sys
 d = json.load(open(sys.argv[1]))
 segs = d.get("segments", [])
 desc = [s for s in segs if s.get("type") == "descent"]
-print("analysis %s: version %s, %s points, %d descents, %d m down, %.2f km, %d segments" % (
-    sys.argv[2], d.get("v"), d.get("points"), len(desc), round(sum(s.get("drop_m", 0) for s in desc)),
+print("analysis %s: version %s (analysis %s), %s points, %d descents, %d m down, %.2f km, %d segments" % (
+    sys.argv[2], d.get("v"), d.get("analysis"), d.get("points"), len(desc), round(sum(s.get("drop_m", 0) for s in desc)),
     sum(s.get("dist_m", 0) for s in desc) / 1000, len(segs)))
 PY
 }
 DESC=0; analysis_summary old
 [ -z "$ROOT" ] || [ "${DESC:-0}" -ge 1 ] || fail "old: the recording has no descent in its analysis: the test would show nothing"
+
+# =================== a week of days (Pini, 27.12.2026 20:57: someone who skied a whole week must not lose any recording) ===================
+# the day just recorded stays the real one; six more days with other dates are put into the old app's recording folder the way the
+# recorder writes them (qa/upgradeweek.py): four are opened in the old app's list (it works them out), two are never opened in it
+LIVE=""; WEEK=0
+if [ -n "$ROOT" ]; then
+  LIVE=$(adb shell "ls /data/data/$PKG/files/dayrec/" 2> /dev/null | tr -d '\r' | grep -E '^day-[0-9]+\.jsonl$' | head -1)
+fi
+if [ -n "$LIVE" ]; then
+  adb shell am force-stop "$PKG"; sleep 1
+  mkdir -p "$OUT/week"
+  adb pull "/data/data/$PKG/files/dayrec/$LIVE" "$OUT/week/live.jsonl" > /dev/null 2>&1
+  python3 "$HERE/upgradeweek.py" "$OUT/week/live.jsonl" "$LIVE" "$FX/dayrec-logs/full_day.jsonl" "$OUT/week" | tee -a "$OUT/summary.txt"
+  OWNER=$(adb shell stat -c %u:%g "/data/data/$PKG/files/dayrec/$LIVE" | tr -d '\r'); MODE=$(adb shell stat -c %a "/data/data/$PKG/files/dayrec/$LIVE" | tr -d '\r')
+  putweek() { # putweek <folder>: every recording file of it into the app's folder, owned and labelled as the app's own
+    local f b
+    for f in "$OUT/week/$1"/day-*.jsonl; do
+      b=$(basename "$f")
+      adb push "$f" "/data/local/tmp/$b" > /dev/null 2>&1
+      adb shell "cp /data/local/tmp/$b /data/data/$PKG/files/dayrec/$b && chown $OWNER /data/data/$PKG/files/dayrec/$b && chmod $MODE /data/data/$PKG/files/dayrec/$b && restorecon /data/data/$PKG/files/dayrec/$b && rm /data/local/tmp/$b" > /dev/null 2>&1
+    done
+  }
+  putweek early
+  adb shell am start -W -n "$ACT" > /dev/null; sleep 20
+  open_menu_days old-week
+  texts old-week-days; seen_texts old-week-days
+  adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 35 / 100)) 700; sleep 3; shot old-week-days-2
+  note "old: analysis files after its list was opened: $(adb shell "ls /data/data/$PKG/files/dayrec/" 2> /dev/null | tr -d '\r' | grep -cE '^day-[0-9]+\.analysis\.json$') (five days were put there, one was recorded)"
+  adb shell am force-stop "$PKG"; sleep 2
+  putweek late
+  WEEK=1
+fi
 
 datafiles before-upgrade
 rawlogs before-upgrade > "$OUT/rawlogs-before.txt"
@@ -251,10 +286,13 @@ tapbtn "~^לא עכשיו$" 500 915; sleep 3; shot new-mountain
 
 # the days list of the NEW app: the menu, "הימים שלי", the first card, its day
 open_menu_days new
+texts new-days; seen_texts new-days
+adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 35 / 100)) 700; sleep 3; shot new-days-2
+adb shell input swipe $((W / 2)) $((H * 35 / 100)) $((W / 2)) $((H * 90 / 100)) 700; sleep 3
 tap $((W / 2)) $((H * 512 / 1000)); sleep 9; shot new-day
 adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 30 / 100)) 700; sleep 3; shot new-day-2
 adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 30 / 100)) 700; sleep 3; shot new-day-3
-analysis_summary new
+analysis_summary new "${LIVE%.jsonl}.analysis.json"
 for f in dayrec_disclosure dayrec_upload; do
   [ -z "$ROOT" ] || { echo "== $f.xml"; adb shell "cat /data/data/$PKG/shared_prefs/$f.xml" 2> /dev/null | tr -d '\r' | sed 's/^/  /'; } >> "$OUT/prefs-new.txt"
 done
@@ -263,6 +301,20 @@ rawlogs after-open > "$OUT/rawlogs-after.txt"
 if [ -n "$ROOT" ]; then
   diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" > /dev/null && note "every recording file is byte for byte the same after the update and the first opening" || { fail "a recording file changed or went"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-after.txt" | head | tee -a "$OUT/summary.txt"; }
   diff "$OUT/data-before-upgrade.sha" "$OUT/data-after-open.sha" > "$OUT/data-changes.txt"; note "files of the app's folder that the new version added or changed: $(grep -c '^>' "$OUT/data-changes.txt") ($(grep -c '^<' "$OUT/data-changes.txt") before-versions gone; see data-changes.txt)"
+fi
+
+# =================== the second opening of the new app (nothing may change on the way) ===================
+adb shell am force-stop "$PKG"; sleep 2
+adb shell am start -W -n "$ACT" > /dev/null; sleep 20; shot second-open
+open_menu_days second
+texts second-days; seen_texts second-days
+sleep 3; datafiles after-second-open
+rawlogs after-second-open > "$OUT/rawlogs-second.txt"
+if [ -n "$ROOT" ]; then
+  note "recording files: before the update $(wc -l < "$OUT/rawlogs-before.txt"), after the first opening $(wc -l < "$OUT/rawlogs-after.txt"), after the second $(wc -l < "$OUT/rawlogs-second.txt"); names: $(awk '{print $2}' "$OUT/rawlogs-second.txt" | sed 's#.*/##' | tr '\n' ' ')"
+  diff -q "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" > /dev/null && note "every recording file, count, name and hash, is the same after the second opening" || { fail "a recording file changed or went by the second opening"; diff "$OUT/rawlogs-before.txt" "$OUT/rawlogs-second.txt" | head | tee -a "$OUT/summary.txt"; }
+  [ "$WEEK" -eq 1 ] && [ "$(wc -l < "$OUT/rawlogs-before.txt")" -ge 7 ] || fail "the week was not put on the phone: $(wc -l < "$OUT/rawlogs-before.txt") recording files before the update"
+  adb shell "cd /data/data/$PKG/files/dayrec && for f in day-*.analysis.json; do echo \"\$f \$(grep -o '\"analysis\":[0-9]*' \$f | head -1)\"; done" 2> /dev/null | tr -d '\r' | tee "$OUT/analysis-versions-second.txt" | sed 's/^/  /' | tee -a "$OUT/summary.txt"
 fi
 
 # =================== a recording far from Gudauri, in the new app (the thing the plain test at home could not show) ===================
@@ -303,7 +355,7 @@ if [ -n "$started" ]; then
   sleep 8; shot home-end-screen
   datafiles after-home
   rawlogs after-home > "$OUT/rawlogs-home.txt"
-  [ -z "$ROOT" ] || { [ "$(wc -l < "$OUT/rawlogs-home.txt")" -ge 2 ] && note "the recording made in Tel Aviv is kept: $(wc -l < "$OUT/rawlogs-home.txt") recording files on the phone" || fail "the recording made in Tel Aviv is not on the phone (files: $(wc -l < "$OUT/rawlogs-home.txt"))"; }
+  [ -z "$ROOT" ] || { [ "$(wc -l < "$OUT/rawlogs-home.txt")" -ge $(( $(wc -l < "$OUT/rawlogs-before.txt") + 1 )) ] && note "the recording made in Tel Aviv is kept: $(wc -l < "$OUT/rawlogs-home.txt") recording files on the phone" || fail "the recording made in Tel Aviv is not on the phone (files: $(wc -l < "$OUT/rawlogs-home.txt"))"; }
   adb shell input keyevent KEYCODE_BACK; sleep 4
   open_menu_days home
 else
