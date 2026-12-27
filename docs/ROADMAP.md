@@ -799,6 +799,10 @@ The emulator upgrade test (old store build, record a Gudauri day, update with no
 2. `i18n/appstore-listing.md` (lines about `where am I` and the ski day) still says the location never leaves the phone and the ski day stays on the phone. True for iPhone 1.3.2; it must change before an iPhone store version that sends the day to the server (the recording card, the 15-minute saves) is submitted, same wording as Play.
 3. (R34) Check whether Android's telemetry queue also drops a failed batch like the iPhone's (`Telemetry.swift`): only the iPhone code was read.
 
+## iPhone recording: findings of the 28.12.2026 checks (R34, DECISIONS 26 item 39)
+
+All are in `docs/handoff/2026-12-27-ios-recording-check/REPORT.md` with the suggested order; not fixed, none is in build 107. Short list: permission lost mid-recording is not said (page says `Recording`); a stuck or old GPS stops the day at exactly 60 minutes and weak GPS never stops it; `Keep recording` on the stop notice only hides it; the stop notice is only on the screen (no notification); a cut day three days old is offered and `Go on` puts two dates in one file; the Live Activity stays after a kill; `resume()` does not check Precise Location; the whole day file is analysed every 30 s and every 5 s on the page, so load grows with the day; a map id is shown as a lift's name (`On the 158744075 lift`); `resume()` and closing a cut day send no usage event.
+
 ## Deferred by the team itself until after the trip (not Pini's order)
 
 Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.

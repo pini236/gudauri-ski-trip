@@ -65,8 +65,10 @@ NOT the list by date, the mountain picture, strings, shared fixtures, `server/`,
 in the cloud: Linux tests for the rules (`swift test --package-path app/ios/Packages/GudiCore`), the Mac only through ONE manual run that the
 manager dispatches on the builder's ask; no TestFlight, no store upload, the checkpoint switch stays OFF.
 
+**UPDATE 28.12.2026 (00:00 Israel): step 1, the series of tests, was DONE by another session at Pini's ask (tests only, no app code): `docs/handoff/2026-12-27-ios-recording-check/REPORT.md`, tests `RecordingStressTests.swift`, `RecordingCheckTests.swift`, `RecordingCheckUITests.swift` on `main`. Read the report first. The builder starts at step 2 and does not redo step 1; the tests named `testToday*` pin today's behaviour, so a fix must change them. The report's suggested order for the fixes: (1) report how the last run ended and events for going on and closing a cut day, (2) `Keep recording` really restarts the hour, (3) permission lost while recording is said and the day stays open (new text and screen: canvas first), (4) ignore a reading older than the start, no stop at the first reading after a hole, decide on weak and stuck GPS, (5) end an old Live Activity at launch, (6) analyse only the new part of the day. Cause of the four cuts: still NOT proven.**
+
 Work, in this order:
-1. **The series of tests (Pini's ask), before any fix:** (a) Linux rule tests for the cut-day state: a day cut at many places (cut mid-line,
+1. **The series of tests (Pini's ask), before any fix (DONE, see the update above; kept for the record):** (a) Linux rule tests for the cut-day state: a day cut at many places (cut mid-line,
    with and without a closing line, before the first point, a second cut after a resume) reads to the last whole point and is offered or
    resumed as designed; (b) an app test on the simulator that records a synthetic Gudauri day from `tools/fixtures/dayrec-logs` through the
    location simulation, ends the process at several moments (`simctl terminate`), opens again and checks what the recorder state is and that
