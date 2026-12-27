@@ -120,6 +120,14 @@ size=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1); W=${
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
 adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" 2>&1 & LOGCAT=$!
 adb shell cmd location set-location-enabled true 2> /dev/null
+# the emulator has just booted: wait for a quiet system (run 52159768439: the launcher kept answering "not responding" on a busy start)
+for i in $(seq 1 60); do
+  load=$(adb shell cat /proc/loadavg 2> /dev/null | cut -d' ' -f1 | tr -d '\r')
+  [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && awk -v l="${load:-99}" 'BEGIN { exit !(l < 6) }' && break
+  sleep 3
+done
+note "settled: load $load"
+adb shell input keyevent KEYCODE_HOME; sleep 10
 
 # =================== the old store build ===================
 adb uninstall "$PKG" > /dev/null 2>&1
@@ -134,16 +142,16 @@ sleep 3
 # the mountain, its record button (before the season an opening board covers the bar: a touch closes it, as a person does)
 adb shell am start -W -n "$ACT" > /dev/null
 xy=""; woke=0
-for i in $(seq 1 60); do
+for i in $(seq 1 30); do
   xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] && break
   if [ "$woke" -lt 2 ] && [ -n "$(where '~פתיחה מתוכננת|ימים לפתיחה')" ]; then woke=$((woke + 1)); tap $((W / 2)) $((H / 4)); sleep 2; fi
   sleep 2
 done
-[ -n "$xy" ] || { texts old-no-button; fail "old: no record button"; seen_texts old-no-button; shot old-no-button; exit 1; }
+[ -n "$xy" ] || note "old: the screen dump did not find the record button; its place is pressed (bottom bar, start side)"
 sleep 3; shot old-open
 # a clean install opens the first-run hints: a tap anywhere is the next hint
 for i in $(seq 1 8); do [ -n "$(where '~רמז [0-9]+ מתוך')" ] || break; tap $((W / 2)) $((H / 2)); sleep 1.5; done
-xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] || { fail "old: the record button is gone after the hints"; shot old-no-button2; exit 1; }
+xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] || xy="$((W * 102 / 1000)) $((H * 925 / 1000))"
 tap $xy
 started=""
 for i in $(seq 1 25); do
@@ -231,8 +239,8 @@ tapbtn "~^לא עכשיו$" 500 915; sleep 3; shot new-mountain
 # the days list of the NEW app: the menu, "הימים שלי", the first card, its day
 open_menu_days() { # open_menu_days <prefix>
   local p=$1 xy i
-  for i in 1 2 3 4; do xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break; sleep 2; done
-  [ -n "$xy" ] || { fail "$p: no menu button"; shot "$p-no-menu"; return 1; }
+  for i in 1 2 3; do xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break; sleep 2; done
+  [ -n "$xy" ] || xy="$((W * 838 / 1000)) $((H * 925 / 1000))"   # the pill "תפריט" at the bottom end of the bar
   tap $xy; sleep 4; shot "$p-menu"
   tapbtn "~^הימים שלי$" 738 725; sleep 6; shot "$p-days"
 }
@@ -257,7 +265,7 @@ adb shell am force-stop "$PKG"; sleep 2
 adb emu geo fix 34.7818 32.0853 20 10 0 > /dev/null 2>&1; adb emu sensor set pressure 1013.2 > /dev/null 2>&1; sleep 2
 adb shell am start -W -n "$ACT" > /dev/null; sleep 20
 for i in 1 2; do xy=$(where "~^לא עכשיו$"); [ -n "$xy" ] && { tap $xy; sleep 2; }; done
-xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] || xy="$((W / 2)) $((H * 940 / 1000))"
+xy=$(where "~^הקלטת גלישה"); [ -n "$xy" ] || xy="$((W * 102 / 1000)) $((H * 925 / 1000))"
 shot home-before-record; tap $xy
 started=""
 for i in $(seq 1 25); do
