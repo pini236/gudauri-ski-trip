@@ -183,15 +183,28 @@ adb shell dumpsys activity services "$PKG" 2> /dev/null | grep -q DayRecService 
 sleep 8; shot old-end-screen
 note "old: the end screen is in old-end-screen (the title, the numbers: descents, metres down, km, the time of the day)"
 
-# the days list of the OLD app: the pill at the top of the end screen leads to it (the same header as the new list's)
-tap $((W / 2)) $((H * 85 / 1000)); sleep 6; shot old-days
-adb shell input keyevent KEYCODE_BACK; sleep 2; shot old-after-days
 tapbtn() { # tapbtn <regex> [fallback x ratio y ratio, per thousand]: a button by its words, else by its place
   local xy; xy=$(where "$1")
   if [ -n "$xy" ]; then tap $xy; return 0; fi
   if [ -n "${2:-}" ]; then tap $((W * $2 / 1000)) $((H * $3 / 1000)); return 0; fi
   return 1
 }
+open_menu_days() { # open_menu_days <prefix>: the menu pill, the tile "הימים שלי" (again if the menu is still there), a shot of the list
+  local p=$1 xy i
+  for i in 1 2 3; do xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break; sleep 2; done
+  [ -n "$xy" ] || xy="$((W * 838 / 1000)) $((H * 925 / 1000))"   # the pill "תפריט" at the bottom end of the bar
+  tap $xy; sleep 5; shot "$p-menu"
+  for i in 1 2 3; do
+    tapbtn "~^הימים שלי$" 738 725; sleep 6
+    # the menu is still and its dump works, the list's background animates and its dump fails: the menu is gone when "מצלמות חיות" is not in the dump
+    uidump; grep -q "מצלמות חיות" "$OUT/ui.xml" 2> /dev/null || break
+  done
+  shot "$p-days"
+}
+
+# the days list of the OLD app, through the menu (the end screen is left with one back key; the shot of the list is the "before")
+adb shell input keyevent KEYCODE_BACK; sleep 4
+open_menu_days old
 analysis_summary() { # analysis_summary <name>: what the app worked out of the recording (version, points, descents, metres, km)
   [ -n "$ROOT" ] || return 0
   rm -f "$OUT/analysis-$1.json"; local f
@@ -237,18 +250,10 @@ sleep 25; shot new-open; texts new-open; note "new open: $(tr '\n' '|' < "$OUT/t
 tapbtn "~^לא עכשיו$" 500 915; sleep 3; shot new-mountain
 
 # the days list of the NEW app: the menu, "הימים שלי", the first card, its day
-open_menu_days() { # open_menu_days <prefix>
-  local p=$1 xy i
-  for i in 1 2 3; do xy=$(where "~^תפריט\.?$"); [ -n "$xy" ] && break; sleep 2; done
-  [ -n "$xy" ] || xy="$((W * 838 / 1000)) $((H * 925 / 1000))"   # the pill "תפריט" at the bottom end of the bar
-  tap $xy; sleep 4; shot "$p-menu"
-  tapbtn "~^הימים שלי$" 738 725; sleep 6; shot "$p-days"
-}
 open_menu_days new
-tap $((W / 2)) $((H * 512 / 1000)); sleep 7; shot new-day
-sleep 3; shot new-day-2
-adb shell input keyevent KEYCODE_BACK; sleep 2
-shot new-after-day
+tap $((W / 2)) $((H * 512 / 1000)); sleep 9; shot new-day
+adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 30 / 100)) 700; sleep 3; shot new-day-2
+adb shell input swipe $((W / 2)) $((H * 75 / 100)) $((W / 2)) $((H * 30 / 100)) 700; sleep 3; shot new-day-3
 analysis_summary new
 for f in dayrec_disclosure dayrec_upload; do
   [ -z "$ROOT" ] || { echo "== $f.xml"; adb shell "cat /data/data/$PKG/shared_prefs/$f.xml" 2> /dev/null | tr -d '\r' | sed 's/^/  /'; } >> "$OUT/prefs-new.txt"
@@ -277,6 +282,9 @@ for i in $(seq 1 25); do
   sleep 2
 done
 if [ -n "$started" ]; then
+  # far from the mountain the app asks if to record anyway (the plain test at home met this sheet): answer it, as a person does
+  sleep 3; shot home-far-sheet
+  tapbtn "להקליט בכל זאת" 500 930; sleep 3; shot home-recording-live
   for i in $(seq 1 45); do
     adb emu geo fix "$(awk -v i=$i 'BEGIN { printf "%.6f", 34.7818 + i * 0.00003 }')" "$(awk -v i=$i 'BEGIN { printf "%.6f", 32.0853 - i * 0.00002 }')" 20 10 1 > /dev/null 2>&1; sleep 1
   done
@@ -296,8 +304,8 @@ if [ -n "$started" ]; then
   datafiles after-home
   rawlogs after-home > "$OUT/rawlogs-home.txt"
   [ -z "$ROOT" ] || { [ "$(wc -l < "$OUT/rawlogs-home.txt")" -ge 2 ] && note "the recording made in Tel Aviv is kept: $(wc -l < "$OUT/rawlogs-home.txt") recording files on the phone" || fail "the recording made in Tel Aviv is not on the phone (files: $(wc -l < "$OUT/rawlogs-home.txt"))"; }
-  adb shell input keyevent KEYCODE_BACK; sleep 3; shot home-after-back
-  open_menu_days home; sleep 2; shot home-days-2
+  adb shell input keyevent KEYCODE_BACK; sleep 4
+  open_menu_days home
 else
   texts home-not-started; fail "home: the recording did not start in the new app"; shot home-not-started
 fi
