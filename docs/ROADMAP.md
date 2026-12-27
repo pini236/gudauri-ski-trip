@@ -793,6 +793,12 @@ Pini: the iPhone fixes wait for the next version (not started; the TestFlight bu
 
 The emulator upgrade test (old store build, record a Gudauri day, update with no uninstall, check the files, the day and the list) passed once on 0.1.1509 to 0.1.1656. It lives on the branch `claude/android-upgrade-test` (`.github/workflows/android-upgrade-test.yml`, `app/android/qa/upgrade.sh`, `app/android/qa/upgradefeed.py`). Proposal, not started: after the architect and DevOps look at it (it touches the test and release process), merge it to `main` and run it once before every Android store upload, with the previous store build as the old side. Known limits: debug key on both sides, synthetic day, emulator, not the Google Play update path.
 
+## Store texts after the Android 0.1.1656 submission (manager, 27.12.2026, DECISIONS 26 item 38)
+
+1. Play Console now carries a recording line, a `where am I` line and a group location paragraph that differ from `i18n/store-listing-2.0.md` (reported by the sending session, texts not seen). Get the exact texts (he, en, ru, ka for the recording line; he, en for the other two) and put them into `i18n/store-listing-2.0.md` and `docs/PLAY.md`, so the repo stays the source of truth.
+2. `i18n/appstore-listing.md` (lines about `where am I` and the ski day) still says the location never leaves the phone and the ski day stays on the phone. True for iPhone 1.3.2; it must change before an iPhone store version that sends the day to the server (the recording card, the 15-minute saves) is submitted, same wording as Play.
+3. (R34) Check whether Android's telemetry queue also drops a failed batch like the iPhone's (`Telemetry.swift`): only the iPhone code was read.
+
 ## Deferred by the team itself until after the trip (not Pini's order)
 
 Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.
