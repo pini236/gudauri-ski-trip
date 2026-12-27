@@ -789,6 +789,10 @@ Pini: the iPhone fixes wait for the next version (not started; the TestFlight bu
 1. **Crash, Sentry `GUDI-IOS-7`:** `app/ios/Gudi/*/LiveTripPass.swift` line 171, `let leg = isRet ? t.ret! : t.out` in `card(_:isRet:front:)`: a force unwrap of the return flight crashes when a trip has no return flight. Fix: do not draw the return card (or fall back to the outbound leg) when `t.ret` is nil, and add a test with a trip that has no return flight.
 2. **`app/ios/Gudi/PrivacyInfo.xcprivacy` against the Apple privacy label:** the manifest in the build must match the label Pini fills in on the submission day (`docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md`, section 2.2: new Precise and Coarse Location, Fitness, Device ID linked, nothing used to track). Compare the two row by row, change the manifest if they differ. The iPhone builder checks before the submission.
 
+## Android upgrade test before every store upload (manager, 27.12.2026, DECISIONS 26 item 36)
+
+The emulator upgrade test (old store build, record a Gudauri day, update with no uninstall, check the files, the day and the list) passed once on 0.1.1509 to 0.1.1656. It lives on the branch `claude/android-upgrade-test` (`.github/workflows/android-upgrade-test.yml`, `app/android/qa/upgrade.sh`, `app/android/qa/upgradefeed.py`). Proposal, not started: after the architect and DevOps look at it (it touches the test and release process), merge it to `main` and run it once before every Android store upload, with the previous store build as the old side. Known limits: debug key on both sides, synthetic day, emulator, not the Google Play update path.
+
 ## Deferred by the team itself until after the trip (not Pini's order)
 
 Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.
