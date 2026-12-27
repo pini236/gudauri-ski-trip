@@ -1,0 +1,146 @@
+# Manual upgrade test (the manager, 27.12.2026, Pini's yes): does an update from the store build keep a saved ski day?
+# Builds the STORE flavor (release, R8, package io.github.pini236.skiapp) of the OLD commit and of the NEW one in ONE job, so that both
+# carry the same debug signature (the real store files are signed by Google, which cannot be reproduced here), records a ski day
+# in the old one on an emulator, installs the new one OVER it (no uninstall, no clearing of data) and checks that the day is still
+# there (app/android/qa/upgrade.sh). Publishes nothing, holds no store key, and talks to no server: the builds get a dead server
+# address and no telemetry keys. The defaults are the store files of 20.12.2026 (0.1.1509, run 1509) and of 25.12.2026 (0.1.1656).
+# To try the script again without building again: reuse_run = the id of an earlier run of this workflow (its two APKs are reused).
+name: android-upgrade-test
+on:
+  workflow_dispatch:
+    inputs:
+      old_sha:
+        description: 'commit of the old store file'
+        default: '86c6296379ef23b0e61ecc8f4dbdb496883ee927'
+        type: string
+      old_code:
+        description: 'its version code (the run number of android.yml)'
+        default: '1509'
+        type: string
+      new_sha:
+        description: 'commit of the new store file'
+        default: 'd269c2a0e0a9cee9146976c7dff313a22778ea20'
+        type: string
+      new_code:
+        description: 'its version code'
+        default: '1656'
+        type: string
+      reuse_run:
+        description: 'an earlier run of this workflow whose APKs are reused (no build); empty = build'
+        default: ''
+        type: string
+  push:
+    branches: [claude/android-upgrade-test]
+    paths:
+      - '.github/workflows/android-upgrade-test.yml'
+      - 'app/android/qa/upgrade.sh'
+      - 'app/android/qa/upgradefeed.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: android-upgrade-test-${{ github.ref_name }}
+  cancel-in-progress: true
+env:
+  OLD_SHA: ${{ inputs.old_sha || '86c6296379ef23b0e61ecc8f4dbdb496883ee927' }}
+  OLD_CODE: ${{ inputs.old_code || '1509' }}
+  NEW_SHA: ${{ inputs.new_sha || 'd269c2a0e0a9cee9146976c7dff313a22778ea20' }}
+  NEW_CODE: ${{ inputs.new_code || '1656' }}
+jobs:
+  build:
+    if: ${{ inputs.reuse_run == '' || inputs.reuse_run == null }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # no key of any kind: the store flavor falls back to the debug signature, the keys are empty, the server is a dead host
+    env:
+      SUPABASE_URL: https://upgrade-test.invalid
+      SUPABASE_KEY: upgrade-test-no-server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: {ref: "${{ env.OLD_SHA }}", path: old-src}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: {ref: "${{ env.NEW_SHA }}", path: new-src}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
+      - name: Build the old store flavor
+        working-directory: old-src/app/android
+        env:
+          APP_VERSION_CODE: ${{ env.OLD_CODE }}
+          APP_VERSION_NAME: 0.1.${{ env.OLD_CODE }}
+        run: ./gradlew --no-daemon :app:assembleStoreRelease
+      - name: Build the new store flavor
+        working-directory: new-src/app/android
+        env:
+          APP_VERSION_CODE: ${{ env.NEW_CODE }}
+          APP_VERSION_NAME: 0.1.${{ env.NEW_CODE }}
+        run: ./gradlew --no-daemon :app:assembleStoreRelease
+      - name: Collect the two APKs and check what they are
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          cp old-src/app/android/app/build/outputs/apk/store/release/app-store-release.apk apks/old.apk
+          cp new-src/app/android/app/build/outputs/apk/store/release/app-store-release.apk apks/new.apk
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/36.0.0/aapt2)
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          for k in old new; do
+            {
+              echo "== $k"
+              "$AAPT2" dump badging "apks/$k.apk" | grep -E "^package:" | cut -c1-140
+              "$APKSIGNER" verify --print-certs "apks/$k.apk" | grep -i "SHA-256 digest" | head -1
+            } | tee -a apks/info.txt
+          done
+          # an update needs the same package and the same signature, and a higher version code
+          [ "$(grep -c -E "name='io.github.pini236.skiapp' versionCode='$OLD_CODE'" apks/info.txt)" = 1 ] || { echo "::error::old APK has not versionCode $OLD_CODE"; exit 1; }
+          [ "$(grep -c -E "name='io.github.pini236.skiapp' versionCode='$NEW_CODE'" apks/info.txt)" = 1 ] || { echo "::error::new APK has not versionCode $NEW_CODE"; exit 1; }
+          [ "$(grep -i 'SHA-256 digest' apks/info.txt | sort -u | wc -l)" = 1 ] || { echo "::error::the two APKs are signed with different keys"; exit 1; }
+          cp apks/info.txt "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: upgrade-apks
+          retention-days: 7
+          if-no-files-found: error
+          path: apks/
+  emulator:
+    needs: build
+    # the build job is skipped when the APKs of an earlier run are reused
+    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      OUT: ${{ github.workspace }}/upgrade-out
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: upgrade-apks
+          path: apks
+          run-id: ${{ (inputs.reuse_run != '' && inputs.reuse_run) || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Hardware virtualisation for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash app/android/qa/upgrade.sh apks/old.apk apks/new.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: upgrade-out
+          retention-days: 14
+          if-no-files-found: ignore
+          path: upgrade-out/
+      - name: The summary
+        if: always()
+        run: |
+          [ -f upgrade-out/summary.txt ] && { echo '```'; cat upgrade-out/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || echo "no summary written" >> "$GITHUB_STEP_SUMMARY"
