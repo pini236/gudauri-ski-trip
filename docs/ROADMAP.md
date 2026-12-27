@@ -782,6 +782,13 @@ These are his. They start the moment the current round of fixes closes (not "aft
 
 - (25.12.2026, R6 iPhone builder) **Merged-date film on the iPhone differs from board DD51:** descents and metres so far are in and merged (`ec732684a`); the ridge strip with seams was ANSWERED by Pini 25.12 14:59 Israel ("תוסיף") and is built on `claude/days-by-date-media-ios-2` (`3d5756796`), waiting for its Mac run; the film keeps the iPhone replay look (3D map, speed, clock) where the board and Android have the Android look: SETTLED, Pini said `להשאיר כמו היום` 25.12 15:34 Israel (DECISIONS 26 item 28); and the film is reached only through Share, so a date with a recording that has no saved moments (cut, not closed) has no way to its film (Android's `app.day_minute` button on the mountain card; the iPhone has no such card, so it waits for the iPhone mountain card (R8) and a board). Also found in the run of the first head (builder, 25.12 ~13:10Z): the film's text does not grow at accessibility text sizes (the whole replay screen uses fixed sizes, `ski.type.text`, one recording too); not changed.
 
+## Next iPhone store version: fixes waiting (Pini 27.12.2026, DECISIONS 26 item 35)
+
+Pini: the iPhone fixes wait for the next version (not started; the TestFlight builds 106 and 107 do not carry them).
+
+1. **Crash, Sentry `GUDI-IOS-7`:** `app/ios/Gudi/*/LiveTripPass.swift` line 171, `let leg = isRet ? t.ret! : t.out` in `card(_:isRet:front:)`: a force unwrap of the return flight crashes when a trip has no return flight. Fix: do not draw the return card (or fall back to the outbound leg) when `t.ret` is nil, and add a test with a trip that has no return flight.
+2. **`app/ios/Gudi/PrivacyInfo.xcprivacy` against the Apple privacy label:** the manifest in the build must match the label Pini fills in on the submission day (`docs/handoff/2026-12-25-store-consoles-guide/GUIDE-HE.md`, section 2.2: new Precise and Coarse Location, Fitness, Device ID linked, nothing used to track). Compare the two row by row, change the manifest if they differ. The iPhone builder checks before the submission.
+
 ## Deferred by the team itself until after the trip (not Pini's order)
 
 Kept apart so it is clear what he deferred and what we did. Each is also in the small items above: the "Night" label for hours after 00:00 (DECISIONS 18); a story page on a day with nothing to tell (today it opens empty on one recording, the merged date copies it); day-sum records and "against the previous day" in a merged date's story; the iPhone `deleteAll` story-file detail is in his list above, not here.
