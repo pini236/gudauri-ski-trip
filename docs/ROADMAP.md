@@ -795,7 +795,7 @@ The emulator upgrade test (old store build, record a Gudauri day, update with no
 
 ## Store texts after the Android 0.1.1656 submission (manager, 27.12.2026, DECISIONS 26 item 38)
 
-1. Play Console now carries a recording line, a `where am I` line and a group location paragraph that differ from `i18n/store-listing-2.0.md` (reported by the sending session, texts not seen). Get the exact texts (he, en, ru, ka for the recording line; he, en for the other two) and put them into `i18n/store-listing-2.0.md` and `docs/PLAY.md`, so the repo stays the source of truth.
+1. **DONE 27.12.2026 (Pini `כן, לשלוח לו`, texts copied from Play Console by an agent, not seen by me):** `i18n/store-listing-2.0.md` now has the new recording line in he, en, ru, ka, and the `where am I` line and a new `group location` bullet in he and en; character counts recomputed. **Still open:** the ru and ka `where am I` lines (the console probably changed them, text not seen), the real order of the bullets in the console, and `docs/PLAY.md`, whose older copies of the listing stay as history (it points to the 2.0 file).
 2. `i18n/appstore-listing.md` (lines about `where am I` and the ski day) still says the location never leaves the phone and the ski day stays on the phone. True for iPhone 1.3.2; it must change before an iPhone store version that sends the day to the server (the recording card, the 15-minute saves) is submitted, same wording as Play.
 3. (R34) Check whether Android's telemetry queue also drops a failed batch like the iPhone's (`Telemetry.swift`): only the iPhone code was read.
 
