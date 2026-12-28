@@ -75,22 +75,20 @@ final class CutDayTests: XCTestCase {
     }
 
     func testHowTheLastRunEnded() {
-        func cut(_ m: DayRec.RunMark?, crashed: Bool = false, version: String = "1.3.4+108", boot: Int64 = 1000) -> DayRec.CutReport {
-            DayRec.RunMark.cut(m, start: noon, last: noon + min, now: noon + 5 * min, crashed: crashed, version: version, boot: boot)
+        func cut(_ m: DayRec.RunMark?, crashed: Bool = false, version: String = "1.3.4+108") -> DayRec.CutReport {
+            DayRec.RunMark.cut(m, start: noon, last: noon + min, now: noon + 5 * min, crashed: crashed, version: version)
         }
-        var m = DayRec.RunMark(start: noon, front: true, version: "1.3.4+108", boot: 1000)
-        XCTAssertEqual(cut(m), .init(gapMin: 4, lastState: "foreground", crashed: false, terminated: false, updated: false, rebooted: false))
+        var m = DayRec.RunMark(start: noon, front: true, version: "1.3.4+108")
+        XCTAssertEqual(cut(m), .init(gapMin: 4, lastState: "foreground", crashed: false, terminated: false, updated: false))
         m.front = false; m.terminated = true
-        XCTAssertEqual(cut(m, crashed: true), .init(gapMin: 4, lastState: "background", crashed: true, terminated: true, updated: false, rebooted: false))
+        XCTAssertEqual(cut(m, crashed: true), .init(gapMin: 4, lastState: "background", crashed: true, terminated: true, updated: false))
         XCTAssertTrue(cut(m, version: "1.3.5+109").updated)
-        XCTAssertFalse(cut(m, boot: 121_000).rebooted)
-        XCTAssertTrue(cut(m, boot: 121_001).rebooted)
         // a day from an older version of the app, or a mark of another day: nothing is known, and nothing is claimed
-        let unknown = DayRec.CutReport(gapMin: 4, lastState: "unknown", crashed: false, terminated: false, updated: false, rebooted: false)
+        let unknown = DayRec.CutReport(gapMin: 4, lastState: "unknown", crashed: false, terminated: false, updated: false)
         XCTAssertEqual(cut(nil), unknown)
         m.start -= 1
-        XCTAssertEqual(cut(m, version: "2", boot: 9_999_999), unknown)
+        XCTAssertEqual(cut(m, version: "2"), unknown)
         // only the contract's names
-        XCTAssertEqual(Set(unknown.props.keys), ["gap_min", "last_state", "crashed", "terminated", "updated", "rebooted"])
+        XCTAssertEqual(Set(unknown.props.keys), ["gap_min", "last_state", "crashed", "terminated", "updated"])
     }
 }

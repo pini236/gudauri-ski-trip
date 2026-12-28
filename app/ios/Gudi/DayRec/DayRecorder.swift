@@ -140,7 +140,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(id, forKey: Self.reportedKey)
         let mark = UserDefaults.standard.data(forKey: Self.markKey).flatMap { try? JSONDecoder().decode(DayRec.RunMark.self, from: $0) }
         let r = DayRec.RunMark.cut(mark, start: day.header.start, last: day.points.last?.t, now: madeAt,
-                                   crashed: CrashReporting.lastRunCrashed, version: Self.version, boot: Self.boot)
+                                   crashed: CrashReporting.lastRunCrashed, version: Self.version)
         Telemetry.shared.event("dayrec_cut", r.props.mapValues { $0 as Any })
     }
 
@@ -149,8 +149,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
 
     private func mark(_ change: (inout DayRec.RunMark) -> Void = { _ in }) {
         guard writer != nil, let header else { return }
-        var m = running ?? DayRec.RunMark(start: header.start, front: UIApplication.shared.applicationState != .background,
-                                          version: Self.version, boot: Self.boot)
+        var m = running ?? DayRec.RunMark(start: header.start, front: UIApplication.shared.applicationState != .background, version: Self.version)
         change(&m)
         guard m != running else { return }
         running = m
@@ -176,12 +175,6 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     private static let version: String = {
         let i = Bundle.main.infoDictionary
         return "\(i?["CFBundleShortVersionString"] as? String ?? "0")+\(i?["CFBundleVersion"] as? String ?? "0")"
-    }()
-
-    /// When the phone was started, epoch ms; 0 when it cannot be read.
-    private static let boot: Int64 = {
-        var t = timeval(), n = MemoryLayout<timeval>.stride, mib = [CTL_KERN, KERN_BOOTTIME]
-        return sysctl(&mib, 2, &t, &n, nil, 0) == 0 ? Int64(t.tv_sec) * 1000 : 0
     }()
 
     /// Going on with the cut day did not work out (no permission, or the card was closed): it is offered again, a moment later,

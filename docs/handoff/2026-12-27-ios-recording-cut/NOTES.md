@@ -9,7 +9,7 @@ The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md`
 
 | # | Item | What it does now |
 |---|---|---|
-| 1 | How the last run ended | `dayrec_cut` once for each cut, `dayrec_resume` when a day goes on, `dayrec_stop` with `crash_recovery` when a cut day is closed (`docs/GROWTH.md`). The app keeps a small mark in its settings while a day records (front or back, told to close, version, phone start time), no position. Sentry: MetricKit reports of hangs, CPU and disk writes on |
+| 1 | How the last run ended | `dayrec_cut` once for each cut, `dayrec_resume` when a day goes on, `dayrec_stop` with `crash_recovery` when a cut day is closed (`docs/GROWTH.md`). The app keeps a small mark in its settings while a day records (front or back, told to close, version), no position. Sentry: MetricKit reports of hangs, CPU and disk writes on |
 | 2 | "Keep recording" | the hour without moving really starts again; before, the button only hid the notice |
 | 3 | Permission lost in the middle | the day stays open and the readings are asked for again when it is given back; "Go on" without it leaves the cut day as it is. Saying so on the screen waits for the canvas (`PROPOSALS.md` D); the flag `noPermission` is ready |
 | 4 | Old first reading; stop after a hole | a reading older than the start (up to a minute) is dropped; of a hole at most 2 minutes count, the whole two-minute notice is always left after it, and a hole of an hour or more starts the time again |
@@ -18,12 +18,12 @@ The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md`
 | 7 | Going on by itself | when the person opens the app and the rule of `DayRec.CutDay` holds; the sheet does not flash before it. Otherwise today's sheet with its two buttons, unchanged |
 | 8 | Events with no signal | kept in a file until the server took them (`EventQueue`), tried again when the app or the network is back, with growing waits |
 
-### My choices inside the architect's answer (say if one is wrong)
+### My choices inside the architect's answer (answered in follow-up 30: the first two confirmed)
 
 - A timed single descent does not go on by itself: the sheet asks. His list does not mention it.
 - On a phone set to Europe the events wait in memory only, as before: each carries the id, and there it is not stored (m-5).
-- The phone's start time is read with `sysctl` for `rebooted`. The privacy manifest gives reason 35F9.1 for the start time; whether it covers a yes or no
-  that is sent was not checked against Apple's page. Dropping `rebooted` is one line.
+- `rebooted` was dropped (follow-up 30): Apple's reason 35F9.1 forbids sending what comes from the phone's start time, so our code does not read it.
+  A restart in the middle of a day therefore looks like any other cut.
 - "Go on" only for a day of today (`CutDay.today`) is written and tested but not connected: taking the button away waits for Pini.
 
 ### What Sentry can and cannot say (read in version 9.35.0, the one in `project.yml`)

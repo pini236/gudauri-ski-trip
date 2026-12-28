@@ -60,7 +60,8 @@ extension DayRec {
     }
 
     /// What the app keeps on the phone about itself while a day records, so the next launch can tell how the last one ended.
-    /// No position and no time of day; removed when the day ends.
+    /// No position and no time of day; removed when the day ends. Not when the phone was started: Apple forbids sending what comes
+    /// from it (docs/ARCHITECTURE.md, follow-up 30).
     public struct RunMark: Codable, Equatable, Sendable {
         /// The day it belongs to.
         public var start: Int64
@@ -70,31 +71,25 @@ extension DayRec {
         public var terminated = false
         /// The app's version and build.
         public var version: String
-        /// When the phone was started, epoch ms.
-        public var boot: Int64
 
-        public init(start: Int64, front: Bool, version: String, boot: Int64) {
-            self.start = start; self.front = front; self.version = version; self.boot = boot
+        public init(start: Int64, front: Bool, version: String) {
+            self.start = start; self.front = front; self.version = version
         }
 
-        /// The phone's start time moves a little when its clock is corrected.
-        static let bootSlackMs: Int64 = 120_000
-
         /// `dayrec_cut`'s properties (docs/GROWTH.md). `mark`: nil, or of another day, when nothing is known.
-        public static func cut(_ mark: RunMark?, start: Int64, last: Int64?, now: Int64, crashed: Bool, version: String, boot: Int64) -> CutReport {
+        public static func cut(_ mark: RunMark?, start: Int64, last: Int64?, now: Int64, crashed: Bool, version: String) -> CutReport {
             let m = mark?.start == start ? mark : nil
             return CutReport(gapMin: CutDay.gapMin(start: start, last: last, now: now),
                              lastState: m.map { $0.front ? "foreground" : "background" } ?? "unknown",
                              crashed: crashed, terminated: m?.terminated ?? false,
-                             updated: m.map { $0.version != version } ?? false,
-                             rebooted: m.map { abs($0.boot - boot) > bootSlackMs } ?? false)
+                             updated: m.map { $0.version != version } ?? false)
         }
     }
 
     public struct CutReport: Equatable, Sendable {
-        public var gapMin: Int, lastState: String, crashed: Bool, terminated: Bool, updated: Bool, rebooted: Bool
+        public var gapMin: Int, lastState: String, crashed: Bool, terminated: Bool, updated: Bool
         public var props: [String: any Sendable] {
-            ["gap_min": gapMin, "last_state": lastState, "crashed": crashed, "terminated": terminated, "updated": updated, "rebooted": rebooted]
+            ["gap_min": gapMin, "last_state": lastState, "crashed": crashed, "terminated": terminated, "updated": updated]
         }
     }
 }
