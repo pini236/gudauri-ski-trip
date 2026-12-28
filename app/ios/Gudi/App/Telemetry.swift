@@ -196,7 +196,9 @@ final class Telemetry {
     func set(lang: String, langSource: String, theme: String) {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         common = ["platform": "ios", "app_version": v, "build": Self.build, "lang": lang, "lang_source": langSource,
-                  "theme": theme, "device_class": UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone"]
+                  "theme": theme, "device_class": UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone",
+                  // PostHog's own keys, which Android's library sends by itself (docs/ARCHITECTURE.md, follow-up 31)
+                  "$device_model": DayRecorder.model, "$os_version": UIDevice.current.systemVersion]
     }
 
     func event(_ name: String, _ props: [String: Any] = [:]) {

@@ -141,8 +141,31 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         let mark = UserDefaults.standard.data(forKey: Self.markKey).flatMap { try? JSONDecoder().decode(DayRec.RunMark.self, from: $0) }
         let r = DayRec.RunMark.cut(mark, start: day.header.start, last: day.points.last?.t, now: madeAt,
                                    crashed: CrashReporting.lastRunCrashed, version: Self.version)
-        Telemetry.shared.event("dayrec_cut", r.props.mapValues { $0 as Any })
+        tell("dayrec_cut", r.props.mapValues { $0 as Any })
     }
+
+    // MARK: the measurement's settings of the phone (docs/ARCHITECTURE.md, follow-up 31): never a place
+
+    /// The recording's own events, with what the phone allows at this moment.
+    private func tell(_ name: String, _ props: [String: Any] = [:]) {
+        var p = props
+        p.merge(access.props.mapValues { $0 as Any }) { mine, _ in mine }
+        p["low_power"] = ProcessInfo.processInfo.isLowPowerModeEnabled
+        Telemetry.shared.event(name, p)
+    }
+
+    private var access: DayRec.LocationAccess {
+        let auth: DayRec.LocationAccess.Auth = switch lm.authorizationStatus {
+        case .authorizedAlways: .always
+        case .authorizedWhenInUse: .whenInUse
+        case .denied: .denied
+        case .restricted: .restricted
+        default: .notDetermined
+        }
+        return .init(auth, precise: lm.accuracyAuthorization == .fullAccuracy)
+    }
+    /// What was allowed at the last look of this recording; nil when nothing records.
+    @ObservationIgnored private var known: DayRec.LocationAccess?
 
     /// The app came to the front or went to the background; kept only while a day records.
     func moved(front: Bool) { mark { $0.front = front } }
@@ -254,8 +277,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         self.header = header
         writer = w; points = 0; since = now
         numbers = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil); numbersAt = .distantPast
-        // the measurement: that a day began, nothing else (no position, no speed, no run)
-        Telemetry.shared.event("dayrec_start")
+        // the measurement: that a day began, and what the phone allows; no position, no speed, no run
+        tell("dayrec_start")
         run()
     }
 
@@ -276,7 +299,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         let now = Self.ms(Date())
         guard let store, let cut, let w = try? store.resume(cut.0, at: now) else { return }
         let day = cut.1
-        Telemetry.shared.event("dayrec_resume", ["auto": auto, "gap_min": DayRec.CutDay.gapMin(start: day.header.start, last: day.points.last?.t, now: now)])
+        tell("dayrec_resume", ["auto": auto, "gap_min": DayRec.CutDay.gapMin(start: day.header.start, last: day.points.last?.t, now: now)])
         writer = w; points = day.points.count; header = day.header; runMode = day.header.mode ?? "day"
         since = Date(timeIntervalSince1970: Double(day.header.start) / 1000)
         run()
@@ -288,8 +311,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         let day = cut.1
         try? w.close(day.points.last?.t ?? day.header.start, reason: "crash_recovery")
         // the end of a cut day, as Android sends it: minutes and the reason, by the contract (docs/GROWTH.md)
-        Telemetry.shared.event("dayrec_stop", ["minutes": DayRec.RecordRules.cutMinutes(start: day.header.start, last: day.points.last?.t),
-                                               "reason": "crash_recovery"])
+        tell("dayrec_stop", ["minutes": DayRec.RecordRules.cutMinutes(start: day.header.start, last: day.points.last?.t),
+                             "reason": "crash_recovery"])
         goingOn = false
         unmark()
         state = .idle
@@ -298,6 +321,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     private func run() {
         running = nil
         mark()
+        known = access
         begun = Self.ms(Date()); idle.reset(); idleWarnMin = nil; noPermission = false
         readings()
         if motion.isAccelerometerAvailable {
@@ -329,9 +353,9 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         try? writer?.close(Self.ms(Date()), reason: reason)
         if writer != nil {
             // minutes and the reason, by the contract (docs/GROWTH.md): never a position, a run or a speed
-            Telemetry.shared.event("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason])
+            tell("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason])
         }
-        writer = nil; last = nil; liveSpeed = nil; prevFix = nil; noPermission = false; idleWarnMin = nil
+        writer = nil; known = nil; last = nil; liveSpeed = nil; prevFix = nil; noPermission = false; idleWarnMin = nil
         feed = .none; recent = []; header = nil
         unmark()
         live.end()
@@ -346,6 +370,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in
             let allowed = s == .authorizedWhenInUse || s == .authorizedAlways
             if recording {
+                let a = access
+                if DayRec.LocationAccess.change(&known, to: a) { Telemetry.shared.event("dayrec_perm", a.props.mapValues { $0 as Any }) }
                 // taken away in the middle: the day stays open; given back: the readings are asked for again
                 if noPermission, allowed { readings() }
                 noPermission = !allowed

@@ -9,7 +9,7 @@ The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md`
 
 | # | Item | What it does now |
 |---|---|---|
-| 1 | How the last run ended | `dayrec_cut` once for each cut, `dayrec_resume` when a day goes on, `dayrec_stop` with `crash_recovery` when a cut day is closed (`docs/GROWTH.md`). The app keeps a small mark in its settings while a day records (front or back, told to close, version), no position. Sentry: MetricKit reports of hangs, CPU and disk writes on |
+| 1 | How the last run ended | `dayrec_cut` once for each cut, `dayrec_resume` when a day goes on, `dayrec_stop` with `crash_recovery` when a cut day is closed (`docs/GROWTH.md`). The app keeps a small mark in its settings while a day records (front or back, told to close, version), no position. The recording's events carry what the phone allows for location and whether it saves power, `dayrec_perm` tells a change in the middle, and every event carries the phone model and system version (follow-up 31). Sentry: MetricKit reports of hangs, CPU and disk writes on |
 | 2 | "Keep recording" | the hour without moving really starts again; before, the button only hid the notice |
 | 3 | Permission lost in the middle | the day stays open and the readings are asked for again when it is given back; "Go on" without it leaves the cut day as it is. Saying so on the screen waits for the canvas (`PROPOSALS.md` D); the flag `noPermission` is ready |
 | 4 | Old first reading; stop after a hole | a reading older than the start (up to a minute) is dropped; of a hole at most 2 minutes count, the whole two-minute notice is always left after it, and a hole of an hour or more starts the time again |
@@ -30,6 +30,13 @@ The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md`
 
 Its detection of an end with no crash is on by default and does not need sessions (that 1.3.2 carried this same version was not checked). It counts only an app that was **in front**, and skips an update, a restart and a
 close that iOS told the app about. So a cut in the pocket never shows there; `last_state` in `dayrec_cut` does. Memory reports by MetricKit need iOS 27 and a newer Xcode than ours.
+
+### Telling the causes apart in the data
+
+- **Permission lost, app alive:** `dayrec_perm` with `denied`, then a normal `dayrec_stop` or nothing yet.
+- **App closed:** `dayrec_cut`. After a `dayrec_perm` or with `location_auth` `denied`, the permission is the first suspect. The user swiping the app away looks the same as the
+  system closing it. iOS's own exit counts would tell (Apple counts the swipe as a normal exit; Sentry can send them, experimental, totals and not for one recording): proposed, not built.
+- **Lost message:** a start with no stop and no cut, from an id that sends later events. With no later event it cannot be told from an app never opened again.
 
 ### Item 6
 
@@ -52,7 +59,7 @@ Linux, debug), and every 30 s with the page closed. A longer interval late in th
 
 ## Tests
 
-- Linux: `CutDayTests` (each limit of the rule from both sides, and the report), `EventQueueTests` (limits, a week, a broken file, off), `JournalTailTests`, and more in
+- Linux: `CutDayTests` (each limit of the rule from both sides, and the report), `LocationAccessTests` (the words, each change once), `EventQueueTests` (limits, a week, a broken file, off), `JournalTailTests`, and more in
   `IdleWatchTests` and `RecordingStressTests`. The `testToday...` tests of the old first reading and the hole changed with the fix.
 - Mac (`RecordingCheckTests`), never run yet: the old first reading, "Keep recording", going on without the permission, the engine reading the new part, a recent cut
   day going on three times and asking the fourth, a cut day without the permission.
