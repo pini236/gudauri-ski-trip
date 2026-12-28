@@ -34,8 +34,8 @@ close that iOS told the app about. So a cut in the pocket never shows there; `la
 ### Telling the causes apart in the data
 
 - **Permission lost, app alive:** `dayrec_perm` with `denied`, then a normal `dayrec_stop` with `perm_lost`, or nothing yet.
-- **App closed:** `dayrec_cut`. With `perm_lost`, or `location_auth` `denied`, the permission is the first suspect. `terminated` is the only sign between a swipe by the user and
-  a silent close by the system, and a weak one: Apple says the call is generally not made for an app that works in the background, and may be made when the system closes a running one.
+- **App closed:** `dayrec_cut`. With `perm_lost`, or `location_auth` `denied`, the permission is the first suspect. `terminated` is a weak hint only, and no proof of a swipe by the user
+  nor of a close by the system (follow-up 32, corrected): Apple says the call is generally not made for an app that works in the background, and may be made when the system closes a running one.
   So `terminated` false proves nothing, and true does not prove a swipe; to be tried on a phone. iOS's own exit counts would tell better: not in this version (follow-up 32, ROADMAP).
 - **Lost message:** a start with no stop and no cut, from an id that sends later events. With no later event it cannot be told from an app never opened again.
 
