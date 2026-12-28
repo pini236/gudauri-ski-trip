@@ -194,13 +194,18 @@ final class RecordingStressTests: XCTestCase {
     }
 
     /// No reading at all: the watch is fed only by readings, so nothing stops and nothing warns. The first reading after a long
-    /// hole does not stop the day, near the same place too (it did, until 28.12.2026): two minutes of the hole count.
+    /// hole does not stop the day, near the same place too (it did, until 28.12.2026): two minutes of the hole count, and nothing of one of an hour or more.
     func testAHoleDoesNotStopTheDay() {
         var w = DayRec.IdleWatch()
         XCTAssertEqual(w.feed(0, 0, 0), .fine)
+        XCTAssertEqual(w.feed(59 * min, 5, 5), .fine)
+        for m in Int64(60)...116 { XCTAssertEqual(w.feed(m * min, 5, 5), m < 115 ? .fine : .warn(leftMs: (117 - m) * min)) }
+        XCTAssertEqual(w.feed(117 * min, 5, 5), .stop(outside: false), "58 minutes after the hole")
+        w.reset()
+        XCTAssertEqual(w.feed(0, 0, 0), .fine)
         XCTAssertEqual(w.feed(61 * min, 5, 5), .fine)
-        for m in Int64(62)...118 { XCTAssertEqual(w.feed(m * min, 5, 5), m < 117 ? .fine : .warn(leftMs: (119 - m) * min)) }
-        XCTAssertEqual(w.feed(119 * min, 5, 5), .stop(outside: false), "an hour with readings: 58 minutes after the hole")
+        for m in Int64(62)...120 { XCTAssertEqual(w.feed(m * min, 5, 5), m < 119 ? .fine : .warn(leftMs: (121 - m) * min)) }
+        XCTAssertEqual(w.feed(121 * min, 5, 5), .stop(outside: false), "an hour after the hole")
     }
 
     /// An old first reading (the recorder does not write one in its first minute) does not stop the day either.

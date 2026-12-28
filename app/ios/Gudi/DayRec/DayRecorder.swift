@@ -94,14 +94,95 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         motionQueue.maxConcurrentOperationCount = 1
         // nothing records yet in this run of the app: a Live Activity on the screen is of a run that is gone
         live.endOld()
-        offerCut()
+        found = offerCut()
+        deciding = found != nil
+        madeAt = Self.ms(Date())
+        NotificationCenter.default.addObserver(forName: UIApplication.willTerminateNotification, object: nil, queue: .main, using: Self.terminating(self))
     }
 
     /// The last day never got its stop: it is offered.
-    private func offerCut() {
-        guard let day = store?.interrupted()?.1 else { return }
-        state = .interrupted(since: Date(timeIntervalSince1970: Double(day.header.start) / 1000), points: day.points.count)
+    @discardableResult private func offerCut() -> (DayStore.Entry, DayJournal.Day)? {
+        guard let cut = store?.interrupted() else { return nil }
+        state = .interrupted(since: Date(timeIntervalSince1970: Double(cut.1.header.start) / 1000), points: cut.1.points.count)
+        return cut
     }
+
+    // MARK: a cut day at the app's launch (docs/ARCHITECTURE.md, follow-up 29; the rules are `DayRec.CutDay` and `DayRec.RunMark`)
+
+    /// What the launch found, until it is decided whether the day goes on by itself; the sheet waits meanwhile.
+    @ObservationIgnored private var found: (DayStore.Entry, DayJournal.Day)?
+    private(set) var deciding = false
+    @ObservationIgnored private var madeAt: Int64 = 0
+
+    static let autosKey = "dayrec.autos"
+    private static let markKey = "dayrec.mark", reportedKey = "dayrec.cut.reported"
+
+    /// The person opened the app: called once, when it first comes to the front. A day cut a short while ago goes on with no question;
+    /// any other is offered, as before. `allowed`: for the tests, where the location question cannot be answered.
+    func launched(allowed: Bool? = nil) {
+        guard deciding, let cut = found else { return }
+        found = nil
+        defer { deciding = false }
+        guard isCut, writer == nil else { return }
+        report(cut.1)
+        let ok = allowed ?? ([.authorizedWhenInUse, .authorizedAlways].contains(lm.authorizationStatus) && lm.accuracyAuthorization == .fullAccuracy)
+        let now = Self.ms(Date()), kept = UserDefaults.standard.string(forKey: Self.autosKey)
+        let facts = DayRec.CutDay.Facts(cut.1, allowed: ok && Self.canRecordInBackground, autos: DayRec.CutDay.autos(kept, now: now))
+        guard DayRec.CutDay.goesOn(facts, now: now) else { return }
+        goOn(cut, auto: true)
+        if recording { UserDefaults.standard.set(DayRec.CutDay.counted(kept, now: now), forKey: Self.autosKey) }
+    }
+
+    /// `dayrec_cut`, once for each cut: a day that waits for its answer is not told again at the next launch.
+    private func report(_ day: DayJournal.Day) {
+        let id = "\(day.header.start) \(day.events.count)"
+        guard UserDefaults.standard.string(forKey: Self.reportedKey) != id else { return }
+        UserDefaults.standard.set(id, forKey: Self.reportedKey)
+        let mark = UserDefaults.standard.data(forKey: Self.markKey).flatMap { try? JSONDecoder().decode(DayRec.RunMark.self, from: $0) }
+        let r = DayRec.RunMark.cut(mark, start: day.header.start, last: day.points.last?.t, now: madeAt,
+                                   crashed: CrashReporting.lastRunCrashed, version: Self.version, boot: Self.boot)
+        Telemetry.shared.event("dayrec_cut", r.props.mapValues { $0 as Any })
+    }
+
+    /// The app came to the front or went to the background; kept only while a day records.
+    func moved(front: Bool) { mark { $0.front = front } }
+
+    private func mark(_ change: (inout DayRec.RunMark) -> Void = { _ in }) {
+        guard writer != nil, let header else { return }
+        var m = running ?? DayRec.RunMark(start: header.start, front: UIApplication.shared.applicationState != .background,
+                                          version: Self.version, boot: Self.boot)
+        change(&m)
+        guard m != running else { return }
+        running = m
+        UserDefaults.standard.set(try? JSONEncoder().encode(m), forKey: Self.markKey)
+    }
+    @ObservationIgnored private var running: DayRec.RunMark?
+
+    private func unmark() {
+        running = nil
+        UserDefaults.standard.removeObject(forKey: Self.markKey)
+    }
+
+    /// The system tells the app that it is closing (often it does not): the last readings go to the disk too.
+    nonisolated static func terminating(_ rec: DayRecorder) -> @Sendable (Notification) -> Void {
+        { [weak rec] _ in
+            MainActor.assumeIsolated {
+                rec?.mark { $0.terminated = true }
+                rec?.flush()
+            }
+        }
+    }
+
+    private static let version: String = {
+        let i = Bundle.main.infoDictionary
+        return "\(i?["CFBundleShortVersionString"] as? String ?? "0")+\(i?["CFBundleVersion"] as? String ?? "0")"
+    }()
+
+    /// When the phone was started, epoch ms; 0 when it cannot be read.
+    private static let boot: Int64 = {
+        var t = timeval(), n = MemoryLayout<timeval>.stride, mib = [CTL_KERN, KERN_BOOTTIME]
+        return sysctl(&mib, 2, &t, &n, nil, 0) == 0 ? Int64(t.tv_sec) * 1000 : 0
+    }()
 
     /// Going on with the cut day did not work out (no permission, or the card was closed): it is offered again, a moment later,
     /// so the sheet that is closing is down first.
@@ -173,7 +254,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
 
     private func begin() {
         guard let store else { return }
-        if goingOn { goOn(); return }
+        if goingOn { goOn(store.interrupted(), auto: false); return }
         let now = Date()
         let header = DayJournal.Header(tz: "Asia/Tbilisi", resort: "gudauri", device: Self.model, start: Self.ms(now), mode: runMode)
         guard let w = try? store.begin(header) else { return }
@@ -197,10 +278,12 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    private func goOn() {
+    private func goOn(_ cut: (DayStore.Entry, DayJournal.Day)?, auto: Bool) {
         goingOn = false
-        guard let store, let cut = store.interrupted(), let w = try? store.resume(cut.0, at: Self.ms(Date())) else { return }
+        let now = Self.ms(Date())
+        guard let store, let cut, let w = try? store.resume(cut.0, at: now) else { return }
         let day = cut.1
+        Telemetry.shared.event("dayrec_resume", ["auto": auto, "gap_min": DayRec.CutDay.gapMin(start: day.header.start, last: day.points.last?.t, now: now)])
         writer = w; points = day.points.count; header = day.header; runMode = day.header.mode ?? "day"
         since = Date(timeIntervalSince1970: Double(day.header.start) / 1000)
         run()
@@ -215,10 +298,13 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         Telemetry.shared.event("dayrec_stop", ["minutes": DayRec.RecordRules.cutMinutes(start: day.header.start, last: day.points.last?.t),
                                                "reason": "crash_recovery"])
         goingOn = false
+        unmark()
         state = .idle
     }
 
     private func run() {
+        running = nil
+        mark()
         begun = Self.ms(Date()); idle.reset(); idleWarnMin = nil; noPermission = false
         readings()
         if motion.isAccelerometerAvailable {
@@ -254,6 +340,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         }
         writer = nil; last = nil; liveSpeed = nil; prevFix = nil; noPermission = false; idleWarnMin = nil
         feed = .none; recent = []; header = nil
+        unmark()
         live.end()
         state = .idle
     }

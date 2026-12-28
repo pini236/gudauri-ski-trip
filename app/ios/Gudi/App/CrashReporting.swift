@@ -52,6 +52,9 @@ enum CrashReporting {
         SentrySDK.capture(message: "dayrec_upload \(reason)") { $0.setFingerprint(["dayrec_upload", reason]) }
     }
 
+    /// The run before this one ended with a crash; false also when the reports are off.
+    static var lastRunCrashed: Bool { SentrySDK.isEnabled && SentrySDK.lastRunStatus == .didCrash }
+
     /// Called first in `GudiApp.init`, and again when the settings switch changes.
     static func apply(enabled: Bool = UserDefaults.standard.object(forKey: "telemetry.on") as? Bool ?? true) {
         guard !silent, let dsn else { return }
@@ -77,6 +80,10 @@ enum CrashReporting {
             options.enableNetworkTracking = false
             options.enableCaptureFailedRequests = false
             options.enableAutoSessionTracking = false
+            // how the last run ended (docs/ARCHITECTURE.md, follow-up 29): gone with no crash while in front (already the SDK's default),
+            // and the system's own reports of hangs, CPU and disk writes. No raw payload, no metric reports
+            options.enableWatchdogTerminationTracking = true
+            options.enableMetricKit = true
             options.beforeBreadcrumb = Self.scrubBreadcrumb()
             options.beforeSend = Self.scrubEvent()
         }

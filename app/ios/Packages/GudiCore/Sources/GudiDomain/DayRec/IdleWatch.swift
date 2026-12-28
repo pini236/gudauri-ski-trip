@@ -4,8 +4,9 @@ extension DayRec {
     /// When to stop a day on its own (m-8, condition 2): 20 minutes without moving outside the resort, 60 inside it,
     /// with a notice two minutes before. "Moving" is getting more than 30 m from the place where the stillness started,
     /// so a phone resting in a lodge counts as still and a walk to the lift does not.
-    /// Only time with readings is stillness: of a hole between two readings at most `holeMs` counts. The hole is no longer than the
-    /// notice, so the day never stops at the first reading after one, and never without the notice first.
+    /// Only time with readings is stillness: of a hole between two readings at most `holeMs` counts, and after a hole the whole notice
+    /// is always left, so the day never stops at the first reading after one, nor without the notice first. A hole of an hour or
+    /// more starts the time again (docs/ARCHITECTURE.md, follow-up 29).
     /// Android's `dayrec/IdleWatch.kt`, with the same numbers (its `DayParams`), and as pure, so a test runs a whole day
     /// through it without a phone. (Android does not have the hole's rule: docs/PARITY.md.)
     public struct IdleWatch: Sendable {
@@ -39,10 +40,12 @@ extension DayRec {
         /// One reading in the resort's metres; `t` in any increasing millisecond clock.
         public mutating func feed(_ t: Int64, _ x: Double, _ y: Double) -> Verdict {
             if since < 0 || hypot(x - ax, y - ay) > Self.moveM { ax = x; ay = y; since = t; last = t; return .fine }
-            if t - last > Self.holeMs { since += t - last - Self.holeMs }
+            let hole = t - last
+            if hole >= Self.insideMs { ax = x; ay = y; since = t; last = t; return .fine }
             last = max(last, t)
             let outside = !Self.inside(x, y)
             let limit = outside ? Self.outsideMs : Self.insideMs
+            if hole > Self.holeMs { since = max(since + hole - Self.holeMs, t - (limit - Self.warnMs)) }
             let still = t - since
             if still >= limit { return .stop(outside: outside) }
             if still >= limit - Self.warnMs { return .warn(leftMs: limit - still) }

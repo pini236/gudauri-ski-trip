@@ -1,19 +1,35 @@
 # R34 builder notes: iPhone recordings cut in the middle of a day (28.12.2026)
 
-Branch `claude/ios-recording-cut`, from `main` `0164aca`. Not merged. **Not compiled as an app yet**: the cloud has no iOS SDK, so the app files
-were only checked for syntax. The logic is tested on Linux (750 tests, 0 failures, in a local Swift 6.0.3 container). Not on a simulator or a device.
-**Why the four recordings were cut is still not proven**; nothing here claims to stop it.
+Branch `claude/ios-recording-cut`. Not merged. **Not compiled as an app yet**: the cloud has no iOS SDK, so the app files were checked for syntax,
+and `Telemetry.swift` for types against stand-ins. The logic is tested on Linux (Swift 6.0.3). Not on a simulator or a device.
+**Why the four recordings were cut is still not proven.** The next version will tell more (item 1); nothing here claims to stop it.
+The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md` is what I asked, with what was decided.
 
-## What changed, by the report's order
+## What changed
 
-| # | Item | State |
+| # | Item | What it does now |
 |---|---|---|
-| 1 | How the last run ended, and an event for going on | NOT built: `PROPOSALS.md` A, for the architect. Closing a cut day now sends `dayrec_stop` with `crash_recovery` and minutes: the contract already has it and Android already sends it |
-| 2 | "Keep recording" | the hour without moving really starts again (`DayRecorder.keepRecording`); before, the button only hid the notice and the day still stopped |
-| 3 | Permission lost in the middle | the day stays open and the readings are asked for again when it is given back; "Go on" without the permission, or without precise location, leaves the cut day as it is (it was closed and a second file began). Saying so on the screen waits for the canvas (`PROPOSALS.md` D); the flag `noPermission` is ready |
-| 4 | Old first reading; stop after a hole | a reading older than the start (up to a minute) is dropped; of a hole at most 2 minutes count as standing still, so a day never stops at the first reading after a hole, nor without the notice first |
+| 1 | How the last run ended | `dayrec_cut` once for each cut, `dayrec_resume` when a day goes on, `dayrec_stop` with `crash_recovery` when a cut day is closed (`docs/GROWTH.md`). The app keeps a small mark in its settings while a day records (front or back, told to close, version, phone start time), no position. Sentry: MetricKit reports of hangs, CPU and disk writes on |
+| 2 | "Keep recording" | the hour without moving really starts again; before, the button only hid the notice |
+| 3 | Permission lost in the middle | the day stays open and the readings are asked for again when it is given back; "Go on" without it leaves the cut day as it is. Saying so on the screen waits for the canvas (`PROPOSALS.md` D); the flag `noPermission` is ready |
+| 4 | Old first reading; stop after a hole | a reading older than the start (up to a minute) is dropped; of a hole at most 2 minutes count, the whole two-minute notice is always left after it, and a hole of an hour or more starts the time again |
 | 5 | Old Live Activity | ended when the app starts, and again when a recording begins |
 | 6 | Only the new part of the day | partly, see below |
+| 7 | Going on by itself | when the person opens the app and the rule of `DayRec.CutDay` holds; the sheet does not flash before it. Otherwise today's sheet with its two buttons, unchanged |
+| 8 | Events with no signal | kept in a file until the server took them (`EventQueue`), tried again when the app or the network is back, with growing waits |
+
+### My choices inside the architect's answer (say if one is wrong)
+
+- A timed single descent does not go on by itself: the sheet asks. His list does not mention it.
+- On a phone set to Europe the events wait in memory only, as before: each carries the id, and there it is not stored (m-5).
+- The phone's start time is read with `sysctl` for `rebooted`. The privacy manifest gives reason 35F9.1 for the start time; whether it covers a yes or no
+  that is sent was not checked against Apple's page. Dropping `rebooted` is one line.
+- "Go on" only for a day of today (`CutDay.today`) is written and tested but not connected: taking the button away waits for Pini.
+
+### What Sentry can and cannot say (read in version 9.35.0, the one we ship)
+
+Its detection of an end with no crash was already on in 1.3.2, and does not need sessions. It counts only an app that was **in front**, and skips an update, a restart and a
+close that iOS told the app about. So a cut in the pocket never shows there; `last_state` in `dayrec_cut` does. Memory reports by MetricKit need iOS 27 and a newer Xcode than ours.
 
 ### Item 6
 
@@ -31,16 +47,20 @@ Linux, debug), and every 30 s with the page closed. A longer interval late in th
 ## Files outside the three named in the brief
 
 `DayLive.swift` (5), `RecordStart.swift` (3: the location card before going on, an existing card), `ShellDayLive.swift` (2: the button),
-`DayRecScreens.swift` and `DayPaintLayer.swift` (6: `DayEngine`, `LivePaint.refresh` only). No text, no new screen, no shared fixture.
+`DayRecScreens.swift` and `DayPaintLayer.swift` (6: `DayEngine`, `LivePaint.refresh` only), `GudiApp.swift` (1, 7, 8: the app comes to the front or leaves),
+`ShellView.swift` (7: the sheet waits for the decision). No text, no new screen, no shared fixture.
 
 ## Tests
 
-- Changed with the fix: `testTodayAHole...` is now `testAHoleDoesNotStopTheDay`, `testTodayAnOldFirst...` is `testAnOldFirstReadingDoesNotStopTheDay`.
-  Two older tests fed one reading every few minutes, which is now a hole, so they feed one a minute.
-- New on Linux: the hour starting again, no stop without the notice, old readings, a cut day's minutes, the four `JournalTail` tests.
-- New for the Mac (`RecordingCheckTests`), never run yet: the old first reading, "Keep recording", going on without the permission (skipped if the
-  simulator allows location), the engine reading the new part.
-- Still pinned as today: the stuck and weak GPS, and the two old-cut-day tests (`PROPOSALS.md` B and E).
+- Linux: `CutDayTests` (each limit of the rule from both sides, and the report), `EventQueueTests` (limits, a week, a broken file, off), `JournalTailTests`, and more in
+  `IdleWatchTests` and `RecordingStressTests`. The `testToday...` tests of the old first reading and the hole changed with the fix.
+- Mac (`RecordingCheckTests`), never run yet: the old first reading, "Keep recording", going on without the permission, the engine reading the new part, a recent cut
+  day going on three times and asking the fourth, a cut day without the permission.
+- Still pinned as today: the stuck and weak GPS (`PROPOSALS.md` E), and the two tests of an old cut day.
+- `RecordingCheckUITests` (by hand only) taps "Go on" after a kill. With the permission given the day now goes on before that, so those lines will say the button was not found.
+
+**On a phone, before a store version:** record in Gudauri or with a simulated place, close the app from the switcher, open it: it records on. Take the location away
+and give it back. Airplane mode for a whole recording, then signal: the events arrive in PostHog once, with their own times.
 
 ## Found, not changed
 
@@ -48,5 +68,4 @@ Linux, debug), and every 30 s with the page closed. A longer interval late in th
   about 38,000 strokes a second after 1 h and 275,000 after 8 h (`PROPOSALS.md` F).
 - A full journal (10 MB) sends `user`; the contract and Android say `full`.
 - The stop notice is only on the open screen: with the phone in a pocket nobody sees it.
-- Android's `IdleWatch` has no rule for a hole, so there a day can stop at the first reading after one (by reading).
-- `Telemetry`: a batch with no signal is lost (`PROPOSALS.md` C).
+- Android has the same two reading bugs, by reading (`docs/ROADMAP.md`).

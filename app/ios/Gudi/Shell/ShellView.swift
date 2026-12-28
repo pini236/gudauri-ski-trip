@@ -898,7 +898,9 @@ struct ShellView: View {
     }
 
     private var recordStateSheet: Bool {
-        switch model.dayRecorder?.state { case .denied?, .approximate?, .interrupted?: true; default: false }
+        // a cut day found at the launch first gets its chance to go on by itself
+        if model.dayRecorder?.deciding == true { return false }
+        return switch model.dayRecorder?.state { case .denied?, .approximate?, .interrupted?: true; default: false }
     }
 
     private var recordButton: AnyView? {

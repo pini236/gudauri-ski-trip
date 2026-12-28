@@ -45,6 +45,46 @@ final class RecordingCheckTests: XCTestCase {
         return (e, try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url))))
     }
 
+    /// The app is gone with no stop and is opened again soon: the same day goes on with no question, three times on one date.
+    @MainActor func testARecentCutDayGoesOnByItself() async throws {
+        let kept = UserDefaults.standard.string(forKey: DayRecorder.autosKey)
+        UserDefaults.standard.removeObject(forKey: DayRecorder.autosKey)
+        defer { UserDefaults.standard.set(kept, forKey: DayRecorder.autosKey) }
+        var rec = try await begun(), n = 0
+        let start = try newest().0.start
+        for round in 0...3 {
+            for _ in 0..<5 {
+                n += 1
+                try await feed(rec, [place(Date(), dx: Double(n) * 5)])
+            }
+            rec.flush()
+            let again = DayRecorder()
+            XCTAssertTrue(again.isCut); XCTAssertTrue(again.deciding)
+            again.launched(allowed: true)
+            XCTAssertFalse(again.deciding)
+            // the date in Gudauri could change between two rounds: then the count begins again, and this says nothing
+            if round == 3 { XCTAssertTrue(again.isCut, "a fourth time the person is asked"); again.dismissInterrupted(); break }
+            guard case .recording(_, let points) = again.state else { return XCTFail("it did not go on: \(again.state)") }
+            XCTAssertEqual(points, n)
+            rec = again
+        }
+        let (e, day) = try newest()
+        XCTAssertEqual(e.start, start); XCTAssertEqual(day.points.count, n)
+        XCTAssertEqual(day.events.filter { $0.ev == .resume }.count, 4) // three times by itself, and the closing line of the sheet
+    }
+
+    /// Without the location permission it is offered, not started and not touched.
+    @MainActor func testACutDayIsOfferedWithoutThePermission() async throws {
+        let rec = try await begun()
+        try await feed(rec, [place(Date())])
+        rec.flush()
+        let bytes = try newest().0.bytes, again = DayRecorder()
+        again.launched(allowed: false)
+        XCTAssertTrue(again.isCut); XCTAssertFalse(again.deciding)
+        XCTAssertEqual(try newest().0.bytes, bytes)
+        again.dismissInterrupted()
+    }
+
     /// The app is gone with no stop; the next launch offers the day, and closing it keeps every reading.
     @MainActor func testAKillAndAReopenThatClosesTheDay() async throws {
         let rec = try await begun(), t = Date()

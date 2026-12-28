@@ -1,6 +1,8 @@
 # R34 proposals (28.12.2026)
 
-Nothing here is built. A, B and C are for the architect; D for the canvas and Pini; E for Pini; F for the manager.
+**Answered (architect, 28.12.2026, follow-up 29 in `docs/ARCHITECTURE.md`): A, B and C, and built by that answer, not by the text below.** Main differences: MetricKit goes to
+Sentry and not to PostHog, other properties in `dayrec_cut`, 60 minutes and not 90, three times a date, no relaunch with nobody opening the app, 500 events.
+**Still open:** D for the canvas and Pini; E for Pini; F for the manager.
 "Read" means read in Apple's pages or in our code. "Not verified" means I could not check it from here.
 
 ## A. How the last run ended (architect: `docs/GROWTH.md`)

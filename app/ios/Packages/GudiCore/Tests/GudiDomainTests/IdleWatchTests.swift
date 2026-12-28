@@ -75,7 +75,7 @@ final class IdleWatchTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(stops, 600)
+        XCTAssertGreaterThan(stops, 500) // not all: holes of an hour start the time again
     }
 
     /// The first minute only, and only what is older than the start.
@@ -98,5 +98,29 @@ final class IdleWatchTests: XCTestCase {
         XCTAssertTrue(DayRec.IdleWatch.inside(0, 0))
         XCTAssertFalse(DayRec.IdleWatch.inside(DayRec.IdleWatch.area.x1 + 1, 0))
         XCTAssertFalse(DayRec.IdleWatch.inside(0, DayRec.IdleWatch.area.y0 - 1))
+    }
+
+    /// Still for 59 minutes (the notice is on), then a hole: the whole notice is left at the first reading after it.
+    func testAHoleDuringTheNotice() {
+        let m: Int64 = 60_000
+        for hole in [3 * m, 30 * m] {
+            var w = DayRec.IdleWatch()
+            for i in 0...59 { _ = w.feed(Int64(i) * m, 0, 0) }
+            let t = 59 * m + hole
+            XCTAssertEqual(w.feed(t, 0, 0), .warn(leftMs: 2 * m))
+            XCTAssertEqual(w.feed(t + m, 0, 0), .warn(leftMs: m))
+            XCTAssertEqual(w.feed(t + 2 * m, 0, 0), .stop(outside: false))
+        }
+    }
+
+    /// An hour or more with no reading starts the time again.
+    func testAHoleOfAnHour() {
+        let m: Int64 = 60_000
+        var w = DayRec.IdleWatch()
+        for i in 0...59 { _ = w.feed(Int64(i) * m, 0, 0) }
+        let t = 119 * m
+        XCTAssertEqual(w.feed(t, 0, 0), .fine)
+        for i in 1..<58 { XCTAssertEqual(w.feed(t + Int64(i) * m, 0, 0), .fine) }
+        XCTAssertEqual(w.feed(t + 58 * m, 0, 0), .warn(leftMs: 2 * m))
     }
 }
