@@ -12,14 +12,19 @@ final class LivePaint {
     private(set) var day: DayPaint.Day?
     private(set) var last: (x: Float, y: Float)?
     @ObservationIgnored private var busy = false
+    /// What `day` was built from: with no new reading it would be the same.
+    @ObservationIgnored private var seen: (start: Int64, points: Int, events: Int, skiing: Bool)?
 
     /// Reads the open journal and the analysis' segments so far, builds the painted day (off the main actor), and keeps it.
     func refresh(recorder: DayRecorder, skiing: Bool) async {
         guard !busy, let e = DayStore.latest() else { return }
         busy = true; defer { busy = false }
+        // the journal first: a reading that comes between the two then makes a new picture the next time
+        guard let j = await DayEngine.shared.journal(e) else { return }
         let segs = await DayEngine.shared.sofar(e)?.segments ?? []
+        let key = (e.start, j.points.count, j.events.count, skiing)
+        if let seen, seen == key { return }
         let built: (DayPaint.Day, (Float, Float))? = await Task.detached {
-            guard let j = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
             // only what is inside the height model is painted: a point outside would land on its rim (Android's bug B2)
             let pts = j.points.map { DayPaint.Pt(t: $0.t, x: Float(Geo.x($0.lon)), y: Float(Geo.y($0.lat)), kmh: $0.spd.map { $0 * 3.6 }) }
                 .filter { DayRec.IdleWatch.inside(Double($0.x), Double($0.y)) }
@@ -29,7 +34,7 @@ final class LivePaint {
             if skiing, end.t > tail { s.append(DayPaint.Seg(type: "descent", t0: tail, t1: end.t)) }
             return (DayPaint.build(pts, s), (end.x, end.y))
         }.value
-        if let built { day = built.0; last = built.1 }
+        if let built { day = built.0; last = built.1; seen = key }
     }
 }
 

@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 import CoreMotion
+import UIKit
 import GudiData
 import GudiDomain
 
@@ -44,7 +45,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var recent: [DayJournal.Point] = []
     @ObservationIgnored private var feedAt = Date.distantPast
     @ObservationIgnored private var feedBusy = false
-    /// The day's four numbers so far for the live sheets, worked out from the open journal at most every 30 seconds (off the main actor).
+    /// The day's four numbers so far for the live sheets, worked out from the open journal at most every 30 seconds (off the main actor),
+    /// and every five minutes with the app in the background.
     private(set) var numbers = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil)
     @ObservationIgnored private var numbersAt = Date.distantPast
     @ObservationIgnored private var numbersBusy = false
@@ -64,6 +66,12 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// The acceleration's magnitudes since the last reading: their variance goes into the point (m-8, answer 3).
     @ObservationIgnored private let accel = AccelWindow()
     @ObservationIgnored private var pendingStart = false
+    /// The cut day the person asked to go on with waits for the location permission.
+    @ObservationIgnored private var goingOn = false
+    /// When the readings of this run of the recorder began (a start, or going on), epoch ms.
+    @ObservationIgnored private var begun: Int64 = 0
+    /// The location permission was taken away while the day records: no readings come, and the day stays open for its return.
+    private(set) var noPermission = false
     /// `day`, or `run` (timing one descent): the journal's header says which.
     /// `day`, or `run` for timing one descent (section י 1a), which stops by itself.
     @ObservationIgnored private(set) var runMode = "day"
@@ -84,8 +92,24 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         lm.activityType = .fitness
         lm.pausesLocationUpdatesAutomatically = false
         motionQueue.maxConcurrentOperationCount = 1
-        if let day = store?.interrupted()?.1 {
-            state = .interrupted(since: Date(timeIntervalSince1970: Double(day.header.start) / 1000), points: day.points.count)
+        // nothing records yet in this run of the app: a Live Activity on the screen is of a run that is gone
+        live.endOld()
+        offerCut()
+    }
+
+    /// The last day never got its stop: it is offered.
+    private func offerCut() {
+        guard let day = store?.interrupted()?.1 else { return }
+        state = .interrupted(since: Date(timeIntervalSince1970: Double(day.header.start) / 1000), points: day.points.count)
+    }
+
+    /// Going on with the cut day did not work out (no permission, or the card was closed): it is offered again, a moment later,
+    /// so the sheet that is closing is down first.
+    func offerAgain() {
+        goingOn = false
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            if let self, self.state == .idle, self.writer == nil { self.offerCut() }
         }
     }
 
@@ -101,6 +125,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// "Starting the day": asks first when it must; the answer comes back to the delegate.
     func start(oneDescent: Bool = false) {
         runMode = oneDescent ? "run" : "day"
+        goingOn = false
         guard writer == nil, store != nil, Self.canRecordInBackground else { return }
         switch lm.authorizationStatus {
         case .notDetermined: state = .asking
@@ -110,10 +135,14 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     }
 
     /// The explaining sheet was dismissed without going on: back to idle, nothing is asked or recorded.
-    func cancelAsk() { if state == .asking { state = .idle } }
+    func cancelAsk() { if state == .asking { state = .idle; goingOn = false } }
 
     /// Closes the explaining or blocked sheet without recording.
-    func dismissState() { if !recording { state = .idle } }
+    func dismissState() {
+        guard !recording else { return }
+        state = .idle
+        if goingOn { offerAgain() }
+    }
 
     /// After the explaining sheet: the system's question.
     func ask() { pendingStart = true; lm.requestWhenInUseAuthorization() }
@@ -144,27 +173,37 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
 
     private func begin() {
         guard let store else { return }
+        if goingOn { goOn(); return }
         let now = Date()
         let header = DayJournal.Header(tz: "Asia/Tbilisi", resort: "gudauri", device: Self.model, start: Self.ms(now), mode: runMode)
         guard let w = try? store.begin(header) else { return }
         self.header = header
-        writer = w; points = 0; since = now; idle.reset(); idleWarnMin = nil
+        writer = w; points = 0; since = now
         numbers = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil); numbersAt = .distantPast
         // the measurement: that a day began, nothing else (no position, no speed, no run)
         Telemetry.shared.event("dayrec_start")
         run()
     }
 
-    /// Goes on with the day that was cut.
+    /// Goes on with the day that was cut, under the same conditions as a start: without the permission, or without precise
+    /// location, the day is not touched and waits (it was closed, and a new one began beside it).
     func resume() {
+        guard writer == nil, Self.canRecordInBackground, store?.interrupted() != nil else { return }
+        goingOn = true
+        switch lm.authorizationStatus {
+        case .notDetermined: state = .asking
+        case .denied, .restricted: state = .denied
+        default: precise()
+        }
+    }
+
+    private func goOn() {
+        goingOn = false
         guard let store, let cut = store.interrupted(), let w = try? store.resume(cut.0, at: Self.ms(Date())) else { return }
         let day = cut.1
-        writer = w; points = day.points.count; header = day.header
+        writer = w; points = day.points.count; header = day.header; runMode = day.header.mode ?? "day"
         since = Date(timeIntervalSince1970: Double(day.header.start) / 1000)
-        switch lm.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways: run()
-        default: try? w.close(Self.ms(Date()), reason: "user"); writer = nil; start()
-        }
+        run()
     }
 
     /// Closes the cut day as it is, without going on.
@@ -172,13 +211,16 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         guard let store, let cut = store.interrupted(), let w = try? store.resume(cut.0, at: Self.ms(Date())) else { return }
         let day = cut.1
         try? w.close(day.points.last?.t ?? day.header.start, reason: "crash_recovery")
+        // the end of a cut day, as Android sends it: minutes and the reason, by the contract (docs/GROWTH.md)
+        Telemetry.shared.event("dayrec_stop", ["minutes": DayRec.RecordRules.cutMinutes(start: day.header.start, last: day.points.last?.t),
+                                               "reason": "crash_recovery"])
+        goingOn = false
         state = .idle
     }
 
     private func run() {
-        lm.allowsBackgroundLocationUpdates = true
-        lm.showsBackgroundLocationIndicator = true
-        lm.startUpdatingLocation()
+        begun = Self.ms(Date()); idle.reset(); idleWarnMin = nil; noPermission = false
+        readings()
         if motion.isAccelerometerAvailable {
             motion.accelerometerUpdateInterval = 1.0 / 25
             motion.startAccelerometerUpdates(to: motionQueue, withHandler: Self.accelHandler(accel))
@@ -186,6 +228,15 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         state = .recording(since: since, points: points)
         live.begin(since: since)
     }
+
+    private func readings() {
+        lm.allowsBackgroundLocationUpdates = true
+        lm.showsBackgroundLocationIndicator = true
+        lm.startUpdatingLocation()
+    }
+
+    /// "Keep recording" on the notice of the stop: the time without moving starts again, and the notice comes back only at its end.
+    func keepRecording() { idle.reset(); idleWarnMin = nil }
 
     /// Why the one-descent measurement stopped by itself (`lift`, `station` or `still`); nil for a stop by hand. Read by the run-done card.
     private(set) var lastAutoReason: String?
@@ -201,7 +252,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
             // minutes and the reason, by the contract (docs/GROWTH.md): never a position, a run or a speed
             Telemetry.shared.event("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason])
         }
-        writer = nil; last = nil; liveSpeed = nil; prevFix = nil
+        writer = nil; last = nil; liveSpeed = nil; prevFix = nil; noPermission = false; idleWarnMin = nil
         feed = .none; recent = []; header = nil
         live.end()
         state = .idle
@@ -213,6 +264,15 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         let s = m.authorizationStatus
         Task { @MainActor in
+            let allowed = s == .authorizedWhenInUse || s == .authorizedAlways
+            if recording {
+                // taken away in the middle: the day stays open; given back: the readings are asked for again
+                if noPermission, allowed { readings() }
+                noPermission = !allowed
+                return
+            }
+            // allowed in Settings after "go on" met a refusal
+            if goingOn, state == .denied, allowed { precise(); return }
             guard pendingStart else { return }
             switch s {
             case .authorizedWhenInUse, .authorizedAlways: pendingStart = false; precise()
@@ -235,7 +295,9 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in self.write(ps) }
     }
 
-    private func write(_ ps: [DayJournal.Point]) {
+    private func write(_ all: [DayJournal.Point]) {
+        let now = Self.ms(Date())
+        let ps = all.filter { !DayRec.RecordRules.old($0.t, started: begun, now: now) }
         guard let writer, !ps.isEmpty else { return }
         let mv = accel.drain()
         for var p in ps {
@@ -284,7 +346,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     }
 
     private func refreshNumbers() {
-        guard !numbersBusy, Date().timeIntervalSince(numbersAt) >= 30, let h = header, let e = store?.days().first(where: { $0.start == h.start }) else { return }
+        let every = DayRec.RecordRules.numbersEvery(background: UIApplication.shared.applicationState == .background)
+        guard !numbersBusy, Date().timeIntervalSince(numbersAt) >= every, let h = header, let e = store?.days().first(where: { $0.start == h.start }) else { return }
         numbersBusy = true; numbersAt = Date()
         Task { [weak self] in
             let n = await DayEngine.shared.totals(e)

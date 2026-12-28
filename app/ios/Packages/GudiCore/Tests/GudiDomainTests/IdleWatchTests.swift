@@ -5,6 +5,13 @@ import XCTest
 final class IdleWatchTests: XCTestCase {
     private let min: Int64 = 60_000
 
+    /// A reading a minute (a phone gives one a second) at one place, from `a` to `b` in minutes; the last verdict.
+    private func rest(_ w: inout DayRec.IdleWatch, _ a: Int64, _ b: Int64, _ x: Double, _ y: Double) -> DayRec.IdleWatch.Verdict {
+        var v = DayRec.IdleWatch.Verdict.fine
+        for m in a...b { v = w.feed(m * min, x, y) }
+        return v
+    }
+
     func testMovingKeepsTheDayGoing() {
         var w = DayRec.IdleWatch()
         var t: Int64 = 0
@@ -17,7 +24,8 @@ final class IdleWatchTests: XCTestCase {
     func testStillInsideTheResortStopsAfterAnHour() {
         var w = DayRec.IdleWatch()
         XCTAssertEqual(w.feed(0, 0, 0), .fine)
-        XCTAssertEqual(w.feed(30 * min, 5, 5), .fine)
+        XCTAssertEqual(rest(&w, 1, 57, 5, 5), .fine)
+        if case .warn = w.feed(58 * min, 5, 5) {} else { XCTFail("the notice begins two minutes before") }
         if case .warn = w.feed(59 * min, 5, 5) {} else { XCTFail("a notice two minutes before") }
         XCTAssertEqual(w.feed(60 * min, 5, 5), .stop(outside: false))
     }
@@ -26,17 +34,64 @@ final class IdleWatchTests: XCTestCase {
         var w = DayRec.IdleWatch()
         let x = DayRec.IdleWatch.area.x1 + 5000, y = 0.0
         XCTAssertEqual(w.feed(0, x, y), .fine)
-        XCTAssertEqual(w.feed(10 * min, x, y), .fine)
+        XCTAssertEqual(rest(&w, 1, 17, x, y), .fine)
+        XCTAssertEqual(rest(&w, 18, 19, x, y), .warn(leftMs: min))
         XCTAssertEqual(w.feed(20 * min, x, y), .stop(outside: true))
     }
 
     func testAWalkToTheLiftIsNotStillness() {
         var w = DayRec.IdleWatch()
-        XCTAssertEqual(w.feed(0, 0, 0), .fine)
+        XCTAssertEqual(rest(&w, 0, 54, 0, 0), .fine)
         // more than 30 m from where the stillness began: the clock starts again
         XCTAssertEqual(w.feed(55 * min, 100, 0), .fine)
-        XCTAssertEqual(w.feed(60 * min, 100, 0), .fine)
+        XCTAssertEqual(rest(&w, 56, 112, 100, 0), .fine)
+        XCTAssertEqual(rest(&w, 113, 114, 100, 0), .warn(leftMs: min))
         XCTAssertEqual(w.feed(115 * min, 100, 0), .stop(outside: false))
+    }
+
+    /// "Keep recording" on the notice: a whole hour again, and a notice again before its end.
+    func testKeepRecordingStartsTheHourAgain() {
+        var w = DayRec.IdleWatch()
+        XCTAssertEqual(rest(&w, 0, 58, 0, 0), .warn(leftMs: 2 * min))
+        w.reset()
+        XCTAssertEqual(rest(&w, 59, 116, 0, 0), .fine)
+        XCTAssertEqual(rest(&w, 117, 118, 0, 0), .warn(leftMs: min))
+        XCTAssertEqual(w.feed(119 * min, 0, 0), .stop(outside: false))
+    }
+
+    /// Whatever holes the readings have, inside or outside: a stop never comes without the notice at a reading before it.
+    func testNoStopWithoutTheNotice() {
+        var seed: UInt64 = 7, stops = 0
+        for x in [0.0, DayRec.IdleWatch.area.x1 + 500] {
+            for _ in 0..<300 {
+                var w = DayRec.IdleWatch(), t: Int64 = 0, warned = false
+                for _ in 0..<2000 {
+                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                    let r = Int64(seed >> 40)
+                    t += r % 10 == 0 ? r % (90 * min) : 1000 + r % 60_000
+                    let v = w.feed(t, x, 0)
+                    if case .stop = v { XCTAssertTrue(warned, "stopped with no notice"); stops += 1; break }
+                    if case .warn = v { warned = true }
+                }
+            }
+        }
+        XCTAssertEqual(stops, 600)
+    }
+
+    /// The first minute only, and only what is older than the start.
+    func testAReadingOlderThanTheStart() {
+        let s: Int64 = 1_798_600_000_000
+        XCTAssertTrue(DayRec.RecordRules.old(s - 1, started: s, now: s + 500))
+        XCTAssertTrue(DayRec.RecordRules.old(s - 61 * min, started: s, now: s + 59_000))
+        XCTAssertFalse(DayRec.RecordRules.old(s, started: s, now: s + 500))
+        XCTAssertFalse(DayRec.RecordRules.old(s - 10 * min, started: s, now: s + 60_000), "a phone with a wrong clock records")
+        XCTAssertFalse(DayRec.RecordRules.old(s - 60 * min, started: s, now: s - 59 * min), "a clock set back in the middle of the day")
+    }
+
+    func testTheMinutesOfACutDay() {
+        XCTAssertEqual(DayRec.RecordRules.cutMinutes(start: 0, last: 90 * min + 59_000), 90)
+        XCTAssertEqual(DayRec.RecordRules.cutMinutes(start: 5000, last: nil), 0)
+        XCTAssertEqual(DayRec.RecordRules.cutMinutes(start: 5000, last: 0), 0)
     }
 
     func testTheResortIsInside() {

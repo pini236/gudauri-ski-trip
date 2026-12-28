@@ -80,6 +80,7 @@ actor DayEngine {
         if let d = try? Data(contentsOf: file), let r = try? JSONDecoder().decode(DayRec.Analysis.self, from: d),
            r.analysis == a.params.analysis, r.points == open?.points.count { return r }
         guard let day = open else { return nil }
+        if tail?.url == e.url { tail = nil; kept = nil } // the recording is over: nothing of its live view is needed
         let r = a.final(day, holes: true)
         if let d = try? JSONEncoder().encode(r) { try? d.write(to: file, options: .atomic) }
         return r
@@ -93,7 +94,7 @@ actor DayEngine {
     /// The day so far, for the recording's own screens: without the descents that only a hole shows, and never saved, so what they draw
     /// does not depend on the rule of the saved result. The last answer is kept while no reading was added.
     func sofar(_ e: DayStore.Entry) -> DayRec.Analysis? {
-        guard let a = ready(), let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
+        guard let a = ready(), let day = journal(e) else { return nil }
         if let k = kept, k.start == e.start, k.points == day.points.count, k.events == day.events.count { return k.result }
         let r = a.final(day)
         kept = (e.start, day.points.count, day.events.count, r)
@@ -101,21 +102,29 @@ actor DayEngine {
     }
     private var kept: (start: Int64, points: Int, events: Int, result: DayRec.Analysis)?
 
+    /// The journal being written, read so far: only what was added since the last time is decoded.
+    func journal(_ e: DayStore.Entry) -> DayJournal.Day? {
+        if tail?.url != e.url { tail = (e.url, DayJournal.Tail()) }
+        return tail!.reader.read(e.url)
+    }
+    private var tail: (url: URL, reader: DayJournal.Tail)?
+
     /// The live view of readings kept in memory (the recorder's last 20 minutes).
     func live(points: [DayJournal.Point], header: DayJournal.Header) -> DayRec.Live? {
         guard let a = ready(), !points.isEmpty else { return nil }
         return a.live(DayJournal.Day(header: header, points: points, events: [], cut: false))
     }
 
-    /// The day's four numbers so far, worked out from the whole open journal (the live sheets, I3 session 6); nothing is saved.
+    /// The day's four numbers so far, worked out from the whole open journal (the live sheets, I3 session 6); nothing is saved. The same
+    /// analysis as `sofar`, so one pass serves both.
     func totals(_ e: DayStore.Entry) -> LiveDayNumbers? {
-        guard let a = ready(), let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read), let st = a.final(day).stats else { return nil }
+        guard let st = sofar(e)?.stats else { return nil }
         return LiveDayNumbers(descents: st.descents, dropM: st.dropM, distM: st.skiDistM, topKmh: st.maxKmh)
     }
 
     /// What the phone is doing now, from the last 20 minutes of the open journal.
     func live(_ e: DayStore.Entry) -> DayRec.Live? {
-        guard let a = ready(), var day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read), let last = day.points.last?.t else { return nil }
+        guard let a = ready(), var day = journal(e), let last = day.points.last?.t else { return nil }
         day.points = day.points.filter { $0.t > last - 1_200_000 }
         return a.live(day)
     }

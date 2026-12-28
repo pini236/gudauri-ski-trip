@@ -129,6 +129,15 @@ public enum DayJournal {
         return d
     }
 
+    /// What one line after the header is. `other`: an event of a kind this version does not know (skipped, not dropped).
+    enum Row { case point(Point), event(Event), other, bad }
+
+    static func row(_ line: Data, _ d: JSONDecoder) -> Row {
+        guard let o = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else { return .bad }
+        if o["ev"] != nil { return (try? d.decode(Event.self, from: line)).map(Row.event) ?? .other }
+        return (try? d.decode(Point.self, from: line)).map(Row.point) ?? .bad
+    }
+
     /// Reads a journal back. Nil when the first line is not a header this version can read.
     public static func read(_ data: Data) -> Day? {
         let lines = data.split(separator: 0x0A, omittingEmptySubsequences: true)
@@ -137,23 +146,76 @@ public enum DayJournal {
         var day = Day(header: header, points: [], events: [], cut: false)
         let d = JSONDecoder()
         for (i, raw) in lines.dropFirst().enumerated() {
-            let line = Data(raw)
-            if let o = try? JSONSerialization.jsonObject(with: line) as? [String: Any] {
-                if o["ev"] != nil {
-                    // a kind this version does not know is skipped, not dropped
-                    if let e = try? d.decode(Event.self, from: line) { day.events.append(e) }
-                    continue
-                }
-                if let p = try? d.decode(Point.self, from: line) { day.points.append(p); continue }
+            switch row(Data(raw), d) {
+            case .point(let p): day.points.append(p)
+            case .event(let e): day.events.append(e)
+            case .other: break
+            case .bad:
+                day.dropped += 1
+                // only the last line can be cut short; a bad line elsewhere (a future kind) is skipped
+                if i == lines.count - 2, data.last != 0x0A { day.cut = true }
             }
-            day.dropped += 1
-            // only the last line can be cut short; a bad line elsewhere (a future kind) is skipped
-            if i == lines.count - 2, !data.isEmpty, data.last != 0x0A { day.cut = true }
         }
         // sorted by time, and a second that comes twice keeps its first reading (the reference tool's rule 4)
         var seen = Set<Int64>()
         day.points = day.points.enumerated().sorted { ($0.element.t, $0.offset) < ($1.element.t, $1.offset) }
             .map(\.element).filter { seen.insert($0.t).inserted }
         return day
+    }
+
+    /// Reads a journal that is still being written, again and again: only what was added since the last time is decoded, and
+    /// the answer is `DayJournal.read` of the whole file. A day of eight hours was decoded whole every few seconds before.
+    public struct Tail: Sendable {
+        /// The bytes of whole lines read so far, and the last of them: another file in its place starts over.
+        private var used = 0
+        private var mark = Data()
+        private var day: Day?
+
+        public init() {}
+
+        public mutating func read(_ url: URL) -> Day? {
+            guard let h = try? FileHandle(forReadingFrom: url) else { self = Tail(); return nil }
+            defer { try? h.close() }
+            if used > 0 {
+                try? h.seek(toOffset: UInt64(used - mark.count))
+                if (try? h.read(upToCount: mark.count)) != mark { self = Tail() }
+            }
+            try? h.seek(toOffset: UInt64(used))
+            guard let new = try? h.readToEnd() ?? Data() else { self = Tail(); return nil }
+            let end = new.lastIndex(of: 0x0A).map { $0 + 1 } ?? new.startIndex
+            let whole = new[..<end], rest = Data(new[end...])
+            var lines = whole.split(separator: 0x0A, omittingEmptySubsequences: true)[...]
+            if day == nil {
+                // no whole first line yet, or not one this version reads
+                guard let first = lines.popFirst() else { return DayJournal.read(new) }
+                guard let header = try? JSONDecoder().decode(Header.self, from: Data(first)), header.v <= version else { return nil }
+                day = Day(header: header, points: [], events: [], cut: false)
+            }
+            let d = JSONDecoder()
+            for raw in lines { Self.add(DayJournal.row(Data(raw), d), to: &day!) }
+            used += whole.count
+            if !whole.isEmpty { mark = Data((mark + whole).suffix(64)) }
+            guard !rest.isEmpty else { return day }
+            // a line being written: in the answer as in `read`, and read again the next time
+            var now = day!
+            let r = DayJournal.row(rest, d)
+            Self.add(r, to: &now)
+            if case .bad = r { now.cut = true }
+            return now
+        }
+
+        private static func add(_ r: Row, to day: inout Day) {
+            switch r {
+            case .event(let e): day.events.append(e)
+            case .other: break
+            case .bad: day.dropped += 1
+            case .point(let p):
+                guard let last = day.points.last, p.t <= last.t else { day.points.append(p); return }
+                // late, or the same second again: in its place, and the first of a second stays
+                var a = 0, b = day.points.count
+                while a < b { let m = (a + b) / 2; if day.points[m].t < p.t { a = m + 1 } else { b = m } }
+                if day.points[a].t != p.t { day.points.insert(p, at: a) }
+            }
+        }
     }
 }

@@ -193,19 +193,21 @@ final class RecordingStressTests: XCTestCase {
         XCTAssertEqual(stop, 3600)
     }
 
-    /// No reading at all: the watch is fed only by readings, so nothing stops and nothing warns. After a long hole the first
-    /// reading near the same place stops the day at once, with no two-minute notice.
-    func testTodayAHoleStopsAtOnceWithNoNotice() {
+    /// No reading at all: the watch is fed only by readings, so nothing stops and nothing warns. The first reading after a long
+    /// hole does not stop the day, near the same place too (it did, until 28.12.2026): two minutes of the hole count.
+    func testAHoleDoesNotStopTheDay() {
         var w = DayRec.IdleWatch()
         XCTAssertEqual(w.feed(0, 0, 0), .fine)
-        XCTAssertEqual(w.feed(61 * min, 5, 5), .stop(outside: false), "61 minutes with no reading, and no warning first")
+        XCTAssertEqual(w.feed(61 * min, 5, 5), .fine)
+        for m in Int64(62)...118 { XCTAssertEqual(w.feed(m * min, 5, 5), m < 117 ? .fine : .warn(leftMs: (119 - m) * min)) }
+        XCTAssertEqual(w.feed(119 * min, 5, 5), .stop(outside: false), "an hour with readings: 58 minutes after the hole")
     }
 
-    /// FINDING: the first reading the system gives can be an old one it kept. Its time starts the clock.
-    func testTodayAnOldFirstReadingStopsTheDayAtOnce() {
+    /// An old first reading (the recorder does not write one in its first minute) does not stop the day either.
+    func testAnOldFirstReadingDoesNotStopTheDay() {
         var w = DayRec.IdleWatch()
         XCTAssertEqual(w.feed(start - 61 * min, 0, 0), .fine)
-        XCTAssertEqual(w.feed(start, 3, 3), .stop(outside: false))
+        XCTAssertEqual(w.feed(start, 3, 3), .fine)
     }
 
     /// One wild reading far away starts the hour again.
@@ -213,7 +215,8 @@ final class RecordingStressTests: XCTestCase {
         var w = DayRec.IdleWatch()
         for m in 0..<59 { _ = w.feed(Int64(m) * min, 0, 0) }
         XCTAssertEqual(w.feed(59 * min, 500, 0), .fine)
-        XCTAssertEqual(w.feed(60 * min, 0, 0), .fine)
+        for m in Int64(60)..<118 { XCTAssertEqual(w.feed(m * min, 0, 0), .fine) }
+        for m in Int64(118)..<120 { _ = w.feed(m * min, 0, 0) }
         XCTAssertEqual(w.feed(120 * min, 0, 0), .stop(outside: false))
     }
 
