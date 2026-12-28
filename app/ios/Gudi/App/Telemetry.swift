@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import StoreKit
+import Network
 import GudiDomain
 
 /// Usage measurement (decision 32, docs/GROWTH.md, the architect's review of 21.10.2026), the iPhone side of what
@@ -14,8 +15,10 @@ import GudiDomain
 ///   `store` (the App Store).
 /// - Nothing is sent from the simulator, from the screenshot runs or from tests.
 /// - The switch (settings) is kept on the phone; off means nothing is queued or sent, not even the change itself.
-/// - Small and polite: a queue of at most 100 events in memory, sent every 30 s and when the app goes to the
-///   background, a 10 s timeout, and one try per batch (a failed batch is dropped, never retried in a loop).
+/// - Small and polite: sent every 30 s, when the app comes to the front or goes to the background and when the network
+///   is back, with a 10 s timeout. An event waits in a file until the server took it (`EventQueue`: 500 events, 256 KB,
+///   a week; out of the backup), and after a failure each wait is longer than the one before. Off deletes the file.
+///   On a phone set to Europe the queue is only in memory: an event carries the id, which is not stored there.
 /// - Crash reports (Sentry, project gudi-ios) are `CrashReporting.swift`, behind the same switch.
 @MainActor
 final class Telemetry {
@@ -25,7 +28,12 @@ final class Telemetry {
     private static let key = "phc_njMEqbLpeiRxvqRxpop9m8pP4xwb6PHnqjuvaTxu9Ch3"
     private static let endpoint = URL(string: "https://eu.i.posthog.com/batch/")!
 
-    private var queue: [[String: Any]] = []
+    private lazy var queue = EventQueue(file: Self.europe ? Self.noFile() : Self.file(), now: Self.now)
+    private var sending = false
+    private var failures = 0
+    /// Not before this, after a failure.
+    private var again = Date.distantPast
+    private var monitor: NWPathMonitor?
     private var common: [String: Any] = [:]
     private var timer: Timer?
     private let session: URLSession = {
@@ -138,11 +146,59 @@ final class Telemetry {
 
     private var on: Bool { !Self.silent && Self.enabled }
 
+    private static var now: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
+    /// Its own folder, so the whole of it stays out of the backup (writing the file anew would lose the mark).
+    private static func file() -> URL? {
+        guard var dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .appendingPathComponent("telemetry", isDirectory: true) else { return nil }
+        guard (try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)) != nil else { return nil }
+        var v = URLResourceValues()
+        v.isExcludedFromBackup = true
+        guard (try? dir.setResourceValues(v)) != nil else { return nil }
+        return dir.appendingPathComponent("events")
+    }
+
+    /// A phone that was moved to Europe leaves nothing from before.
+    private static func noFile() -> URL? {
+        if let f = file() { try? FileManager.default.removeItem(at: f) }
+        return nil
+    }
+
+    /// Once, when the app first comes to the front: what waited from the last time is sent, now and whenever the network is back.
+    func start() {
+        guard !Self.silent, monitor == nil else { return }
+        if !Self.enabled { queue.clear() }
+        let m = NWPathMonitor()
+        m.pathUpdateHandler = Self.pathHandler()
+        m.start(queue: DispatchQueue(label: "telemetry.network"))
+        monitor = m
+        keepTime()
+    }
+
+    // built outside the main actor: the system calls it on its own queue
+    private nonisolated static func pathHandler() -> @Sendable (NWPath) -> Void {
+        { p in if p.status == .satisfied { Task { @MainActor in Telemetry.shared.retry() } } }
+    }
+
+    /// The app is in front again, or the network is back: worth a try before the wait is over, though not more than every 10 s.
+    func retry() {
+        again = min(again, max(lastTry.addingTimeInterval(10), .now))
+        flush()
+    }
+    private var lastTry = Date.distantPast
+
+    private func keepTime() {
+        if timer == nil { timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true, block: Self.tick()) }
+    }
+
     /// The properties every event carries; called again when the language or the theme changes.
     func set(lang: String, langSource: String, theme: String) {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         common = ["platform": "ios", "app_version": v, "build": Self.build, "lang": lang, "lang_source": langSource,
-                  "theme": theme, "device_class": UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone"]
+                  "theme": theme, "device_class": UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone",
+                  // PostHog's own keys, which Android's library sends by itself (docs/ARCHITECTURE.md, follow-up 31)
+                  "$device_model": DayRecorder.model, "$os_version": UIDevice.current.systemVersion]
     }
 
     func event(_ name: String, _ props: [String: Any] = [:]) {
@@ -152,11 +208,11 @@ final class Telemetry {
         p["distinct_id"] = Self.id
         p["$process_person_profile"] = false
         p["$lib"] = "gudi-ios"
-        queue.append(["event": name, "properties": p, "timestamp": ISO8601DateFormatter().string(from: Date())])
-        if queue.count > 100 { queue.removeFirst(queue.count - 100) }
-        if timer == nil {
-            timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true, block: Self.tick())
-        }
+        let id = UUID().uuidString.lowercased(), at = Self.now
+        guard let json = try? JSONSerialization.data(withJSONObject: ["event": name, "properties": p, "uuid": id,
+                                                                      "timestamp": ISO8601DateFormatter().string(from: Date())]) else { return }
+        queue.add(.init(id: id, at: at, json: json), now: at)
+        keepTime()
     }
 
     nonisolated static func tick() -> @Sendable (Timer) -> Void {
@@ -169,19 +225,34 @@ final class Telemetry {
     func setEnabled(_ value: Bool) {
         Self.enabled = value
         CrashReporting.apply(enabled: value)
-        if value { event("settings_change", ["setting": "analytics", "on": true]) } else { queue.removeAll() }
+        if value { event("settings_change", ["setting": "analytics", "on": true]) } else { queue.clear() }
     }
 
     func flush() {
-        guard on, !queue.isEmpty else { return }
-        let batch = queue
-        queue.removeAll()
-        guard let body = try? JSONSerialization.data(withJSONObject: ["api_key": Self.key, "batch": batch]) else { return }
+        guard on, !sending, again <= .now else { return }
+        let batch = queue.next()
+        guard !batch.isEmpty else { return }
+        let body = EventQueue.body(key: Self.key, batch)
         var req = URLRequest(url: Self.endpoint)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = body
-        session.dataTask(with: req).resume()
+        sending = true
+        lastTry = .now
+        let request = req
+        Task {
+            let code = ((try? await session.data(for: request))?.1 as? HTTPURLResponse)?.statusCode ?? 0
+            sending = false
+            guard (200..<300).contains(code) else {
+                failures += 1
+                again = Date.now.addingTimeInterval(EventQueue.wait(failures: failures))
+                return
+            }
+            failures = 0
+            again = .distantPast
+            queue.sent(Set(batch.map(\.id)))
+            flush() // the rest, if there is more
+        }
     }
 }
 

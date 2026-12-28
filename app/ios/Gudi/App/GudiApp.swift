@@ -55,6 +55,8 @@ struct GudiApp: App {
                     Task { await PushCenter.shared.refresh() }
                     DayUploadCenter.shared.kick()
                     let cold = !opened
+                    if cold { Telemetry.shared.start(); model.dayRecorder?.launched() } else { Telemetry.shared.retry() }
+                    model.dayRecorder?.moved(front: true)
                     // a moment later, so the link or the reminder that opened the app has arrived (onOpenURL, the
                     // notification's delegate) and app_open carries it
                     Task { @MainActor in
@@ -64,7 +66,7 @@ struct GudiApp: App {
                     if cold { Telemetry.shared.resolveChannel(); Telemetry.shared.screen("home") }
                     opened = true
                 case .background:
-                    Telemetry.shared.flush(); model.dayRecorder?.flush()
+                    Telemetry.shared.flush(); model.dayRecorder?.flush(); model.dayRecorder?.moved(front: false)
                     // also on the way out (as Android): a day just finished, with a little background time
                     DayUploadCenter.shared.kick()
                 default: break

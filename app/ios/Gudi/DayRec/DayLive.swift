@@ -16,6 +16,13 @@ final class DayLive {
         maxMs = 0; metres = 0; prev = nil
         let state = DayLiveAttributes.ContentState(speedKmh: 0, maxKmh: 0, distanceKm: 0)
         activity = try? Activity.request(attributes: DayLiveAttributes(startedAt: since), content: .init(state: state, staleDate: nil))
+        endOld() // also here: at the app's launch the system's list can still be empty
+    }
+
+    /// Ends what an earlier run of the app left on the lock screen: the app was gone with no stop, and it looks as if it still records.
+    func endOld() {
+        let mine = activity?.id
+        for a in Activity<DayLiveAttributes>.activities where a.id != mine { Task { await a.end(nil, dismissalPolicy: .immediate) } }
     }
 
     func add(_ p: DayJournal.Point) {

@@ -15,6 +15,9 @@ final class RecordStart {
     /// The last card, still drawn while its sheet goes down.
     private(set) var shown: Disclosure.Card?
     private(set) var single = false
+    /// The card is for going on with a cut day, not for a new one.
+    @ObservationIgnored private var cut = false
+    @ObservationIgnored private weak var recorder: DayRecorder?
 
     private static var location: CLAuthorizationStatus { CLLocationManager().authorizationStatus }
     private static var locationAllowed: Bool { [.authorizedWhenInUse, .authorizedAlways].contains(location) }
@@ -23,8 +26,12 @@ final class RecordStart {
     static func launched() { store.launched(locationAllowed: locationAllowed) }
 
     /// The tap on "record".
-    func begin(_ rec: DayRecorder, oneDescent: Bool = false) {
+    func begin(_ rec: DayRecorder, oneDescent: Bool = false) { begin(rec, oneDescent: oneDescent, cut: false) }
+
+    private func begin(_ rec: DayRecorder, oneDescent: Bool, cut: Bool) {
         guard !rec.recording, card == nil else { return }
+        self.cut = cut
+        recorder = rec
         single = oneDescent
         // refused location has its own window, and no recording to speak of
         guard DayRecorder.canRecordInBackground, ![.denied, .restricted].contains(Self.location),
@@ -33,12 +40,12 @@ final class RecordStart {
         shown = c
     }
 
-    /// Going on with a day that was cut; when the phone must be asked for location again, that is a new recording.
+    /// Going on with a day that was cut; when the phone must be asked for location again, the card comes first, as at a start.
     func resume(_ rec: DayRecorder) {
         rec.resume()
         guard rec.state == .asking else { return }
         rec.cancelAsk()
-        begin(rec)
+        begin(rec, oneDescent: rec.runMode == "run", cut: true)
     }
 
     /// The updated app opened and nothing else is over the mountain.
@@ -63,13 +70,14 @@ final class RecordStart {
     /// Closed without a button (a swipe, a touch outside, the escape action, "not now"): nothing starts; it comes again at
     /// the next start.
     func close() {
-        guard card != nil else { return }
+        guard let c = card else { return }
         card = nil
         Self.store.answered()
+        if cut, c != .open { recorder?.offerAgain() }
     }
 
     private func go(_ rec: DayRecorder) {
-        rec.start(oneDescent: single)
+        if cut { rec.resume() } else { rec.start(oneDescent: single) }
         if rec.state == .asking { rec.ask() } // the card was here already: straight to the system's question
     }
 }

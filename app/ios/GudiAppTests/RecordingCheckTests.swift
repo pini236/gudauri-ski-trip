@@ -7,7 +7,7 @@ import GudiDomain
 
 /// The real recorder in the app, fed as the system feeds it (27.12.2026, docs/handoff/2026-12-27-ios-recording-check/REPORT.md):
 /// a kill and a reopen, trips to the background, and the stop by itself. A name with `Today` pins a finding of the report, not a
-/// wish: it changes with the fix.
+/// wish: it changes with the fix. The fixes of 28.12.2026 (docs/handoff/2026-12-27-ios-recording-cut/NOTES.md) are here too.
 final class RecordingCheckTests: XCTestCase {
     private var before: Set<Int64> = []
 
@@ -45,6 +45,73 @@ final class RecordingCheckTests: XCTestCase {
         return (e, try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url))))
     }
 
+    /// The app is gone with no stop and is opened again soon: the same day goes on with no question, three times on one date.
+    @MainActor func testARecentCutDayGoesOnByItself() async throws {
+        let kept = UserDefaults.standard.string(forKey: DayRecorder.autosKey)
+        UserDefaults.standard.removeObject(forKey: DayRecorder.autosKey)
+        defer { UserDefaults.standard.set(kept, forKey: DayRecorder.autosKey) }
+        var rec = try await begun(), n = 0
+        let start = try newest().0.start
+        for round in 0...3 {
+            for _ in 0..<5 {
+                n += 1
+                try await feed(rec, [place(Date(), dx: Double(n) * 5)])
+            }
+            rec.flush()
+            let again = DayRecorder()
+            XCTAssertTrue(again.isCut); XCTAssertTrue(again.deciding)
+            again.launched(allowed: true)
+            XCTAssertFalse(again.deciding)
+            // the date in Gudauri could change between two rounds: then the count begins again, and this says nothing
+            if round == 3 { XCTAssertTrue(again.isCut, "a fourth time the person is asked"); again.dismissInterrupted(); break }
+            guard case .recording(_, let points) = again.state else { return XCTFail("it did not go on: \(again.state)") }
+            XCTAssertEqual(points, n)
+            rec = again
+        }
+        let (e, day) = try newest()
+        XCTAssertEqual(e.start, start); XCTAssertEqual(day.points.count, n)
+        XCTAssertEqual(day.events.filter { $0.ev == .resume }.count, 4) // three times by itself, and the closing line of the sheet
+    }
+
+    /// Without the location permission it is offered, not started and not touched.
+    @MainActor func testACutDayIsOfferedWithoutThePermission() async throws {
+        let rec = try await begun()
+        try await feed(rec, [place(Date())])
+        rec.flush()
+        let bytes = try newest().0.bytes, again = DayRecorder()
+        again.launched(allowed: false)
+        XCTAssertTrue(again.isCut); XCTAssertFalse(again.deciding)
+        XCTAssertEqual(try newest().0.bytes, bytes)
+        again.dismissInterrupted()
+    }
+
+    /// What the next launch is told of the run before it: the permission went away and came back, and the system said that the app
+    /// is closing. It outlives a launch that goes on with the day, and is gone with the stop.
+    @MainActor func testTheMarkOfTheLastRun() async throws {
+        let rec = try await begun()
+        try await feed(rec, [place(Date())])
+        XCTAssertEqual(DayRecorder.kept()?.permLost, false); XCTAssertEqual(DayRecorder.kept()?.terminated, false)
+        // the simulator's own answer may be "not asked": first as on a phone that records
+        rec.permission(.init(.whenInUse, precise: true))
+        XCTAssertEqual(DayRecorder.kept()?.permLost, false)
+        rec.permission(.init(.denied, precise: true))
+        XCTAssertTrue(rec.noPermission); XCTAssertTrue(rec.recording)
+        rec.permission(.init(.whenInUse, precise: true))
+        XCTAssertFalse(rec.noPermission)
+        DayRecorder.terminating(rec)(Notification(name: UIApplication.willTerminateNotification))
+        let m = try XCTUnwrap(DayRecorder.kept())
+        XCTAssertTrue(m.permLost); XCTAssertTrue(m.terminated); XCTAssertEqual(m.start, try newest().0.start)
+
+        let again = DayRecorder(), autos = UserDefaults.standard.string(forKey: DayRecorder.autosKey)
+        UserDefaults.standard.removeObject(forKey: DayRecorder.autosKey)
+        defer { UserDefaults.standard.set(autos, forKey: DayRecorder.autosKey) }
+        again.launched(allowed: true)
+        XCTAssertTrue(again.recording)
+        XCTAssertEqual(DayRecorder.kept()?.permLost, true); XCTAssertEqual(DayRecorder.kept()?.terminated, false)
+        again.stop()
+        XCTAssertNil(DayRecorder.kept())
+    }
+
     /// The app is gone with no stop; the next launch offers the day, and closing it keeps every reading.
     @MainActor func testAKillAndAReopenThatClosesTheDay() async throws {
         let rec = try await begun(), t = Date()
@@ -63,13 +130,13 @@ final class RecordingCheckTests: XCTestCase {
 
     /// 500 trips to the background with readings between them: a flush each time, one file, nothing lost.
     @MainActor func testFiveHundredTripsToTheBackground() async throws {
-        let rec = try await begun(), t = Date().addingTimeInterval(-600) // in the past: a day whose last reading is after its stop is not closed
+        let rec = try await begun(), t = Date() // a millisecond apart: a day whose last reading is after its stop is not closed
         for i in 0..<500 {
-            rec.locationManager(CLLocationManager(), didUpdateLocations: [place(t + Double(i), dx: Double(i) * 5)])
+            rec.locationManager(CLLocationManager(), didUpdateLocations: [place(t + Double(i) / 1000, dx: Double(i) * 5)])
             await Task.yield()
             rec.flush()
         }
-        try await Task.sleep(for: .milliseconds(500))
+        try await Task.sleep(for: .milliseconds(700))
         rec.stop()
         let (_, day) = try newest()
         XCTAssertEqual(day.points.count, 500); XCTAssertEqual(day.dropped, 0); XCTAssertTrue(day.closed)
@@ -85,13 +152,65 @@ final class RecordingCheckTests: XCTestCase {
         XCTAssertEqual(try newest().1.events.last?.reason, "idle")
     }
 
-    /// FINDING: a first reading that the system kept from an hour ago is written, and stops the day at the second one.
-    @MainActor func testTodayAnOldFirstReadingStopsTheDay() async throws {
+    /// A first reading that the system kept from an hour ago is not written, and the day goes on.
+    @MainActor func testAnOldFirstReadingIsIgnored() async throws {
         let rec = try await begun()
         try await feed(rec, [place(Date().addingTimeInterval(-3700))])
-        XCTAssertTrue(rec.recording)
+        XCTAssertNil(rec.last)
         try await feed(rec, [place(Date())])
-        XCTAssertFalse(rec.recording, "stopped seconds after it began")
+        XCTAssertTrue(rec.recording)
+        rec.stop()
+        XCTAssertEqual(try newest().1.points.count, 1)
+    }
+
+    /// "Keep recording" on the notice really starts the hour again.
+    @MainActor func testKeepRecordingStartsTheHourAgain() async throws {
+        let rec = try await begun(), t = Date()
+        for m in 0...59 { try await feed(rec, [place(t + Double(m) * 60)]) }
+        XCTAssertNotNil(rec.idleWarnMin)
+        rec.keepRecording()
+        XCTAssertNil(rec.idleWarnMin)
+        for m in 60...117 { try await feed(rec, [place(t + Double(m) * 60)]) }
+        XCTAssertTrue(rec.recording); XCTAssertNil(rec.idleWarnMin)
+        try await feed(rec, [place(t + 118 * 60)])
+        XCTAssertNotNil(rec.idleWarnMin, "the notice again, before the end of the second hour")
+    }
+
+    /// "Go on" without the location permission: the cut day is not closed, no second one begins, and it is offered again.
+    @MainActor func testGoingOnWithoutThePermissionKeepsTheDay() async throws {
+        let status = CLLocationManager().authorizationStatus
+        try XCTSkipIf(status == .authorizedWhenInUse || status == .authorizedAlways, "this simulator already allows location")
+        let rec = try await begun()
+        try await feed(rec, [place(Date())]); rec.flush()
+        let count = try DayStore(dir: DayRecorder.folder).days().count
+        let again = DayRecorder()
+        XCTAssertTrue(again.isCut)
+        again.resume()
+        XCTAssertFalse(again.recording); XCTAssertFalse(again.isCut)
+        XCTAssertFalse(try newest().1.closed)
+        again.dismissState()
+        try await Task.sleep(for: .milliseconds(900))
+        XCTAssertTrue(again.isCut, "offered again")
+        // allowed: the same file goes on
+        again.resume()
+        DayRecorder.accuracyDone(again)(nil)
+        for _ in 0..<100 where !again.recording { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(again.recording)
+        again.stop()
+        XCTAssertEqual(try DayStore(dir: DayRecorder.folder).days().count, count)
+        XCTAssertEqual(try newest().1.events.map(\.ev), [.start, .resume, .stop])
+    }
+
+    /// The day being recorded, read by its new part only: the engine's numbers are those of the whole file.
+    @MainActor func testTheEngineReadsTheNewPart() async throws {
+        let rec = try await begun(), t = Date()
+        for part in 0..<3 {
+            for i in 0..<40 { let k = Double(part * 40 + i); rec.locationManager(CLLocationManager(), didUpdateLocations: [place(t + k, dx: k * 5)]) }
+            try await Task.sleep(for: .milliseconds(200)); rec.flush()
+            let (e, day) = try newest()
+            let read = await DayEngine.shared.journal(e)
+            XCTAssertEqual(read, day); XCTAssertEqual(day.points.count, (part + 1) * 40)
+        }
     }
 
     /// Readings with a poor accuracy are written; one that is not valid is not.

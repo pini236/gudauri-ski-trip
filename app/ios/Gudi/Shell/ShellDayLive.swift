@@ -38,7 +38,6 @@ struct ShellDayLiveLayer: View {
     /// "See the day": opens the day being recorded (its start, ms).
     var onSee: (Int64) -> Void = { _ in }
     var onFinish: () -> Void = {}
-    @State private var kept = false
     @State private var notifOff = false
 
     var body: some View {
@@ -49,8 +48,8 @@ struct ShellDayLiveLayer: View {
             Group {
                 switch ShellDayLive.sheet(feed: recorder.feed, now: now, nearLift: near) {
                 case .pause(let m):
-                    if let left = recorder.idleWarnMin, !kept {
-                        StopWarningOverBreak(notMovedMin: m, leftMin: left) { kept = true }
+                    if let left = recorder.idleWarnMin {
+                        StopWarningOverBreak(notMovedMin: m, leftMin: left) { recorder.keepRecording() }
                     } else {
                         VStack { Spacer(minLength: 0); BreakCard(minutes: m).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).padding(.horizontal, 8).padding(.bottom, 80) }
                     }
@@ -75,7 +74,6 @@ struct ShellDayLiveLayer: View {
             }
             .task { notifOff = await ReminderPermission.isOff() }
             .transition(.opacity)
-            .onChange(of: recorder.idleWarnMin == nil) { _, none in if none { kept = false } }
         }
     }
 
