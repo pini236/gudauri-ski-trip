@@ -1,7 +1,7 @@
 # R34 builder notes: iPhone recordings cut in the middle of a day (28.12.2026)
 
-Branch `claude/ios-recording-cut`. Not merged. **Not compiled as an app yet**: the cloud has no iOS SDK, so the app files were checked for syntax,
-and `Telemetry.swift` for types against stand-ins. The logic is tested on Linux (Swift 6.0.3). Not on a simulator or a device.
+Branch `claude/ios-recording-cut`. Not merged. On `877c10d` the app was built and its 27 app tests passed on a simulator (run 52237181124); the two commits after it
+(no `rebooted`; follow-up 31) passed on Linux only. Not on a device.
 **Why the four recordings were cut is still not proven.** The next version will tell more (item 1); nothing here claims to stop it.
 The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md` is what I asked, with what was decided.
 
@@ -61,7 +61,7 @@ Linux, debug), and every 30 s with the page closed. A longer interval late in th
 
 - Linux: `CutDayTests` (each limit of the rule from both sides, and the report), `LocationAccessTests` (the words, each change once), `EventQueueTests` (limits, a week, a broken file, off), `JournalTailTests`, and more in
   `IdleWatchTests` and `RecordingStressTests`. The `testToday...` tests of the old first reading and the hole changed with the fix.
-- Mac (`RecordingCheckTests`), never run yet: the old first reading, "Keep recording", going on without the permission, the engine reading the new part, a recent cut
+- Mac (`RecordingCheckTests`), passed on `877c10d`: the old first reading, "Keep recording", going on without the permission, the engine reading the new part, a recent cut
   day going on three times and asking the fourth, a cut day without the permission.
 - Still pinned as today: the stuck and weak GPS (`PROPOSALS.md` E), and the two tests of an old cut day.
 - `RecordingCheckUITests` (by hand only) taps "Go on" after a kill. With the permission given the day now goes on before that, so those lines will say the button was not found.
