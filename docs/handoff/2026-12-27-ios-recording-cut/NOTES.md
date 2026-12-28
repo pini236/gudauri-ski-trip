@@ -26,9 +26,9 @@ The architect's answer is follow-up 29 in `docs/ARCHITECTURE.md`; `PROPOSALS.md`
   that is sent was not checked against Apple's page. Dropping `rebooted` is one line.
 - "Go on" only for a day of today (`CutDay.today`) is written and tested but not connected: taking the button away waits for Pini.
 
-### What Sentry can and cannot say (read in version 9.35.0, the one we ship)
+### What Sentry can and cannot say (read in version 9.35.0, the one in `project.yml`)
 
-Its detection of an end with no crash was already on in 1.3.2, and does not need sessions. It counts only an app that was **in front**, and skips an update, a restart and a
+Its detection of an end with no crash is on by default and does not need sessions (that 1.3.2 carried this same version was not checked). It counts only an app that was **in front**, and skips an update, a restart and a
 close that iOS told the app about. So a cut in the pocket never shows there; `last_state` in `dayrec_cut` does. Memory reports by MetricKit need iOS 27 and a newer Xcode than ours.
 
 ### Item 6
