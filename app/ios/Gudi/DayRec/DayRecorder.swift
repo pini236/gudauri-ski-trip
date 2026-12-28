@@ -115,7 +115,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var madeAt: Int64 = 0
 
     static let autosKey = "dayrec.autos"
-    private static let markKey = "dayrec.mark", reportedKey = "dayrec.cut.reported"
+    static let markKey = "dayrec.mark"
+    private static let reportedKey = "dayrec.cut.reported"
 
     /// The person opened the app: called once, when it first comes to the front. A day cut a short while ago goes on with no question;
     /// any other is offered, as before. `allowed`: for the tests, where the location question cannot be answered.
@@ -138,8 +139,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         let id = "\(day.header.start) \(day.events.count)"
         guard UserDefaults.standard.string(forKey: Self.reportedKey) != id else { return }
         UserDefaults.standard.set(id, forKey: Self.reportedKey)
-        let mark = UserDefaults.standard.data(forKey: Self.markKey).flatMap { try? JSONDecoder().decode(DayRec.RunMark.self, from: $0) }
-        let r = DayRec.RunMark.cut(mark, start: day.header.start, last: day.points.last?.t, now: madeAt,
+        let r = DayRec.RunMark.cut(Self.kept(), start: day.header.start, last: day.points.last?.t, now: madeAt,
                                    crashed: CrashReporting.lastRunCrashed, version: Self.version)
         tell("dayrec_cut", r.props.mapValues { $0 as Any })
     }
@@ -179,6 +179,13 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(try? JSONEncoder().encode(m), forKey: Self.markKey)
     }
     @ObservationIgnored private var running: DayRec.RunMark?
+
+    static func kept() -> DayRec.RunMark? {
+        UserDefaults.standard.data(forKey: markKey).flatMap { try? JSONDecoder().decode(DayRec.RunMark.self, from: $0) }
+    }
+
+    /// The permission or the precision went down in this recording, the part before a cut too.
+    private func permLost(_ start: Int64) -> Bool { Self.kept().map { $0.start == start && $0.permLost } ?? false }
 
     private func unmark() {
         running = nil
@@ -312,15 +319,16 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         try? w.close(day.points.last?.t ?? day.header.start, reason: "crash_recovery")
         // the end of a cut day, as Android sends it: minutes and the reason, by the contract (docs/GROWTH.md)
         tell("dayrec_stop", ["minutes": DayRec.RecordRules.cutMinutes(start: day.header.start, last: day.points.last?.t),
-                             "reason": "crash_recovery"])
+                             "reason": "crash_recovery", "perm_lost": permLost(day.header.start)])
         goingOn = false
         unmark()
         state = .idle
     }
 
     private func run() {
+        let lost = permLost(header?.start ?? 0)
         running = nil
-        mark()
+        mark { $0.permLost = lost }
         known = access
         begun = Self.ms(Date()); idle.reset(); idleWarnMin = nil; noPermission = false
         readings()
@@ -353,7 +361,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         try? writer?.close(Self.ms(Date()), reason: reason)
         if writer != nil {
             // minutes and the reason, by the contract (docs/GROWTH.md): never a position, a run or a speed
-            tell("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason])
+            tell("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason,
+                                 "perm_lost": running?.permLost ?? false])
         }
         writer = nil; known = nil; last = nil; liveSpeed = nil; prevFix = nil; noPermission = false; idleWarnMin = nil
         feed = .none; recent = []; header = nil
@@ -365,18 +374,23 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// Lines to the disk now (going to the background); the 30-second rule covers the rest.
     func flush() { try? writer?.sync(now: Self.ms(Date())) }
 
+    /// The system told of the permission while a day records.
+    func permission(_ now: DayRec.LocationAccess) {
+        let before = known
+        if DayRec.LocationAccess.change(&known, to: now) {
+            if let before, now.less(than: before) { mark { $0.permLost = true } }
+            Telemetry.shared.event("dayrec_perm", now.props.mapValues { $0 as Any })
+        }
+        // taken away in the middle: the day stays open; given back: the readings are asked for again
+        if noPermission, now.allowed { readings() }
+        noPermission = !now.allowed
+    }
+
     nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         let s = m.authorizationStatus
         Task { @MainActor in
             let allowed = s == .authorizedWhenInUse || s == .authorizedAlways
-            if recording {
-                let a = access
-                if DayRec.LocationAccess.change(&known, to: a) { Telemetry.shared.event("dayrec_perm", a.props.mapValues { $0 as Any }) }
-                // taken away in the middle: the day stays open; given back: the readings are asked for again
-                if noPermission, allowed { readings() }
-                noPermission = !allowed
-                return
-            }
+            if recording { permission(access); return }
             // allowed in Settings after "go on" met a refusal
             if goingOn, state == .denied, allowed { precise(); return }
             guard pendingStart else { return }

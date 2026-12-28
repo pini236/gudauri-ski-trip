@@ -69,6 +69,8 @@ extension DayRec {
         public var front: Bool
         /// The system told the app that it is closing.
         public var terminated = false
+        /// The location permission or its precision went down at any time in this recording, also when it came back.
+        public var permLost = false
         /// The app's version and build.
         public var version: String
 
@@ -82,14 +84,15 @@ extension DayRec {
             return CutReport(gapMin: CutDay.gapMin(start: start, last: last, now: now),
                              lastState: m.map { $0.front ? "foreground" : "background" } ?? "unknown",
                              crashed: crashed, terminated: m?.terminated ?? false,
-                             updated: m.map { $0.version != version } ?? false)
+                             updated: m.map { $0.version != version } ?? false, permLost: m?.permLost ?? false)
         }
     }
 
     public struct CutReport: Equatable, Sendable {
-        public var gapMin: Int, lastState: String, crashed: Bool, terminated: Bool, updated: Bool
+        public var gapMin: Int, lastState: String, crashed: Bool, terminated: Bool, updated: Bool, permLost: Bool
         public var props: [String: any Sendable] {
-            ["gap_min": gapMin, "last_state": lastState, "crashed": crashed, "terminated": terminated, "updated": updated]
+            ["gap_min": gapMin, "last_state": lastState, "crashed": crashed, "terminated": terminated, "updated": updated,
+             "perm_lost": permLost]
         }
     }
 }

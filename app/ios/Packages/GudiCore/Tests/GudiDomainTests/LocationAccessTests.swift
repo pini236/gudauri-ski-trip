@@ -23,6 +23,18 @@ final class LocationAccessTests: XCTestCase {
         XCTAssertEqual(known, A(.whenInUse, precise: false))
     }
 
+    /// `perm_lost`: only a change down.
+    func testLessThanBefore() {
+        let full = A(.whenInUse, precise: true)
+        for a in [A(.denied, precise: true), A(.restricted, precise: true), A(.notDetermined, precise: true), A(.whenInUse, precise: false)] {
+            XCTAssertTrue(a.less(than: full), "\(a)"); XCTAssertFalse(full.less(than: a), "\(a)")
+        }
+        XCTAssertFalse(full.less(than: full))
+        XCTAssertTrue(full.less(than: A(.always, precise: true))); XCTAssertFalse(A(.always, precise: true).less(than: full))
+        XCTAssertFalse(A(.denied, precise: true).less(than: A(.restricted, precise: true)))
+        XCTAssertEqual(A.Auth.allCases.filter { A($0, precise: true).allowed }, [.always, .whenInUse])
+    }
+
     func testNothingOutsideARecording() {
         var known: A?
         XCTAssertFalse(A.change(&known, to: A(.denied, precise: true))); XCTAssertNil(known)

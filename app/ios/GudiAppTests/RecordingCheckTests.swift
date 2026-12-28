@@ -85,6 +85,33 @@ final class RecordingCheckTests: XCTestCase {
         again.dismissInterrupted()
     }
 
+    /// What the next launch is told of the run before it: the permission went away and came back, and the system said that the app
+    /// is closing. It outlives a launch that goes on with the day, and is gone with the stop.
+    @MainActor func testTheMarkOfTheLastRun() async throws {
+        let rec = try await begun()
+        try await feed(rec, [place(Date())])
+        XCTAssertEqual(DayRecorder.kept()?.permLost, false); XCTAssertEqual(DayRecorder.kept()?.terminated, false)
+        // the simulator's own answer may be "not asked": first as on a phone that records
+        rec.permission(.init(.whenInUse, precise: true))
+        XCTAssertEqual(DayRecorder.kept()?.permLost, false)
+        rec.permission(.init(.denied, precise: true))
+        XCTAssertTrue(rec.noPermission); XCTAssertTrue(rec.recording)
+        rec.permission(.init(.whenInUse, precise: true))
+        XCTAssertFalse(rec.noPermission)
+        DayRecorder.terminating(rec)(Notification(name: UIApplication.willTerminateNotification))
+        let m = try XCTUnwrap(DayRecorder.kept())
+        XCTAssertTrue(m.permLost); XCTAssertTrue(m.terminated); XCTAssertEqual(m.start, try newest().0.start)
+
+        let again = DayRecorder(), autos = UserDefaults.standard.string(forKey: DayRecorder.autosKey)
+        UserDefaults.standard.removeObject(forKey: DayRecorder.autosKey)
+        defer { UserDefaults.standard.set(autos, forKey: DayRecorder.autosKey) }
+        again.launched(allowed: true)
+        XCTAssertTrue(again.recording)
+        XCTAssertEqual(DayRecorder.kept()?.permLost, true); XCTAssertEqual(DayRecorder.kept()?.terminated, false)
+        again.stop()
+        XCTAssertNil(DayRecorder.kept())
+    }
+
     /// The app is gone with no stop; the next launch offers the day, and closing it keeps every reading.
     @MainActor func testAKillAndAReopenThatClosesTheDay() async throws {
         let rec = try await begun(), t = Date()
