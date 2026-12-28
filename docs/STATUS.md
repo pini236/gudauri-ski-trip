@@ -377,6 +377,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 28.12.2026: **Architect: iPhone cut recordings (R34, `docs/ARCHITECTURE.md`, follow-up 29): exit reasons via Sentry (watchdog tracking, MetricKit), PostHog rows `dayrec_cut`, `dayrec_resume`, `dayrec_stop crash_recovery`; auto-continue only at a foreground launch, same Gudauri date, last reading at most 60 min old and inside, full-accuracy permission;**
+  file event queue go (500 events, 256 KB, 7 days, no backup, deleted when analytics is off), no policy or label change; the three small fixes go. No code changed.
 - 28.12.2026: **R34 builder OPENED (Opus 5.6, high, `session_017QrNw88bTLP9hp55SRCz35`, branch `claude/ios-recording-cut` from `main`, 05:42Z): fixes 2, 4, 5 first (they need neither the architect nor the canvas), events and the permission message wait, the Mac run only on its ask. Nothing uploaded.**
 - 28.12.2026: **Pini (direct, my session): `כן, תפתח סשן בנייה על Opus 5.6 לתיקון ההקלטות באייפון`, per the brief and the report's order, no rerun of the test series, no TestFlight or store without his word (DECISIONS 26 item 40). Lane row R34 updated, builder and the architect message follow.**
 - 28.12.2026: **I read the iPhone recording checks report and diff (DECISIONS 26 item 39): tests only, no app code, the cause of the four cuts still not proven; the builder brief now starts at step 2 and follows the report's fix order. No builder opened (needs Pini's word here), nothing uploaded.**
