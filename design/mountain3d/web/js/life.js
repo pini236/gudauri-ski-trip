@@ -4,7 +4,7 @@ const LIFE = { N: 256, wall: 0, ride: 0 };
 const PATHG = `uniform sampler2D uPath; vec4 path(float row,float s){ float u=clamp(s,0.,1.)*255.,i=min(floor(u),254.); return mix(texelFetch(uPath,ivec2(int(i),int(row)),0),texelFetch(uPath,ivec2(int(i)+1,int(row)),0),u-i); }
 vec2 pathDir(float row,float s){ vec2 d=path(row,min(s+.004,1.)).xy-path(row,max(s-.004,0.)).xy; return d/max(length(d),1e-3); }
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }`;
-const PROJ = `uniform mat4 uVP; vec4 proj(vec3 w,float pull){ vec3 d=w-uEye; d.z-=bend(d.xy); vec4 c=uVP*vec4(d,1.); c.z-=pull*c.w*2e-6*max(c.w,1.); return c; }`;
+const PROJ = `uniform mat4 uVP; vec4 proj(vec3 w,float pull){ vec3 d=w-uEye; d.z-=bend(d.xy); vec4 c=uVP*vec4(d,1.); c.z-=300.*pull*max(1.,c.w/5000.)/max(c.w,1.); return c; }`;
 LIFE.init = async function (files) {
   const gl = GLX.gl, S = LIFE.S = JSON.parse(await files['scene.json'].text()), N = LIFE.N; const rows = []; LIFE.rowsOf = [];
   const re = (p, z) => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const L = s[s.length - 1], o = new Float32Array(N * 4); let k = 0; for (let i = 0; i < N; i++) { const t = L * i / (N - 1); while (k < p.length - 2 && s[k + 1] < t) k++; const f = Math.min(1, (t - s[k]) / Math.max(1e-6, s[k + 1] - s[k])); o[i * 4] = p[k][0] + (p[k + 1][0] - p[k][0]) * f; o[i * 4 + 1] = p[k][1] + (p[k + 1][1] - p[k][1]) * f; o[i * 4 + 2] = z ? p[k][2] + (p[k + 1][2] - p[k][2]) * f : 0; o[i * 4 + 3] = L; } o.L = L; return o; };
@@ -13,43 +13,9 @@ LIFE.init = async function (files) {
   S.lifts.forEach((l, i) => { l.row = add(l.p, true, { lift: i }); }); const roads = S.road.map(p => { const k = add(p, false, { road: 1 }); return [k, rows[k].L]; });
   const all = new Float32Array(N * 4 * rows.length); rows.forEach((r, i) => all.set(r, i * N * 4)); LIFE.rows = rows; LIFE.path = GLX.tex(N, rows.length, { i: gl.RGBA32F, f: gl.RGBA, t: gl.FLOAT, mag: gl.NEAREST, min: gl.NEAREST }, all);
   let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  LIFE.tracks(S); LIFE.buildings(S, rnd); LIFE.lifts(S); LIFE.people(S, runRows, rnd); LIFE.lights(S, runRows, roads, rnd); LIFE.ribbons(S, runRows);
+  LIFE.tracks(S); VIL.build(S); LIFE.lifts(S); LIFE.people(S, runRows, rnd); LIFE.lights(S, runRows, roads, rnd); LIFE.ribbons(S, runRows);
 };
 LIFE.vao = function (attrs) { const gl = GLX.gl, v = gl.createVertexArray(); gl.bindVertexArray(v); attrs.forEach(([loc, n, data, div]) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); }); gl.bindVertexArray(null); return v; };
-// ---- buildings ------------------------------------------------------------
-LIFE.buildings = function (S, rnd) {
-  const gl = GLX.gl, P = [], Nn = [], UV = [], C = [], hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.substr(i, 2), 16) / 255, 2.2));
-  const wood = ['#6b4630', '#7a5236', '#59402f', '#8a6a4c', '#9a8468', '#b7a78c', '#d8ccb4', '#e6ddca', '#77706a', '#a39a8e'], push = (a, b, c, d, n, uv, col, k) => { const q = [a, b, c, a, c, d], u = uv ? [uv[0], uv[1], uv[2], uv[0], uv[2], uv[3]] : null; q.forEach((v, i) => { P.push(v[0], v[1], v[2]); Nn.push(n[0], n[1], n[2], k); UV.push(u ? u[i][0] : 0, u ? u[i][1] : 0, u ? u[i][2] : 0); C.push(col[0], col[1], col[2]); }); };
-  const nrm = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1; return n.map(x => x / l); };
-  LIFE.bpos = [];
-  for (const [poly, zmin, zmean, h, rh, st] of S.b) {
-    let p = poly.slice(); let A = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A < 0) p.reverse(); A = Math.abs(A) / 2; const n = p.length; if (n < 3) continue;
-    const sty = S.st[st], wall = sty ? hex(sty[0]) : hex(wood[Math.floor(rnd() * wood.length)]), up = sty ? hex(sty[1]) : wall.map(v => v * (.6 + .3 * rnd())), seed = Math.floor(rnd() * 997) + 1, z0 = zmin - 3, top = zmean + h; let per = 0;
-    for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .4) continue; const nn = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0], split = h > 9 ? top - 6.2 : top - h * .45; per += L;
-      push([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], split], [a[0], a[1], split], nn, [[0, z0 - zmean, seed], [L, z0 - zmean, seed], [L, split - zmean, seed], [0, split - zmean, seed]], wall, 0);
-      push([a[0], a[1], split], [b[0], b[1], split], [b[0], b[1], top], [a[0], a[1], top], nn, [[0, split - zmean, seed], [L, split - zmean, seed], [L, top - zmean, seed], [0, top - zmean, seed]], up, 0); }
-    // roof: overhanging eave, then a snowy hip that follows the plan
-    const off = d => p.map((b, i) => { const a = p[(i - 1 + n) % n], c = p[(i + 1) % n], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, n1 = [(b[1] - a[1]) / l1, -(b[0] - a[0]) / l1], n2 = [(c[1] - b[1]) / l2, -(c[0] - b[0]) / l2]; let m = [n1[0] + n2[0], n1[1] + n2[1]]; const l = Math.hypot(m[0], m[1]) || 1; m = [m[0] / l, m[1] / l]; const k = Math.max(.45, m[0] * n1[0] + m[1] * n1[1]); return [b[0] + m[0] * d / k, b[1] + m[1] * d / k]; });
-    const w = 2 * A / Math.max(per, 1), o = off(rh ? .9 : .3), ins = off(-(rh ? Math.min(w * .46, 7) : .2)), r = rh || .4, snow = [.88, .9, .93], ev = [.10, .075, .06], es = .9;
-    for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = o[i], b = o[j], c = ins[j], d = ins[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nn = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0];
-      push([a[0], a[1], top - .35], [b[0], b[1], top - .35], [b[0], b[1], top + .05], [a[0], a[1], top + .05], nn, null, ev, 1); push([a[0], a[1], top + .05], [b[0], b[1], top + .05], [b[0], b[1], top + es * .55], [a[0], a[1], top + es * .55], nn, null, snow, 1);
-      const A3 = [a[0], a[1], top + es * .55], B3 = [b[0], b[1], top + es * .55], C3 = [c[0], c[1], top + r + .5], D3 = [d[0], d[1], top + r + .5]; push(A3, B3, C3, D3, nrm(A3, B3, C3), null, snow, 1); }
-    const idx = LIFE.ear(ins); for (let i = 0; i < idx.length; i += 3) { const q = idx.slice(i, i + 3).map(k => [ins[k][0], ins[k][1], top + r + .5]); q.forEach(v => { P.push(v[0], v[1], v[2]); Nn.push(0, 0, 1, 1); UV.push(0, 0, 0); C.push(snow[0], snow[1], snow[2]); }); }
-  }
-  LIFE.bN = P.length / 3; LIFE.bV = LIFE.vao([[0, 3, new Float32Array(P)], [1, 4, new Float32Array(Nn)], [2, 3, new Float32Array(UV)], [3, 3, new Float32Array(C)]]);
-  LIFE.pB = GLX.program(GH + PROJ + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec3 aU; layout(location=3) in vec3 aC; out vec3 vW,vU,vC; out vec4 vN; void main(){ vW=aP; vN=aN; vU=aU; vC=aC; gl_Position=proj(aP,4.); }`,
-    GH + GLIGHT + `in vec3 vW,vU,vC; in vec4 vN; layout(location=0) out vec4 oC; uniform sampler2D uSc,uSm,uRad,uNo; uniform float uLampOn,uWall;
-    float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-    float bx(float x,float a,float b,float w){ return clamp((x-a)/w+.5,0.,1.)*clamp((b-x)/w+.5,0.,1.); }
-    void main(){ vec3 N=normalize(vN.xyz); vec3 al=vC,em=vec3(0.); float gl=0.,far0=0.;
-      if(vN.w<.5){ vec2 g=vU.xy/vec2(3.3,3.05),fw=max(fwidth(g),vec2(1e-3)),id=floor(g),f=g-id; float far=smoothstep(.55,1.3,max(fw.x,fw.y)); far0=far; float win=bx(f.x,.20,.80,fw.x)*bx(f.y,.22,.80,fw.y); float rail=bx(f.y,.0,.20,fw.y); float bal=step(.35,hs(vec2(floor(g.x/2.),vU.z)));
-        win=mix(win,.35,far); rail=mix(rail,.2,far)*bal; al=mix(al,al*.55,rail*.8); al=mix(al,vec3(.030,.042,.058),win); gl=win; float r=hs(id+vU.z*vec2(1.7,3.1)); float on=step(1.-.42*uLampOn,r)*step(.0,g.y); float av=.42*uLampOn; vec3 tint=mix(vec3(1.,.56,.22),vec3(1.,.74,.44),hs(id.yx+vU.z)); em=tint*mix(win*on,.33*av,far)*(.55+.9*hs(id+3.+vU.z)); al*=.75+.25*smoothstep(-1.,4.,vU.y); }
-      else { al*=.96+.08*texture(uNo,vW.xy/13.).b; }
-      vec2 q=vW.xy+N.xy*8.; float L=vN.w<.5?lit(textureLod(uSc,uvc(q),0.)):lit(textureLod(uSm,uvm(vW.xy),0.)),nl=max(dot(N,uL),0.); vec3 key=keyCol(vW.z); vec3 E=key*L*nl; vec3 B=textureLod(uRad,uvm(vW.xy+N.xy*160.),0.).rgb; vec3 A=skyE(N)*(vN.w<.5?.62:.92)+B*(.5-.5*N.z)*.9;
-      vec3 c=al*(E+A)/3.14159; vec3 V=normalize(uEye-vW); if(gl>0.){ vec3 R=reflect(-V,N); c+=gl*.10*skyE(vec3(R.xy,max(R.z,.1)))/3.14; }
-      c=c*uExp+em*mix(1.7,1.05,far0)*uLampOn; float d=length(uEye-vW); oC=vec4(air(c,uEye,vW,d),d*.001); }`, 'buildings');
-};
-LIFE.ear = function (p) { const n = p.length, V = []; let A = 0; for (let i = 0; i < n; i++) { V.push(i); const a = p[i], b = p[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; } if (Math.abs(A) < 1) return []; if (A < 0) V.reverse(); const o = [], cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); let g = 0; while (V.length > 3 && g++ < 400) { let cut = false; for (let i = 0; i < V.length; i++) { const a = V[(i - 1 + V.length) % V.length], b = V[i], c = V[(i + 1) % V.length]; if (cr(p[a], p[b], p[c]) <= 0) continue; let ok = true; for (const k of V) if (k !== a && k !== b && k !== c && cr(p[a], p[b], p[k]) >= 0 && cr(p[b], p[c], p[k]) >= 0 && cr(p[c], p[a], p[k]) >= 0) { ok = false; break; } if (ok) { o.push(a, b, c); V.splice(i, 1); cut = true; break; } } if (!cut) break; } if (V.length === 3) o.push(V[0], V[1], V[2]); return o; };
 // ---- lifts ----------------------------------------------------------------
 LIFE.lifts = function (S) {
   const gl = GLX.gl, T = [], Sg = [], Ca = [];
@@ -65,7 +31,7 @@ LIFE.lifts = function (S) {
       if(uPass<.5){ float r=.62*aD.z,rr=max(r,.55*m); a=min(1.,r/rr*1.15); w=b+side*aQ.x*rr+vec3(0,0,aQ.y*(aT.w+1.)-1.); }
       else if(uPass<1.5){ float r=.42*aD.z,rr=max(r,.5*m); a=min(1.,r/rr*1.1); vec3 ac=vec3(-aD.y,aD.x,0.)*3.9*aD.z; w=b+vec3(0,0,aT.w)+ac*aQ.x+vec3(0,0,(aQ.y-.5)*2.*rr); }
       else { vec2 s=-uL.xy/max(uL.z,.06); float len=min(length(s)*aT.w,260.); vec2 dir=normalize(s); float r=.7*aD.z,rr=max(r,.55*m); vec2 p=b.xy+dir*len*aQ.y+vec2(-dir.y,dir.x)*aQ.x*rr; w=vec3(p,H(p)+.3); a=min(1.,r/rr)*.85*L*(1.-.75*aQ.y); }
-      vec3 E=uPass>1.5?skyE(vec3(0,0,1))*.95:keyCol(b.z)*L*.55+skyE(N)*.7; if(uPass>1.5) al=vec3(.86,.89,.93); vC=vec4(al*E/3.14159*uExp,a); vW=w; gl_Position=proj(w,uPass>1.5?9.:5.); }`,
+      vec3 E=uPass>1.5?skyE(vec3(0,0,1))*.95:keyCol(b.z)*L*.55+skyE(N)*.7; if(uPass>1.5) al=vec3(.86,.89,.93); vC=vec4(al*E/3.14159*uExp,a); vW=w; gl_Position=proj(w,uPass>1.5?14.:4.); }`,
     GH + GLIGHT + `in vec3 vW; in vec4 vC; layout(location=0) out vec4 oC; void main(){ float d=length(uEye-vW); oC=vec4(air(vC.rgb,uEye,vW,d),vC.a); }`, 'towers');
   LIFE.pS = GLX.program(GH + GLIGHT + PATHG + PROJ + `layout(location=0) in vec2 aQ; layout(location=1) in vec4 aS; uniform float uFoc; uniform vec2 uRes; out vec3 vW; out vec4 vC;
     vec3 pt(float i){ vec4 p=texelFetch(uPath,ivec2(int(i),int(aS.x)),0); vec2 d=pathDir(aS.x,i/255.); return vec3(p.xy+vec2(-d.y,d.x)*aS.z,p.z); }
@@ -77,7 +43,7 @@ LIFE.lifts = function (S) {
   const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Ca), gl.STATIC_DRAW); [2, 3].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(l, 1); }); gl.bindVertexArray(null); LIFE.vC = v; LIFE.nC = Ca.length / 8;
   LIFE.pC = GLX.program(GH + GLIGHT + PATHG + PROJ + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; uniform float uRide,uFoc; uniform sampler2D uSc; out vec3 vW,vC,vQ; out float vA;
     void main(){ float s=fract(aA.y+sign(aA.z)*uRide*aB.x/aB.y); vec4 p=path(aA.x,s); vec2 d=pathDir(aA.x,s); vec3 c=vec3(p.xy+vec2(-d.y,d.x)*aA.z,p.z); float g=aA.w; float m=length(c-uEye)/uFoc; vec3 hs=g>.5?vec3(1.05,1.15,1.2):vec3(.55,1.25,.75); float k=max(1.,.85*m/(hs.x+hs.y)*2.); vA=min(1.,1.35/(k*k)); hs*=k; c.z-=(g>.5?3.6:3.0); vec3 o=aP*hs*(aP.z>0.&&g>.5?vec3(.86,.86,1.):vec3(1.)); vec3 w=c+vec3(d*o.x+vec2(-d.y,d.x)*o.y,o.z); vec3 N=vec3(d*aN.x+vec2(-d.y,d.x)*aN.y,aN.z);
-      float L=lit(textureLod(uSc,uvc(c.xy),0.)); vec3 al=g>.5?vec3(.70,.13,.025):vec3(.085,.095,.115); vC=al*(keyCol(c.z)*L*max(dot(N,uL),0.)+skyE(N)*.9)/3.14159*uExp; vQ=vec3(aP.z,g,abs(aN.z)); vW=w; gl_Position=proj(w,5.); }`,
+      float L=lit(textureLod(uSc,uvc(c.xy),0.)); vec3 al=g>.5?vec3(.70,.13,.025):vec3(.085,.095,.115); vC=al*(keyCol(c.z)*L*max(dot(N,uL),0.)+skyE(N)*.9)/3.14159*uExp; vQ=vec3(aP.z,g,abs(aN.z)); vW=w; gl_Position=proj(w,3.); }`,
     GH + GLIGHT + `in vec3 vW,vC,vQ; in float vA; layout(location=0) out vec4 oC; void main(){ vec3 c=vC; if(vQ.y>.5&&vQ.z<.5){ float g=smoothstep(-.12,.0,vQ.x)*(1.-smoothstep(.62,.75,vQ.x)); c=mix(c,vec3(.03,.04,.055)*uExp*skyE(vec3(0,0,1)),g*.85); } float d=length(uEye-vW); oC=vec4(air(c,uEye,vW,d),vA); }`, 'carriers');
 };
 // ---- skiers ---------------------------------------------------------------
@@ -90,7 +56,7 @@ LIFE.people = function (S, runRows, rnd) {
       vec3 b=vec3(p,H(p)); float d=length(b-uEye),m=d/uFoc,on=step(aB.z,uDay); float L=lit(textureLod(uSc,uvc(p),0.)); vec3 toE=normalize(uEye-b),side=normalize(cross(vec3(0,0,1),toE)); vec3 w; float a; vec3 c;
       if(uPass>.5){ vec2 s=-uL.xy/max(uL.z,.07); float len=clamp(length(s)*1.7,1.,26.),lm=max(len,1.6*m); vec2 dir=normalize(s+1e-5); float r=.38,rr=max(r,.65*m); vec2 q=p+dir*lm*aQ.y+vec2(-dir.y,dir.x)*aQ.x*rr; w=vec3(q,H(q)+.25); a=min(1.,r/rr*len/lm*1.5)*.8*L*(1.-.6*aQ.y); c=vec3(.84,.88,.93)*skyE(vec3(0,0,1))/3.14159; }
       else { float r=.42,rr=max(r,.62*m),hh=max(1.75,1.35*m); a=min(1.,(r*1.75)/(rr*hh)*1.9); w=b+side*aQ.x*rr+vec3(0,0,aQ.y*hh); float k=h1(aB.x); vec3 al=k<.45?vec3(.035,.04,.055):k<.6?vec3(.45,.05,.04):k<.72?vec3(.05,.16,.42):k<.84?vec3(.55,.34,.04):vec3(.06,.28,.22); c=al*(keyCol(b.z)*L*.6+skyE(vec3(toE.xy,.3))*.8)/3.14159; }
-      vC=vec4(c*uExp,a*on); vW=w; gl_Position=on>0.?proj(w,uPass>.5?9.:10.):vec4(2.,2.,2.,1.); }`,
+      vC=vec4(c*uExp,a*on); vW=w; gl_Position=on>0.?proj(w,uPass>.5?14.:14.):vec4(2.,2.,2.,1.); }`,
     GH + GLIGHT + `in vec3 vW; in vec4 vC; layout(location=0) out vec4 oC; void main(){ float d=length(uEye-vW); oC=vec4(air(vC.rgb,uEye,vW,d),vC.a); }`, 'skiers');
 };
 // ---- lights of the evening --------------------------------------------------
@@ -108,7 +74,7 @@ LIFE.lights = function (S, runRows, roads, rnd) {
         if(k<.5){ float g=smoothstep(uFront-25.,uFront+45.,w.z); float fl=.86+.14*sin(uWall*9.+aB.x*40.)*sin(uWall*5.3+aB.x*17.); I=uTorch*g*aB.z*fl*e*(1.+2.2*g*(1.-smoothstep(uFront+45.,uFront+300.,w.z))); vec4 rc=texelFetch(uRowC,ivec2(int(aA.x),0),0); if(uSel>-.5){ if(abs(rc.a*255.-uSel)<.5) c=mix(c,rc.rgb,.85),I*=1.5; else I*=.45; } }
         else if(k<3.5){ vec3 v=normalize(uEye-w); vec2 hd=d*sign(aA.z); float f=dot(hd,v.xy); I=uCar*(k<2.5||true? (f>0.?.35+1.6*pow(f,3.):.22):0.); c=f>0.?vec3(1.,.88,.70):vec3(1.,.10,.05); R=f>0.?17.:7.; }
         else { I=uGroom*1.15; c=vec3(1.,.93,.80); R=34.; } }
-      float dd=length(w-uEye),m=dd/uFoc; float px=clamp(R/m*2.,7.,220.); gl_PointSize=px; vC=c*I; vec3 T=airT(uEye.z,w.z,dd); vC*=T; vQ=vec4(px*m*.5,m,R,clamp((uEye.z-w.z)/dd+.18,.2,1.)); gl_Position=I>.004?proj(w,16.):vec4(2.,2.,2.,1.); }`,
+      float dd=length(w-uEye),m=dd/uFoc; float px=clamp(R/m*2.,7.,220.); gl_PointSize=px; vC=c*I; vec3 T=airT(uEye.z,w.z,dd); vC*=T; vQ=vec4(px*m*.5,m,R,clamp((uEye.z-w.z)/dd+.18,.2,1.)); gl_Position=I>.004?proj(w,22.):vec4(2.,2.,2.,1.); }`,
     `in vec3 vC; in vec4 vQ; layout(location=0) out vec4 oC; void main(){ vec2 q=(gl_PointCoord*2.-1.)*vQ.x; float r=length(q),rs=length(vec2(q.x,q.y/vQ.w)); float m=vQ.y; float r0=max(.55,.62*m); float core=exp(-r*r/(r0*r0))*3.4*min(1.,1.9/(m+.4)); float g=vQ.z/15.; float gl=.34/pow(1.+rs*rs/(9.*g*g),1.6)*(1.-smoothstep(.72,1.,r/vQ.x)); vec3 c=vC*(core+gl)+vec3(1.,.72,.38)*dot(vC,vec3(.33))*core*.30; oC=vec4(c,0.); }`, 'lights');
   const rc = new Uint8Array(4 * LIFE.rows.length), col = { green: [70, 235, 120], blue: [70, 150, 255], red: [255, 62, 48], black: [196, 150, 255] }; LIFE.rowsOf.forEach((t, i) => { const c = t.run >= 0 ? col[S.runs[t.run].c] : [255, 255, 255]; rc.set([...c, t.run >= 0 ? t.run : 255], i * 4); }); LIFE.rowC = GLX.tex(LIFE.rows.length, 1, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mag: gl.NEAREST, min: gl.NEAREST }, rc);
 };
@@ -116,15 +82,14 @@ LIFE.lights = function (S, runRows, roads, rnd) {
 LIFE.ribbons = function (S, runRows) {
   const A = []; runRows.forEach(([row, i, L]) => A.push(row, i, S.runs[i].w, L)); const gl = GLX.gl; LIFE.vR = gl.createVertexArray(); gl.bindVertexArray(LIFE.vR); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(A), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null); LIFE.nR = A.length / 4;
   LIFE.pR = GLX.program(GH + GLIGHT + PATHG + PROJ + `layout(location=1) in vec4 aR; uniform sampler2D uRowC,uSc; uniform float uSel,uFoc; out vec4 vC; out vec3 vS; out vec3 vW;
-    void main(){ float i=float(gl_VertexID>>1),sd=float(gl_VertexID&1)*2.-1.; float s=i/255.; vec2 d=pathDir(aR.x,s),p=path(aR.x,s).xy; float m=length(vec3(p,2600.)-uEye)/uFoc; float w=max(aR.z*1.25,2.6*m); p+=vec2(-d.y,d.x)*sd*w; vW=vec3(p,H(p)+1.); vec4 c=texelFetch(uRowC,ivec2(int(aR.x),0),0); float on=uSel<-.5?1.:abs(c.a*255.-uSel)<.5?1.7:.28; vC=vec4(c.rgb,on); vS=vec3(sd,s,aR.w); gl_Position=proj(vW,13.); }`,
+    void main(){ float i=float(gl_VertexID>>1),sd=float(gl_VertexID&1)*2.-1.; float s=i/255.; vec2 d=pathDir(aR.x,s),p=path(aR.x,s).xy; float m=length(vec3(p,2600.)-uEye)/uFoc; float w=max(aR.z*1.25,2.6*m); p+=vec2(-d.y,d.x)*sd*w; vW=vec3(p,H(p)+1.); vec4 c=texelFetch(uRowC,ivec2(int(aR.x),0),0); float on=uSel<-.5?1.:abs(c.a*255.-uSel)<.5?1.7:.28; vC=vec4(c.rgb,on); vS=vec3(sd,s,aR.w); gl_Position=proj(vW,20.); }`,
     GH + GLIGHT + `in vec4 vC; in vec3 vS,vW; uniform sampler2D uSc; uniform float uMap,uWall,uSel; layout(location=0) out vec4 oC; void main(){ float e=1.-smoothstep(.35,1.,abs(vS.x)); float core=1.-smoothstep(.0,.5,abs(vS.x)); float L=lit(textureLod(uSc,uvc(vW.xy),0.)); float pulse=0.; if(uSel>-.5&&vC.a>1.) { float x=fract(vS.y-uWall*.22); pulse=exp(-pow((x-.5)*14.,2.)); } vec3 c=pow(vC.rgb,vec3(1.6)); float a=uMap*vC.a*(e*.42+core*.3)*(.62+.38*L); c=c*(1.05+2.4*pulse*core); oC=vec4(c,clamp(a,0.,.92)); }`, 'runs');
 };
 LIFE.times = function (t, el) { // what is on at this minute
-  const ss = sstep; return { day: ss(560, 640, t) * (1 - ss(1010, 1052, t)), torch: ss(1069.5, 1071, t) * (1 - ss(1160, 1180, t)), front: 3420 - (t - 1070) / 13 * 1500, lamp: t > 720 ? ss(1036, 1072, t) : 1 - ss(488, 512, t), car: t > 720 ? ss(1040, 1066, t) : 1 - ss(490, 510, t), groom: t > 720 ? ss(1100, 1112, t) : 1 - ss(470, 486, t), ride: ss(570, 582, t) * (1 - ss(1020, 1030, t)) };
+  const ss = sstep; return { day: ss(560, 640, t) * (1 - ss(1010, 1052, t)), torch: ss(1069.5, 1071, t) * (1 - ss(1160, 1180, t)), front: 3420 - (t - 1070) / 13 * 1500, lamp: t > 720 ? ss(1036, 1072, t) : 1 - ss(488, 512, t), win: t > 720 ? .32 * ss(1036, 1105, t) - .22 * ss(1350, 1440, t) : .10 + .08 * ss(400, 450, t) - .18 * ss(490, 530, t), car: t > 720 ? ss(1040, 1066, t) : 1 - ss(490, 510, t), groom: t > 720 ? ss(1100, 1112, t) : 1 - ss(470, 486, t), ride: ss(570, 582, t) * (1 - ss(1020, 1030, t)) };
 };
 LIFE.step = function (dt, t) { LIFE.wall += dt; const k = LIFE.times(t).ride; LIFE.speed = (LIFE.speed === undefined ? k : LIFE.speed + (k - LIFE.speed) * Math.min(1, dt * .8)); LIFE.ride += dt * LIFE.speed; };
-LIFE.solid = function (U, cam, O) { const gl = GLX.gl, Q = LIFE.Q = LIFE.times(O.t, O.el), sc = DATA.tex.core.s; GLX.use(LIFE.pB); GLX.sets(U); GLX.sets({ uSc: sc, uSm: DATA.tex.mid.s, uRad: TER.radT, uNo: TER.noise, uLampOn: Q.lamp, uWall: LIFE.wall }); gl.bindVertexArray(LIFE.bV); gl.drawArrays(gl.TRIANGLES, 0, LIFE.bN);
-gl.bindVertexArray(null); };
+LIFE.solid = function (U, cam, O) { LIFE.Q = LIFE.times(O.t, O.el); VIL.draw(U, LIFE.Q); };
 LIFE.soft = function (U, cam, O) {
   const gl = GLX.gl, Q = LIFE.Q, sc = DATA.tex.core.s, X = { uSc: sc, uPath: LIFE.path, uFoc: cam.focal, uWall: LIFE.wall, uRowC: LIFE.rowC, uSel: APP.sel >= 0 ? APP.sel : -1 };
   gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);

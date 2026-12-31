@@ -20,7 +20,7 @@ GLX.program = function (vs, fs, name) {
   const gl = GLX.gl, p = gl.createProgram(), sh = [];
   [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); sh.push(s); });
   gl.linkProgram(p);
-  const o = { p, name, u: {}, sh, ready: false };
+  const o = { p, name, u: {}, sh, ready: false }; (GLX.all || (GLX.all = [])).push(o);
   return o;
 };
 // Linking is checked at first use, so that all programs compile side by side

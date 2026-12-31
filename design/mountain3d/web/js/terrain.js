@@ -46,6 +46,11 @@ void main(){
 }`;
 // low resolution top view of the light leaving the ground: feeds the bounce light
 const RADFS = GH + GLIGHT + `in vec2 vUV; uniform sampler2D uNm,uSm,uMm; out vec4 o; void main(){ vec2 u=vUV; vec3 n=textureLod(uNm,u,4.).rgb,N=vec3(n.xy*2.-1.,0.); N.z=sqrt(max(1.-dot(N.xy,N.xy),.02)); vec4 S=textureLod(uSm,u,3.); vec3 M=textureLod(uMm,u,2.).rgb; float z=h16(uHm,u); vec3 al=mix(vec3(.88,.90,.92),vec3(.2,.18,.17),clamp(n.b+M.g*.7,0.,1.)); o=vec4(al*(keyCol(z)*lit(S)*max(dot(N,uL),0.)+skyE(N)*M.r),1.); }`;
+TER.programs = function () { TER.prog = GLX.program(TVS, TFS, 'terrain'); TER.rad = GLX.program(GLX.FULLVS, RADFS, 'bounce'); };
+TER.noiseMap = function () {
+  const gl = GLX.gl;
+  const p = GLX.program(GLX.FULLVS, NOISEFS, 'noise'); TER.noise = GLX.tex(512, 512, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mips: true, wrap: gl.REPEAT, aniso: 4 }); const f = GLX.target([TER.noise]); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.viewport(0, 0, 512, 512); GLX.use(p); GLX.full(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, TER.noise.t); gl.generateMipmap(gl.TEXTURE_2D);
+};
 TER.init = function () {
   const gl = GLX.gl, n = TER.G, v = [], ix = [];
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v.push(i, j);
@@ -54,9 +59,6 @@ TER.init = function () {
   let b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); TER.count = ix.length;
   TER.inst = new Float32Array(4 * 4096); TER.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, TER.ib); gl.bufferData(gl.ARRAY_BUFFER, TER.inst.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
-  TER.prog = GLX.program(TVS, TFS, 'terrain'); TER.rad = GLX.program(GLX.FULLVS, RADFS, 'bounce');
-  // noise
-  const p = GLX.program(GLX.FULLVS, NOISEFS, 'noise'); TER.noise = GLX.tex(512, 512, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mips: true, wrap: gl.REPEAT, aniso: 4 }); const f = GLX.target([TER.noise]); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.viewport(0, 0, 512, 512); GLX.use(p); GLX.full(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, TER.noise.t); gl.generateMipmap(gl.TEXTURE_2D);
   TER.radT = GLX.tex(256, 256, { i: gl.RGBA16F, f: gl.RGBA, t: gl.HALF_FLOAT, mips: true }); TER.radF = GLX.target([TER.radT]);
   // height bounds for culling: pyramids of min and max
   TER.pyr = {}; for (const L of ['mid', 'far']) { const c = LEV[L], h = DATA.h[L]; let n0 = c.n, lo = new Float32Array(n0 * n0), hi = new Float32Array(n0 * n0); for (let i = 0; i < lo.length; i++) lo[i] = hi[i] = c.lo + h[i] * .1; const P = [{ n: n0, lo, hi }]; while (n0 > 4) { const m = n0 >> 1, a = new Float32Array(m * m), b2 = new Float32Array(m * m), q = P[P.length - 1]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const k = 2 * j * n0 + 2 * i; a[j * m + i] = Math.min(q.lo[k], q.lo[k + 1], q.lo[k + n0], q.lo[k + n0 + 1]); b2[j * m + i] = Math.max(q.hi[k], q.hi[k + 1], q.hi[k + n0], q.hi[k + n0 + 1]); } P.push({ n: m, lo: a, hi: b2 }); n0 = m; } TER.pyr[L] = P; }
