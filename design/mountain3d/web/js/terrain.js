@@ -1,0 +1,85 @@
+// The mountain: distance-driven patches over three nested relief levels, and the snow / rock / forest surface
+'use strict';
+const TER = { G: 16, ROOT: 163840, RX: -81920, RY: -69920, MAXL: 12 };
+const TVS = GH + `
+layout(location=0) in vec2 aG; layout(location=1) in vec4 aI; uniform mat4 uVP; out vec3 vW; 
+void main(){ float q=aI.z/16.; vec2 p=aI.xy+aG*q; float h=H(p); vec3 d=vec3(p,h)-uEye; float k=smoothstep(.70,.96,length(d)/aI.w); vec2 g=aG-fract(aG*.5)*2.*k; p=aI.xy+g*q; h=k>0.?H(p):h; vW=vec3(p,h); d=vW-uEye; d.z-=bend(d.xy); gl_Position=uVP*vec4(d,1.); }`;
+const TFS = GH + GLIGHT + `
+in vec3 vW; layout(location=0) out vec4 oC;
+uniform sampler2D uNc,uNm,uNf,uSc,uSm,uSf,uMc,uMm,uMf,uLc,uNo,uRad,uTrk; uniform float uTime,uMap,uPx,uNight; uniform vec4 uTouch; uniform vec3 uCs;
+vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
+void main(){
+  vec2 p=vW.xy,dx=dFdx(p),dy=dFdy(p); vec3 V=uEye-vW; float d=length(V); V/=d; float foot=max(length(dx),length(dy)),px=sqrt(max(abs(dx.x*dy.y-dx.y*dy.x),1e-4));
+  float wc=wCore(p),wm=wMid(p); vec3 N=vec3(0.); vec4 S=vec4(0.); vec3 M=vec3(1.,0.,0.); float rk=0.; vec2 ln=vec2(0.);
+  if(wm<1.){ vec2 u=uvf(p); vec3 n=textureGrad(uNf,u,dx/163840.,dy/163840.).rgb; vec3 m=texture(uMf,u).rgb; N=vec3(n.xy*2.-1.,0.); S=texture(uSf,u); M=vec3(m.r,0.,1.-m.b); rk=m.g; }
+  if(wm>0.){ vec2 u=uvm(p),k=vec2(1.,-1.)/40960.; vec3 n=textureGrad(uNm,u,dx*k,dy*k).rgb; vec3 m=texture(uMm,u).rgb; N=mix(N,vec3(n.xy*2.-1.,0.),wm); S=mix(S,texture(uSm,u),wm); M=mix(M,vec3(m.r,m.g,0.),wm); rk=mix(rk,n.b,wm); }
+  if(wc>0.){ vec2 u=uvc(p),k=vec2(1.,-1.)/12288.; vec3 n=textureGrad(uNc,u,dx*k,dy*k).rgb; vec3 m=texture(uMc,u).rgb; N=mix(N,vec3(n.xy*2.-1.,0.),wc); S=mix(S,texture(uSc,u),wc); M=mix(M,vec3(m.r,m.g,0.),wc); rk=mix(rk,n.b,wc); ln=(textureGrad(uLc,u,dx*k,dy*k).rg*255.-128.)/vec2(14.,5.)*step(.5,wc)-vec2(9.,25.)*(1.-step(.5,wc)); } else ln=vec2(-9.,-25.);
+  N.z=sqrt(max(1.-dot(N.xy,N.xy),.02)); vec3 Nb=N;
+  // finer relief than the data holds: patches of wind-packed snow between smooth powder, lanes of the groomer, ski tracks
+  float gr=smoothstep(-3.,3.,ln.y),road=smoothstep(-px*.6-.3,px*.6+.3,ln.x);
+  vec4 n3=texture(uNo,p/1900.),n4=texture(uNo,p/330.+.5); vec2 wp=p+(vec2(n4.b,n3.b)-.5)*260.; vec4 n1=texture(uNo,rot(wp,.55+n3.r)/230.),n2=texture(uNo,rot(wp,-.1)/61.+.3),n5=texture(uNo,p/520.+.2); float f1=1.-smoothstep(1.2,9.,foot),f2=1.-smoothstep(.3,2.2,foot);
+  float wind=smoothstep(.42,.72,n5.b*.6+n3.b*.5)*(.35+.65*smoothstep(.985,.90,N.z)); 
+  vec2 sl=(n1.rg-.5)*.20*f1*(1.-.9*gr)*(.12+wind)+(n2.rg-.5)*.15*f2*(1.-.75*gr)*(.25+wind); 
+  float lane=sin(ln.y*1.12)*gr*smoothstep(19.,14.,ln.y)*(1.-smoothstep(1.4,4.,foot));
+  float tk=0.; if(wc>.5){ vec2 u=uvc(p),e=vec2(1./4096.,0.); float l=log2(max(foot/3.,.5)); tk=textureGrad(uTrk,u,dx*vec2(1.,-1.)/12288.,dy*vec2(1.,-1.)/12288.).r; vec2 tg=vec2(textureLod(uTrk,u+e.xy,l).r-textureLod(uTrk,u-e.xy,l).r,textureLod(uTrk,u-e.yx,l).r-textureLod(uTrk,u+e.yx,l).r); sl-=tg*.16*(1.-gr)*(1.-smoothstep(4.,9.,foot)); }
+  // rock breaks through the snow: a threshold broken up by ridged noise, and ledges that keep their snow
+  float rn=(n4.a-.5)*.30+(texture(uNo,p/71.).a-.5)*.46*(1.-smoothstep(3.,26.,foot))+(texture(uNo,p/19.+.2).a-.5)*.4*f2; float cl=wc>.5?.5:.52, w=.05+.10*smoothstep(2.,30.,foot);
+  float led=texture(uNo,vec2(dot(p,vec2(.8,.6))/210.+n4.b*.4,vW.z/58.)).a*.65+texture(uNo,vec2(dot(p,vec2(.6,-.8))/90.,vW.z/21.)).a*.35*(1.-smoothstep(3.,14.,foot));
+  float rock=smoothstep(cl-w,cl+w+.02,rk+rn*smoothstep(.06,.4,rk)-smoothstep(.34,.56,led)*.42*smoothstep(.5,.9,rk)); rock*=1.-road; rock=mix(rock,clamp(rk*.95,0.,1.),smoothstep(14.,60.,foot)*.7);
+  N=normalize(vec3(N.xy-(sl*(1.-rock)+rock*((texture(uNo,p/33.).rg-.5)*1.1*f2+(n1.rg-.5)*.8*f1+vec2(led-.45)*.35*(1.-smoothstep(4.,30.,foot))))*N.z,N.z));
+  float fo=M.y; vec3 al=vec3(.895,.915,.94)*(1.-.10*M.z)*(.955+.08*n3.b)*(1.+.025*gr)*(1.+.022*lane)*(1.-.075*tk*(1.-gr));
+  vec3 rc=mix(vec3(.095,.085,.080),vec3(.27,.232,.20),clamp(n4.b*.8+(led-.4)*.9,0.,1.))*(.72+.56*n1.b); rc=mix(rc,al,.06+.30*smoothstep(.55,.95,N.z)*n4.b); al=mix(al,rc,rock);
+  // bare forest: grey-brown twigs over snow, seen as a grain of crowns
+  float tr=texture(uNo,p/120.).b*.35+texture(uNo,p/41.+.1).b*.4+texture(uNo,p/15.).b*.25*f2; float fd=smoothstep(.40,.62,tr+fo*.62-.30)*smoothstep(.05,.3,fo); fd=mix(fd,fo*.9,smoothstep(8.,30.,foot)); al=mix(al,mix(vec3(.115,.10,.092),vec3(.20,.175,.16),n2.b),fd*.84*(1.-road)*(1.-rock));
+  al=mix(al,vec3(.20,.205,.215),road*.80);
+  float dist2=d; 
+  // light
+  float L=lit(S),nl=dot(N,uL),ao=M.x,vis=ao*(.5+.5*Nb.z); if(uCs.z>0.){ vec2 q=p+uCs.xy; float cv=textureLod(uNo,q/21000.,3.).b*.55+textureLod(uNo,q/7600.+.37,2.).b*.33+textureLod(uNo,q/2500.,2.).b*.12; L*=1.-uCs.z*smoothstep(.50,.60,cv); } vec3 key=keyCol(vW.z); float nlw=max(nl,0.);
+  float snow=(1.-rock)*(1.-fd)*(1.-road); vec3 R=reflect(-uL,N); float fw=pow(max(dot(R,V),0.),5.)*.55+pow(max(dot(-uL,V),0.),4.)*.25; 
+  vec3 E=key*L*nlw*(1.+fw*snow);
+  float aor=mix(ao,ao/(1.-.80*(1.-ao)),.85); vec3 Es=skyE(N)*aor;
+  vec2 ub=uvm(p+Nb.xy*650.); vec3 B=textureLod(uRad,ub,2.6).rgb*.6+textureLod(uRad,ub,4.2).rgb*.4; Es+=B*(1.-vis)*1.05;
+  vec3 c=al*(E+Es)/3.14159265;
+  // glints of single crystals close by
+  c*=uExp;
+  oC=vec4(air(c,uEye,vW,d),d*.001);
+}`;
+// low resolution top view of the light leaving the ground: feeds the bounce light
+const RADFS = GH + GLIGHT + `in vec2 vUV; uniform sampler2D uNm,uSm,uMm; out vec4 o; void main(){ vec2 u=vUV; vec3 n=textureLod(uNm,u,4.).rgb,N=vec3(n.xy*2.-1.,0.); N.z=sqrt(max(1.-dot(N.xy,N.xy),.02)); vec4 S=textureLod(uSm,u,3.); vec3 M=textureLod(uMm,u,2.).rgb; float z=h16(uHm,u); vec3 al=mix(vec3(.88,.90,.92),vec3(.2,.18,.17),clamp(n.b+M.g*.7,0.,1.)); o=vec4(al*(keyCol(z)*lit(S)*max(dot(N,uL),0.)+skyE(N)*M.r),1.); }`;
+TER.init = function () {
+  const gl = GLX.gl, n = TER.G, v = [], ix = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v.push(i, j);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) ix.push(a, b, c, b, d, c); else ix.push(a, b, d, a, d, c); }
+  TER.vao = gl.createVertexArray(); gl.bindVertexArray(TER.vao);
+  let b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); TER.count = ix.length;
+  TER.inst = new Float32Array(4 * 4096); TER.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, TER.ib); gl.bufferData(gl.ARRAY_BUFFER, TER.inst.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
+  TER.prog = GLX.program(TVS, TFS, 'terrain'); TER.rad = GLX.program(GLX.FULLVS, RADFS, 'bounce');
+  // noise
+  const p = GLX.program(GLX.FULLVS, NOISEFS, 'noise'); TER.noise = GLX.tex(512, 512, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mips: true, wrap: gl.REPEAT, aniso: 4 }); const f = GLX.target([TER.noise]); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.viewport(0, 0, 512, 512); GLX.use(p); GLX.full(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, TER.noise.t); gl.generateMipmap(gl.TEXTURE_2D);
+  TER.radT = GLX.tex(256, 256, { i: gl.RGBA16F, f: gl.RGBA, t: gl.HALF_FLOAT, mips: true }); TER.radF = GLX.target([TER.radT]);
+  // height bounds for culling: pyramids of min and max
+  TER.pyr = {}; for (const L of ['mid', 'far']) { const c = LEV[L], h = DATA.h[L]; let n0 = c.n, lo = new Float32Array(n0 * n0), hi = new Float32Array(n0 * n0); for (let i = 0; i < lo.length; i++) lo[i] = hi[i] = c.lo + h[i] * .1; const P = [{ n: n0, lo, hi }]; while (n0 > 4) { const m = n0 >> 1, a = new Float32Array(m * m), b2 = new Float32Array(m * m), q = P[P.length - 1]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const k = 2 * j * n0 + 2 * i; a[j * m + i] = Math.min(q.lo[k], q.lo[k + 1], q.lo[k + n0], q.lo[k + n0 + 1]); b2[j * m + i] = Math.max(q.hi[k], q.hi[k + 1], q.hi[k + n0], q.hi[k + n0 + 1]); } P.push({ n: m, lo: a, hi: b2 }); n0 = m; } TER.pyr[L] = P; }
+  TER.cache = new Map();
+};
+TER.bounds = function (x, y, s) {
+  const key = x * 4e6 + y + s * 1e-3; let r = TER.cache.get(key); if (r) return r;
+  const inMid = Math.abs(x + s / 2) + s / 2 < 20000 && Math.abs(y + s / 2 - 4000) + s / 2 < 20000, L = inMid ? 'mid' : 'far', c = LEV[L], P = TER.pyr[L]; let k = 0; while (k < P.length - 1 && 2 * c.half / P[k].n < s * .5) k++;
+  const q = P[k], cs = 2 * c.half / q.n; let lo = 1e9, hi = -1e9; const i0 = Math.max(0, Math.floor((x - c.x + c.half) / cs) - 1), i1 = Math.min(q.n - 1, Math.floor((x + s - c.x + c.half) / cs) + 1), j0 = Math.max(0, Math.floor((c.y + c.half - y - s) / cs) - 1), j1 = Math.min(q.n - 1, Math.floor((c.y + c.half - y) / cs) + 1);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const m = j * q.n + i; if (q.lo[m] < lo) lo = q.lo[m]; if (q.hi[m] > hi) hi = q.hi[m]; }
+  if (lo > hi) { lo = 0; hi = 5100; } r = [lo - 25, hi + 25]; if (TER.cache.size > 60000) TER.cache.clear(); TER.cache.set(key, r); return r;
+};
+TER.select = function (cam, tpx) { // tpx: wanted size of one quad in pixels
+  let n = 0; const I = TER.inst, e = cam.eye, F = cam.planes, D0 = cam.focal / tpx, G = TER.G;
+  const walk = (x, y, s, l) => {
+    const b = TER.bounds(x, y, s), hx = s / 2, cx = x + hx - e[0], cy = y + hx - e[1], dh = Math.max(Math.hypot(cx, cy) - s, 0), drop0 = dh * dh * 6.828e-8, zc = (b[0] + b[1]) / 2 - e[2] - drop0 * .9, hz = (b[1] - b[0]) / 2 + drop0 * .1 + s * s * 7e-8 + dh * s * 1.4e-7;
+    for (let i = 0; i < 5; i++) { const p = F[i]; if (p[0] * cx + p[1] * cy + p[2] * zc + Math.abs(p[0]) * hx + Math.abs(p[1]) * hx + Math.abs(p[2]) * hz + p[3] < 0) return; }
+    const dx = Math.max(Math.abs(cx) - hx, 0), dy = Math.max(Math.abs(cy) - hx, 0), dz = Math.max(Math.abs((b[0] + b[1]) / 2 - e[2]) - (b[1] - b[0]) / 2, 0), d = Math.sqrt(dx * dx + dy * dy + dz * dz), q = s / G;
+    if (l < TER.MAXL && d < q * D0) { const h = hx, a = cx > 0 ? 0 : 1, c = cy > 0 ? 0 : 1; walk(x + a * h, y + c * h, h, l + 1); walk(x + (1 - a) * h, y + c * h, h, l + 1); walk(x + a * h, y + (1 - c) * h, h, l + 1); walk(x + (1 - a) * h, y + (1 - c) * h, h, l + 1); return; }
+    if (n < 4096) { I[n * 4] = x; I[n * 4 + 1] = y; I[n * 4 + 2] = s; I[n * 4 + 3] = 2 * q * D0; n++; }
+  };
+  walk(TER.RX, TER.RY, TER.ROOT, 0); TER.n = n;
+  const gl = GLX.gl; gl.bindBuffer(gl.ARRAY_BUFFER, TER.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, I.subarray(0, n * 4)); return n;
+};
+TER.draw = function (U) { const gl = GLX.gl, T = DATA.tex; GLX.use(TER.prog); GLX.sets(U); GLX.sets({ uNc: T.core.n, uNm: T.mid.n, uNf: T.far.n, uSc: T.core.s, uSm: T.mid.s, uSf: T.far.s, uMc: T.core.m, uMm: T.mid.m, uMf: T.far.m, uLc: T.core.l, uNo: TER.noise, uRad: TER.radT, uTrk: TER.tracks }); gl.bindVertexArray(TER.vao); gl.drawElementsInstanced(gl.TRIANGLES, TER.count, gl.UNSIGNED_SHORT, 0, TER.n); gl.bindVertexArray(null); };
+TER.bounce = function (U) { const gl = GLX.gl, T = DATA.tex; gl.bindFramebuffer(gl.FRAMEBUFFER, TER.radF.fb); gl.viewport(0, 0, 256, 256); gl.disable(gl.DEPTH_TEST); GLX.use(TER.rad); GLX.sets(U); GLX.sets({ uNm: T.mid.n, uSm: T.mid.s, uMm: T.mid.m }); GLX.full(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, TER.radT.t); gl.generateMipmap(gl.TEXTURE_2D); };

@@ -1,0 +1,36 @@
+// Shared GLSL: height lookup, light of the moment, air
+'use strict';
+const GH = `
+uniform sampler2D uHc,uHm,uHf; uniform vec3 uEye;
+float h16(sampler2D t,vec2 uv){ vec2 s=vec2(textureSize(t,0)),u=uv*s-.5; ivec2 i=ivec2(floor(u)),m=ivec2(s)-1; vec2 f=u-vec2(i); const vec2 K=vec2(6528.,25.5);
+  float a=dot(texelFetch(t,clamp(i,ivec2(0),m),0).rg,K),b=dot(texelFetch(t,clamp(i+ivec2(1,0),ivec2(0),m),0).rg,K),c=dot(texelFetch(t,clamp(i+ivec2(0,1),ivec2(0),m),0).rg,K),d=dot(texelFetch(t,clamp(i+ivec2(1,1),ivec2(0),m),0).rg,K);
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+vec2 uvc(vec2 p){ return vec2(p.x+6144.,6144.-p.y)/12288.; }
+vec2 uvm(vec2 p){ return vec2(p.x+20480.,24480.-p.y)/40960.; }
+vec2 uvf(vec2 p){ return vec2(p.x+81920.,93920.-p.y)/163840.; }
+float wCore(vec2 p){ vec2 a=abs(p)/6144.; return 1.-smoothstep(.90,.985,max(a.x,a.y)); }
+float wMid(vec2 p){ vec2 a=abs(p-vec2(0.,4000.))/20480.; return 1.-smoothstep(.92,.985,max(a.x,a.y)); }
+float H(vec2 p){ float c=wCore(p); if(c>=1.) return h16(uHc,uvc(p)); float m=wMid(p),h=0.; if(m<1.) h=h16(uHf,uvf(p)); if(m>0.) h=mix(h,h16(uHm,uvm(p)),m); if(c>0.) h=mix(h,h16(uHc,uvc(p)),c); return h; }
+float bend(vec2 d){ return dot(d,d)*6.828e-8; }`;
+const GLIGHT = `
+uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze; uniform vec2 uShade;
+const vec3 BR=vec3(.760,1.445,3.376)*1e-5, BM=vec3(.203,.241,.304)*1e-5;
+vec3 keyCol(float z){ float u=z<4000.?clamp((z-1000.)/500.,0.,6.):6.+clamp((z-4000.)/1000.,0.,1.); int i=int(min(floor(u),6.)); return mix(uKeyC[i],uKeyC[i+1],u-float(i))*uKey; }
+float tFirst(float x){ x*=255.; return x<195.?485.+x*.74359:630.+(x-195.)*7.75; }
+float tLast(float x){ x*=255.; return x<60.?485.+x*7.75:950.+(x-60.)*.74359; }
+float lit(vec4 s){ float a=tFirst(s.x),b=tLast(s.y),g=max(s.w*255.-12.,0.)/240.,L=smoothstep(-.5,.5,(uT-a)/uPen)*smoothstep(-.5,.5,(b-uT)/uPen);
+  if(g>.02){ float h=g*g*200.,m=485.+s.z*610.; L*=1.-smoothstep(-.5,.5,(uT-m+h)/uPen)*smoothstep(-.5,.5,(m+h-uT)/uPen); } return L; }
+vec3 skyE(vec3 n){ return max(uEm*.25+.5*(uEx*dot(n.xy,uLaz)+uE0*n.z),vec3(0.)); }
+float dens(float a,float b,float H){ float d=b-a; return abs(d)<5.?exp(-a/H):H/d*(exp(-a/H)-exp(-b/H)); }
+vec3 airT(float za,float zb,float d){ return exp(-(BR*dens(za,zb,8000.)+BM*uHaze*dens(za,zb,1300.))*d); }
+vec3 airJ(vec2 dir){ float c=clamp(dot(normalize(dir),uLaz),-1.,1.); return texture(uAir,vec2(pow(acos(c)/3.14159265,.625)*(23./24.)+.5/24.,.5)).rgb; }
+vec3 air(vec3 c,vec3 eye,vec3 w,float d){ vec3 T=airT(eye.z,w.z,d); float zm=mix(w.z,eye.z,.38),k=smoothstep(-1.,1.,(zm-uShade.x)/uShade.y); return c*T+mix(uEm*.085,airJ(w.xy-eye.xy),k)*(1.-T)*uExp; }`;
+// Tileable noise made on the GPU at start: r,g slope of wind-packed snow, b soft noise, a ridged noise
+const NOISEFS = `out vec4 o;
+float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec2 gr(vec2 p,vec2 r){ float a=6.2831853*hs(mod(p,r)+7.3); return vec2(cos(a),sin(a)); }
+float pn(vec2 p,vec2 r){ vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(gr(i,r),f),dot(gr(i+vec2(1,0),r),f-vec2(1,0)),u.x),mix(dot(gr(i+vec2(0,1),r),f-vec2(0,1)),dot(gr(i+1.,r),f-1.),u.x),u.y)*1.5; }
+float fbm(vec2 u,vec2 r,int n){ float s=0.,a=.5; for(int i=0;i<n;i++){ s+=a*pn(u*r,r); r*=2.; a*=.5; u+=.37; } return s; }
+float drift(vec2 u){ vec2 w=u+.02*vec2(fbm(u,vec2(5.),3),fbm(u+.3,vec2(5.),3)); float s=0.,a=.5; vec2 r=vec2(6.,17.); for(int i=0;i<5;i++){ float n=pn(w*r,r); s+=a*(1.-abs(n)*1.7)*.7; r*=2.; a*=.52; } return s; }
+void main(){ vec2 u=gl_FragCoord.xy/512.; float e=1./512.; float h=drift(u),x=drift(u+vec2(e,0.))-h,y=drift(u+vec2(0.,e))-h; float b=fbm(u,vec2(4.),7); float q=0.,a=.55; vec2 r=vec2(5.); for(int i=0;i<7;i++){ q+=a*(1.-abs(pn(u*r,r))*2.); r*=2.; a*=.5; }
+  o=vec4(clamp(vec2(x,y)*9.+.5,0.,1.),clamp(b*.8+.5,0.,1.),clamp(q*.5,0.,1.)); }`;
