@@ -8,8 +8,8 @@ void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU);
   if(uStars>0.&&el>-1.){ // the faint stars, and the Milky Way in its true place
     vec3 e=D*uEq; float gb=dot(e,vec3(-.8677,-.1981,.4560)),gl0=dot(e,vec3(-.0549,-.8734,-.4838)),cyg=dot(e,vec3(.43,-.55,.72)); float du=texture(uNo,e.xy*1.1).b*.5+texture(uNo,e.yz*2.3+.3).b*.3+texture(uNo,e.zx*5.1+.6).b*.2,w=.17+.06*gl0,bd=exp(-gb*gb/(w*w)),rf=smoothstep(.50,.60,texture(uNo,e.zx*1.7+.2).b*.6+texture(uNo,e.xy*4.3+.1).b*.4)*exp(-pow((gb-.015)/.055,2.)); bd*=(.55+.45*smoothstep(-.3,.9,cyg)+.35*max(gl0,0.))*(.5+1.1*smoothstep(.30,.80,du))*(1.-.6*rf);
     float s=0.; vec3 sc=vec3(0.); float pxl=max(uTan.y*2./uResY,.00022); for(int k=0;k<2;k++){ float sz=k==0?170.:330.; vec3 g=e*sz+float(k)*17.3,i=floor(g+.5); float r=hs(i),th=k==0?.50:.62-.40*min(bd,1.); if(r>th){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.6; vec3 q=normalize((i+o-float(k)*17.3)/sz); float dd=length(e-q),u=(r-th)/(1.-th),m=(k==0?.030+.16*u*u*u*u:.020+.05*u*u*u); sc+=m*exp(-dd*dd/(pxl*pxl*.72))*mix(vec3(1.,.84,.70),vec3(.74,.85,1.),hs(i+1.7)); } }
-    c+=(sc*2.3+bd*vec3(.046,.046,.054))*uStars*smoothstep(-.5,9.,el); }
-  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*22.*exp(-pow(th/.0044,2.5))+h*vec3(1.,.95,.84)*(.92/(1.+pow(th/.0098,2.2))+.15/(1.+pow(th/.060,2.1))+.046/(1.+pow(th/.30,2.5))); }
+    if(uMoon>.002) sc*=step(dot(D,uMF),.999980); c+=(sc*2.3+bd*vec3(.046,.046,.054))*uStars*smoothstep(-.5,9.,el); }
+  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*22.*exp(-pow(th/.0044,2.5))+h*vec3(1.,.95,.84)*(1.9/(1.+pow(th/.0062,1.75))+.20/(1.+pow(th/.060,1.9))+.050/(1.+pow(th/.30,2.5))); }
   if(uMoon>.002){ // the young moon of that evening: a thin lit edge turned to the sun below the horizon, the rest in the light of the earth
     float cm=dot(D,uMF); vec2 m9=vec2(dot(D,uMR),dot(D,uMU))/.0060; float r=length(m9),aa=uTan.y*2./uResY/.0060,th=acos(clamp(cm,-1.,1.)); if(cm>.9){ float disc=smoothstep(1.+aa,1.-aa,r); vec3 n=vec3(m9,sqrt(max(1.-r*r,0.)));
       float sea=textureLod(uNo,m9*.085+.31,1.).b*.6+textureLod(uNo,m9*.21+.7,1.).b*.4,ma=mix(.62,1.12,smoothstep(.36,.60,sea)),li=smoothstep(-.02,.42,dot(n,uMS)); c+=vec3(.012,.016,.026)*ma*disc*uMoon; /* its dark part is the sky before it and the light of the earth: never darker than the sky */ c+=vec3(1.,.95,.85)*disc*li*(.8+.3*ma)*3.4*uMoon;
@@ -18,9 +18,9 @@ void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU);
   if(uCir>0.&&D.z>.004){ float w1,a=cirA(D,uEye,uWd,uTan.y*2./1700.,uNo,w1)*uCir;
     float mu=max(dot(D,uL),0.); c=c*(1.-a*.5)+a*(uCirC*(.75+.9*pow(mu,6.)+3.5*pow(mu,60.))+uCirA)*uExp; }
   oC=vec4(c,900.); }`;
-const POSTFS = `in vec2 vUV; out vec4 o; uniform sampler2D uHdr,uBl; uniform vec2 uRes; uniform float uTime,uBloom,uFade,uSat; uniform vec3 uFadeC;
+const POSTFS = `in vec2 vUV; out vec4 o; uniform sampler2D uHdr,uBl; uniform vec2 uRes; uniform float uTime,uBloom,uFade,uSat,uCon; uniform vec3 uFadeC;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-vec3 film(vec3 c){ const mat3 X=mat3(.90,.05,.05,.055,.89,.055,.04,.04,.92); c=X*max(c,vec3(0.)); vec3 l=log2(max(c,vec3(1e-6))/.18); vec3 y=1./(1.+exp(-(l*.84-.10))); return y; }
+vec3 film(vec3 c){ const mat3 X=mat3(.90,.05,.05,.055,.89,.055,.04,.04,.92); c=X*max(c,vec3(0.)); vec3 l=log2(max(c,vec3(1e-6))/.18); vec3 y=1./(1.+exp(-(l*(.84+uCon)-.10-uCon*1.72))); return y; }
 void main(){ vec3 c=texture(uHdr,vUV).rgb; vec3 b=texture(uBl,vUV).rgb; c=mix(c,b,uBloom); vec2 q=vUV*2.-1.; c*=1.-.16*dot(q,q)*.5; c=film(c); float g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,uSat); c=c*(1.+.055*(c-.5)*(1.-c)*4.); { float lim=c.r>c.b?.64*c.r+.36*c.b:.5*(c.r+c.b)+.012,ov=max(c.g-lim,0.); ov*=1.-smoothstep(.07,.19,ov); /* the green of a run stays */ c+=vec3(.55*step(c.b,c.r),-.92,.30*step(c.b,c.r))*ov; } 
   c=clamp(c*1.055-.004,0.,1.); c=mix(c,uFadeC,uFade); float n=hs(gl_FragCoord.xy+fract(uTime)*61.)+hs(gl_FragCoord.yx+fract(uTime*1.7)*37.)-1.; c+=n*(.012+.010*(1.-g)); o=vec4(c,1.); }`;
 const DOWNFS = `in vec2 vUV; out vec4 o; uniform sampler2D uS; uniform vec2 uPxl; uniform float uFirst; vec3 s(vec2 d){ vec3 c=texture(uS,vUV+d*uPxl).rgb; return uFirst>.5?min(c,vec3(30.)):c; }
@@ -61,7 +61,7 @@ APP.frame = function () {
   // bloom
   let src = HD; GLX.use(APP.pDown); T.bl.forEach((t, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: src, uPxl: [1 / src.w, 1 / src.h], uFirst: i ? 0 : 1 }); GLX.full(); src = t; });
   GLX.use(APP.pUp); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); for (let i = T.bl.length - 1; i > 0; i--) { const t = T.bl[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: T.bl[i], uPxl: [1 / T.bl[i].w, 1 / T.bl[i].h], uW: .62 }); GLX.full(); } gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, APP.w, APP.h); GLX.use(APP.pPost); GLX.sets({ uHdr: HD, uBl: T.bl[0], uRes: [APP.w, APP.h], uTime: APP.time, uBloom: .055 + .05 * O.night, uFade: APP.fade || 0, uFadeC: [.9, .93, .97], uSat: 1.2 }); GLX.full();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, APP.w, APP.h); GLX.use(APP.pPost); GLX.sets({ uHdr: HD, uBl: T.bl[0], uRes: [APP.w, APP.h], uTime: APP.time, uBloom: .055 + .05 * O.night, uFade: APP.fade || 0, uFadeC: [.9, .93, .97], uSat: 1.2 - .09 * sstep(1.7, 4.6, APP.zoom) * sstep(1, 9, O.el), uCon: (APP.con === undefined ? .22 : APP.con) * sstep(1.7, 4.6, APP.zoom) * sstep(1, 9, O.el) }); /* through the long lens a harder print: snow stays where it is, shade and glass go down */ GLX.full();
 };
 APP.wind = v => { const m = (APP.tu === undefined ? APP.t : APP.tu) * 48 + APP.time * v; return [m * .9, m * .44]; };
 APP.skyTri = function () { const gl = GLX.gl; gl.bindVertexArray(GLX.vao0 || (GLX.vao0 = gl.createVertexArray())); gl.drawArrays(gl.TRIANGLES, 0, 3); };

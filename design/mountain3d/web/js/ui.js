@@ -26,7 +26,7 @@ UI.opening = function (dt) {
   const s = UI.intro += dt, end = UI.calm ? 1.4 : 13; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
   if (UI.intro >= 90) { APP.mist = Math.max(0, APP.mist - dt * 1.6); APP.lift *= Math.exp(-dt * 5); APP.veil0 = Math.min(APP.veil0, APP.mist); if (APP.mist <= 0 && Math.abs(APP.lift) < 2) UI.settle(); return; }
   if (UI.calm) { APP.mist = Math.pow(1 - sstep(.1, 1, s / end), 1.1); APP.veil0 = APP.mist; APP.lift = 0; if (s >= end) UI.settle(); return; }
-  UI.tu = 503 + 27 * sstep(-3, end + 3, s); UI.head = 7 + 21 * Math.pow(1 - sstep(-1, end, s), 1.25); APP.lift = -1480 * Math.pow(1 - sstep(.4, 9.6, s), 1.35); APP.mist = Math.pow(1 - sstep(.5, 7.4, s), 1.10); APP.veil0 = 1 - sstep(.6, 4.2, s);
+  UI.tu = 503 + 27 * sstep(-3, end + 3, s); UI.head = 7 + 7.5 * Math.pow(1 - sstep(-1, end, s), 1.25); APP.lift = -1480 * Math.pow(1 - sstep(.4, 9.6, s), 1.35); APP.mist = Math.pow(1 - sstep(.5, 7.4, s), 1.10); APP.veil0 = 1 - sstep(.6, 4.2, s);
   if (s >= end) UI.settle();
 };
 const down0 = () => UI.pts.size > 0 || UI.jump || UI.cut;
