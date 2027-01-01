@@ -13,7 +13,7 @@ float wMid(vec2 p){ vec2 a=abs(p-vec2(0.,4000.))/20480.; return 1.-smoothstep(.9
 float H(vec2 p){ float c=wCore(p); if(c>=1.) return h16(uHc,uvc(p)); float m=wMid(p),h=0.; if(m<1.) h=h16(uHf,uvf(p)); if(m>0.) h=mix(h,h16(uHm,uvm(p)),m); if(c>0.) h=mix(h,h16(uHc,uvc(p)),c); return h; }
 float bend(vec2 d){ return dot(d,d)*6.828e-8; }`;
 const GLIGHT = `
-uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm,uGl; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze; uniform vec2 uShade;
+uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm,uGl; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze,uAirZ; uniform vec2 uShade;
 const vec3 BR=vec3(.760,1.445,3.376)*1e-5, BM=vec3(.203,.241,.304)*1e-5;
 vec3 keyCol(float z){ float u=z<4000.?clamp((z-1000.)/500.,0.,6.):6.+clamp((z-4000.)/1000.,0.,1.); int i=int(min(floor(u),6.)); return mix(uKeyC[i],uKeyC[i+1],u-float(i))*uKey; }
 float tFirst(float x){ x*=255.; return x<195.?485.+x*.74359:630.+(x-195.)*7.75; }
@@ -26,7 +26,7 @@ vec3 skyE(vec3 n){ float g=max(dot(n.xy,uLaz)*.96+n.z*.28,-1.)*.5+.5; g*=g; retu
 float dens(float a,float b,float H){ float d=b-a; return abs(d)<5.?exp(-a/H):H/d*(exp(-a/H)-exp(-b/H)); }
 vec3 airT(float za,float zb,float d){ return exp(-(BR*dens(za,zb,8000.)+BM*uHaze*dens(za,zb,1300.)+vec3(.9,1.,1.12)*8.5e-5*dens(max(za-2000.,0.),max(zb-2000.,0.),420.)*smoothstep(7000.,18000.,d))*d); }
 vec3 airJ(vec2 dir){ float c=clamp(dot(normalize(dir),uLaz),-1.,1.); return texture(uAir,vec2(pow(acos(c)/3.14159265,.625)*(23./24.)+.5/24.,.5)).rgb; }
-vec3 air(vec3 c,vec3 eye,vec3 w,float d){ float hi=smoothstep(2700.,4300.,w.z)*(1.-smoothstep(36000.,41000.,d)); /* the great mountain stands above the haze */ vec3 T=airT(eye.z,w.z,d*((1.+.45*smoothstep(13000.,34000.,d))*(1.-.52*hi)+2.6*smoothstep(48000.,82000.,d))); T=mix(T,vec3(dot(T,vec3(.2,.5,.3))),.60*smoothstep(0.,-2000.,uShade.x)); float zm=mix(w.z,eye.z,.38),k=max(smoothstep(-1.,1.,(zm-uShade.x)/uShade.y),smoothstep(15000.,95000.,d)*.92); vec2 dr=normalize(w.xy-eye.xy); vec3 J=airJ(dr); J=mix(J,dot(J,vec3(.3,.6,.1))*vec3(.78,.94,1.20),.55*(1.-smoothstep(5000.,24000.,d))*(1.-.55*smoothstep(.10,.75,dot(dr,uLaz)))); J*=1.-.38*(1.-smoothstep(4000.,20000.,d)); return c*T+mix(uEm*.085,J,k)*(1.-T)*uExp; }`;
+vec3 air(vec3 c,vec3 eye,vec3 w,float d){ float hi=smoothstep(2700.,4300.,w.z)*(1.-smoothstep(36000.,41000.,d)); /* the great mountain stands above the haze */ vec3 T=airT(eye.z,w.z,d*uAirZ*((1.+.45*smoothstep(13000.,34000.,d))*(1.-.36*hi)+2.6*smoothstep(48000.,82000.,d))); T=mix(T,vec3(dot(T,vec3(.2,.5,.3))),.60*smoothstep(0.,-2000.,uShade.x)); float zm=mix(w.z,eye.z,.38),k=max(smoothstep(-1.,1.,(zm-uShade.x)/uShade.y),smoothstep(15000.,95000.,d)*.92); vec2 dr=normalize(w.xy-eye.xy); vec3 J=airJ(dr); J=mix(J,dot(J,vec3(.3,.6,.1))*vec3(.78,.94,1.20),.55*(1.-smoothstep(5000.,24000.,d))*(1.-.55*smoothstep(.10,.75,dot(dr,uLaz)))); J*=1.-.38*(1.-smoothstep(4000.,20000.,d)); return c*T+mix(uEm*.085,J,k)*(1.-T)*uExp; }`;
 // Tileable noise made on the GPU at start: r,g slope of wind-packed snow, b soft noise, a ridged noise
 const NOISEFS = `out vec4 o;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
