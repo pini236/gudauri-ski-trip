@@ -33,6 +33,6 @@ float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return
 vec2 gr(vec2 p,vec2 r){ float a=6.2831853*hs(mod(p,r)+7.3); return vec2(cos(a),sin(a)); }
 float pn(vec2 p,vec2 r){ vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(gr(i,r),f),dot(gr(i+vec2(1,0),r),f-vec2(1,0)),u.x),mix(dot(gr(i+vec2(0,1),r),f-vec2(0,1)),dot(gr(i+1.,r),f-1.),u.x),u.y)*1.5; }
 float fbm(vec2 u,vec2 r,int n){ float s=0.,a=.5; for(int i=0;i<n;i++){ s+=a*pn(u*r,r); r*=2.; a*=.5; u+=.37; } return s; }
-float drift(vec2 u){ vec2 w=u+.02*vec2(fbm(u,vec2(5.),3),fbm(u+.3,vec2(5.),3)); float s=0.,a=.5; vec2 r=vec2(6.,17.); for(int i=0;i<5;i++){ float n=pn(w*r,r); s+=a*(1.-abs(n)*1.7)*.7; r*=2.; a*=.52; } return s; }
-void main(){ vec2 u=gl_FragCoord.xy/512.; float e=1./512.; float h=drift(u),x=drift(u+vec2(e,0.))-h,y=drift(u+vec2(0.,e))-h; float b=fbm(u,vec2(4.),7); float q=0.,a=.55; vec2 r=vec2(5.); for(int i=0;i<7;i++){ q+=a*(1.-abs(pn(u*r,r))*2.); r*=2.; a*=.5; }
-  o=vec4(clamp(vec2(x,y)*9.+.5,0.,1.),clamp(b*.8+.5,0.,1.),clamp(q*.5,0.,1.)); }`;
+float drift(vec2 u){ vec2 w=u+.02*vec2(fbm(u,vec2(5.),3),fbm(u+.3,vec2(5.),3)); float s=0.,a=.5; vec2 r=vec2(6.,17.); for(int i=0;i<5;i++){ float n=pn(w*r,r); s+=a*(1.-sqrt(n*n+.006)*1.7)*.7; r*=2.; a*=.49; } return s; }
+void main(){ vec2 u=gl_FragCoord.xy/1024.; float e=1./1024.; float h=drift(u),x=drift(u+vec2(e,0.))-h,y=drift(u+vec2(0.,e))-h; float b=fbm(u,vec2(4.),7); float q=0.,a=.55; vec2 r=vec2(5.); for(int i=0;i<7;i++){ q+=a*(1.-abs(pn(u*r,r))*2.); r*=2.; a*=.5; }
+  o=vec4(clamp(vec2(x,y)*18.+.5,0.,1.),clamp(b*.8+.5,0.,1.),clamp(q*.5,0.,1.)); }`;

@@ -19,20 +19,20 @@ const EXTFS = `uniform sampler2D uT; uniform float uF; out vec4 o; void main(){ 
 const CSH = GH + GLIGHT + `uniform sampler2D uTh,uNo,uCo; uniform sampler2D uMx,uMy; uniform vec2 uWd; uniform float uTop,uQ,uBank,uSilk,uUp,uFoc,uTo; const float S1=3800.;
 // the highest and the lowest land within about r of a point
 vec2 peak(vec2 p,float r){ float m=wMid(p); vec2 o=vec2(0.); if(m>0.) o+=textureLod(uMx,uvm(p),max(log2(r/40.)+.35,0.)).rg*m; if(m<1.) o+=textureLod(uMy,uvf(p),max(log2(r/160.)+.35,0.)).rg*(1.-m); return o+3000.; }
-void cu(vec2 p,out vec2 u1,out float am,out float sw){ vec2 a=p+uWd; vec2 w=vec2(sin(a.y/4300.+1.3)+.55*sin(a.x/2700.+a.y/5200.),sin(a.x/3900.)+.55*sin(a.y/3100.-a.x/6100.+2.)); float n=textureLod(uNo,a/47000.+.2,1.).b,n2=textureLod(uNo,a/13000.+.6,2.).b; a+=w*560.; u1=a/S1; am=(.55+.65*smoothstep(.30,.70,n))*(.62+.70*smoothstep(.34,.68,n2)); sw=(w.x+w.y)*14.+(n-.5)*120.; }
+void cu(vec2 p,out vec2 u1,out float am,out float sw){ vec2 a=p+uWd; vec2 w=vec2(sin(a.y/4300.+1.3)+.55*sin(a.x/2700.+a.y/5200.),sin(a.x/3900.)+.55*sin(a.y/3100.-a.x/6100.+2.)); float n=textureLod(uNo,a/47000.+.2,2.).b,n2=textureLod(uNo,a/13000.+.6,3.).b; a+=w*560.; u1=a/S1; am=(.55+.65*smoothstep(.30,.70,n))*(.62+.70*smoothstep(.34,.68,n2)); sw=(w.x+w.y)*14.+(n-.5)*120.; }
 // where the cloud is thin over the land its domes are small; far away the eye no longer parts them
 float low(float t,float d){ return mix(.30,1.,smoothstep(10.,240.,t))*(1.-.35*smoothstep(9000.,40000.,d)); }
 float cover(float g,float l){ return 52.*(1.-smoothstep(-38.,6.,g-l)); }
 // a wall does not hold cloud: how steep the land is, over a few hundred metres (y: how far a gully lies under its ribs)
 vec2 wall(vec2 p,float g){ vec2 o=uvm(p); float h=textureLod(uCo,o,0.).r,q=(h+3000.-g)/130.,st=length(vec2(textureLod(uCo,o+vec2(1./256.,0.),0.).r-h,textureLod(uCo,o+vec2(0.,1./256.),0.).r-h))/160.; return vec2(1.-.94*smoothstep(.26,.50,st),q/(1.+abs(q))*wMid(p)); }
-float tongue(vec2 p,float g,float l,vec2 k){ float q=(g-l-15.)/120.; vec2 a=p+uWd*.6; return exp(-q*q)*k.x*(62.*k.y+uTo*((textureLod(uNo,a/2900.,1.).b*.55+textureLod(uNo,a.yx/1150.+.3,1.).b*.45-.5)*230.+(textureLod(uNo,a/430.+.7,1.).b-.5)*105.)); }
+float tongue(vec2 p,float g,float l,vec2 k){ float q=(g-l-15.)/120.; vec2 a=p+uWd*.6; return exp(-q*q)*k.x*(62.*k.y+uTo*((textureLod(uNo,a/2900.,2.).b*.55+textureLod(uNo,a.yx/1150.+.3,2.).b*.45-.5)*230.+(textureLod(uNo,a/430.+.7,2.).b-.5)*105.)); }
 // north of the watershed the cloud lies higher, and pours over the Cross Pass
 float bk(vec2 p){ float a=(p.x+3800.)/1500.,y=mix(-100.,-1300.,exp(-a*a)); return uBank*smoothstep(y,y+2000.,p.y); }`;
 // how much of a light at w comes out of the cloud
 const SEAG = `uniform vec2 uWd; uniform float uTop,uBank;
 float cover(float g,float l){ return 52.*(1.-smoothstep(-38.,6.,g-l)); }
 float bk(vec2 p){ float a=(p.x+3800.)/1500.,y=mix(-100.,-1300.,exp(-a*a)); return uBank*smoothstep(y,y+2000.,p.y); }
-float above(vec3 w){ vec2 a=w.xy+uWd; float sw=(sin(a.y/4300.+1.3)+.55*sin(a.x/2700.+a.y/5200.)+sin(a.x/3900.)+.55*sin(a.y/3100.-a.x/6100.+2.))*14.+(textureLod(uNo,a/47000.+.2,1.).b-.5)*120.,l=uTop+bk(w.xy)+sw,g=H(w.xy); return 1.-smoothstep(-6.,40.,max(l+12.,g+cover(g,l))-w.z); }`;
+float above(vec3 w){ vec2 a=w.xy+uWd; float sw=(sin(a.y/4300.+1.3)+.55*sin(a.x/2700.+a.y/5200.)+sin(a.x/3900.)+.55*sin(a.y/3100.-a.x/6100.+2.))*14.+(textureLod(uNo,a/47000.+.2,2.).b-.5)*120.,l=uTop+bk(w.xy)+sw,g=H(w.xy); return 1.-smoothstep(-6.,40.,max(l+12.,g+cover(g,l))-w.z); }`;
 // the mesh is only the outer skin, a little above the cloud; what is seen is found inside it
 const CVS = CSH + `layout(location=0) in vec2 aG; layout(location=1) in vec4 aI; uniform mat4 uVP; out vec3 vW; out float vG;
 void main(){ float q=aI.z/16.; vec2 p=aI.xy+aG*q; float d=length(vec3(p,uTop)-uEye),k=smoothstep(.70,.96,d/aI.w); vec2 g=aG-fract(aG*.5)*2.*k; p=aI.xy+g*q; vec2 u1; float am,sw; cu(p,u1,am,sw); float qs=d*uQ,l=uTop+bk(p)+sw,gr=H(p); vec2 pk=uUp>0.?peak(p,q*(1.+k)):vec2(gr); float y=textureLod(uTh,u1,max(log2(qs/3.7)-.4,0.)).r*am*low(l-gr,d)+uUp*(1.+qs*.010);
@@ -66,7 +66,7 @@ void main(){ vec3 D=vW-uEye; float d=length(D); D/=d; vec2 p=vW.xy,u1,u2,u3; flo
     s+=ds; if(in0) ds0*=1.10; if(T<.03) break; }
   float Wv=1.-smoothstep(85.,117.,vG); if(W*Wv<.004){ oC=vec4(0.); oD=vec4(0.,1.,0.,0.); return; } /* looked at, and nothing there */ s=S/W; float th=Th/W,iw=1./W; Cs*=iw; Cf*=iw; Cg*=iw; Ck*=iw; W=min(W*1.032,1.)*Wv;
   vec3 q=vec3(p,vW.z)+D*s; float dq=d+s,ins=wMid(q.xy),vt=mix(uSeaL,smoothstep(-90.,90.,q.z-3000.-texture(uSh,uvm(q.xy+Ld*200.)).r)*uSeaL,ins);
-  float pf=.34*pow(max(mu,0.),4.)+2.9*pow(max(mu,0.),20.); Cg*=1.9; vec3 B=(textureLod(uRad,uvm(q.xy),3.6).rgb*.5+textureLod(uRad,uvm(q.xy),5.).rgb*.5)*ins; float hi=smoothstep(.10,.36,uL.z)*(1.-step(.001,uSoft)); Ck+=B*mix(mix(.52,.26,lo),.20,hi)*(1.-.72*uSoft)*min(dot(Ck,vec3(1.))/max(dot(skyE(vec3(0.,0.,1.)),vec3(.3183)),1e-7),1.2); vec3 ks=mix(Ck,vec3(dot(Ck,vec3(.25,.65,.10))),.10)*mix(1.,.60+.40*Cg,.50+.45*uSilk)+uGl*.318*Cg*Cg*.15; ks*=mix(vec3(1.),vec3(.89,.97,1.06),uNight); // after sunset the glow of the sky models the cloud
+  float pf=.34*pow(max(mu,0.),4.)+2.9*pow(max(mu,0.),20.); Cg*=1.9; vec3 B=(textureLod(uRad,uvm(q.xy),5.6).rgb*.5+textureLod(uRad,uvm(q.xy),7.).rgb*.5)*ins; float hi=smoothstep(.10,.36,uL.z)*(1.-step(.001,uSoft)); Ck+=B*mix(mix(.52,.26,lo),.20,hi)*(1.-.72*uSoft)*min(dot(Ck,vec3(1.))/max(dot(skyE(vec3(0.,0.,1.)),vec3(.3183)),1e-7),1.2); vec3 ks=mix(Ck,vec3(dot(Ck,vec3(.25,.65,.10))),.10)*mix(1.,.60+.40*Cg,.50+.45*uSilk)+uGl*.318*Cg*Cg*.15; ks*=mix(vec3(1.),vec3(.89,.97,1.06),uNight); // after sunset the glow of the sky models the cloud
   vec3 K=keyCol(q.z+1300.)*vt/3.14159; float Kl=dot(K,vec3(.25,.65,.10)); K=mix(K,vec3(Kl)*vec3(1.12,.97,.90),.26*lo);
   vec3 c=K*Cs*uBr*mix(1.,.80,hi)*(1.-.22*lo)*(1.+.22*uNight)+mix(K,Kl*vec3(2.5,1.16,.36),.8*lo)*Cf*pf*1.25+ks*(1.20+.16*uSilk-.34*uSoft)*uAm;
   c*=uExp; if(uLampOn>.01){ vec2 g=(q.xy+vec2(6144.,-6144.))*vec2(1.,-1.)/12288.; if(g.x>0.&&g.y>0.&&g.x<1.&&g.y<1.) { float gg=textureLod(uGlow,g,0.).r; c+=vec3(1.,.50,.17)*gg*gg*.34*exp(-max(th,0.)/150.)*uLampOn; } }
