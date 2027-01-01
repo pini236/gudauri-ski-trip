@@ -15,12 +15,16 @@ float wKz(vec2 p){ vec2 a=abs(p-vec2(2020.,17080.)); return 1.-smoothstep(4650.,
 float wMid(vec2 p){ vec2 a=abs(p-vec2(0.,4000.))/20480.; return 1.-smoothstep(.92,.985,max(a.x,a.y)); }
 float H(vec2 p){ float c=wCore(p); if(c>=1.) return h16(uHc,uvc(p)); float m=wMid(p),h=0.; if(m<1.) h=h16(uHf,uvf(p)); if(m>0.) h=mix(h,h16(uHm,uvm(p)),m); if(c>0.) h=mix(h,h16(uHc,uvc(p)),c); return h; }
 float bend(vec2 d){ return dot(d,d)*6.828e-8; }`;
+// the minutes of the sun in eight bits: about one minute a step while it is low, coarser toward the middle of the day
+const SUNCODE = `float tFirst(float x){ x*=255.; return x<150.?485.+x*.96667:x<205.?630.+(x-150.)*1.63636:x<228.?720.+(x-205.)*3.47826:800.+(x-228.)*10.92593; }
+float tLast(float x){ x*=255.; return x>105.?950.+(x-105.)*.96667:x>50.?860.+(x-50.)*1.63636:x>27.?780.+(x-27.)*3.47826:485.+x*10.92593; }
+float cFirst(float t){ return (t<630.?(t-485.)/.96667:t<720.?150.+(t-630.)/1.63636:t<800.?205.+(t-720.)/3.47826:228.+(t-800.)/10.92593)/255.; }
+float cLast(float t){ return (t>950.?105.+(t-950.)/.96667:t>860.?50.+(t-860.)/1.63636:t>780.?27.+(t-780.)/3.47826:(t-485.)/10.92593)/255.; }`;
 const GLIGHT = `
 uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm,uGl; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze,uAirZ; uniform vec2 uShade;
 const vec3 BR=vec3(.760,1.445,3.376)*1e-5, BM=vec3(.203,.241,.304)*1e-5;
 vec3 keyCol(float z){ float u=z<4000.?clamp((z-1000.)/500.,0.,6.):6.+clamp((z-4000.)/1000.,0.,1.); int i=int(min(floor(u),6.)); return mix(uKeyC[i],uKeyC[i+1],u-float(i))*uKey; }
-float tFirst(float x){ x*=255.; return x<195.?485.+x*.74359:630.+(x-195.)*7.75; }
-float tLast(float x){ x*=255.; return x<60.?485.+x*7.75:950.+(x-60.)*.74359; }
+${SUNCODE}
 vec2 sunT(vec4 s,bool fine){ if(fine&&s.w<.004){ float z=floor(s.z*255.+.5),h=floor(z/16.); s.xy=(floor(s.xy*255.+.5)+(vec2(h,z-16.*h)+.5)/16.-.5)/255.; } return vec2(tFirst(s.x),tLast(s.y)); }
 float pen(float x){ return smoothstep(-.5,.5,x/uPen); }
 float sunG(vec4 s,float t){ float g=max(s.w*255.-12.,0.)/240.; if(g<=.02) return 1.; float h=g*g*200.,m=485.+s.z*610.; return 1.-pen(t-m+h)*pen(m+h-t); }

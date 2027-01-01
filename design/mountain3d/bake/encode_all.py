@@ -5,8 +5,9 @@ T0,T1=485.,1095.
 sm=lambda a,b,x: (lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 half=lambda a,f=2: cv2.resize(a,(a.shape[1]//f,a.shape[0]//f),interpolation=cv2.INTER_AREA)
 # time <-> byte: fine steps around sunrise (first light) and sunset (last light)
-def tfirst(t): return np.interp(t,[485,630,1095],[0,195,255])
-def tlast(t): return np.interp(t,[485,950,1095],[0,60,255])
+# one minute a step while the sun is low, coarser toward the middle of the day
+def tfirst(t): return np.interp(t,[485,630,720,800,1095],[0,150,205,228,255])
+def tlast(t): return np.interp(t,[485,780,860,950,1095],[0,27,50,105,255])
 def suns(n,f,q=92,fg=2):
     a1,b1,a2,b2=np.load(f'out/{n}_sun.npy'); none=(b2<=0); 
     a1=np.where(none,1095.,a1); b2=np.where(none,485.,b2); gap=(a2-b1)*(~none); mid=np.where(gap>0,(a2+b1)/2,0.)
