@@ -3,7 +3,8 @@
 const SHD = { N: 2048, on: false };
 const GSHD = `uniform highp sampler2DShadow uShd; uniform mat4 uShM; uniform vec2 uShK;
 float houses(vec3 w,vec3 n){ if(uShK.y<.5) return 1.; vec3 q=(uShM*vec4(w+n*uShK.x*1.4,1.)).xyz; if(any(lessThan(q.xy,vec2(.002)))||any(greaterThan(q.xy,vec2(.998)))||q.z>1.) return 1.; float e=1./2048.; 
-  return .25*(texture(uShd,q+vec3(.35,.95,0.)*e)+texture(uShd,q+vec3(-.95,.35,0.)*e)+texture(uShd,q+vec3(-.35,-.95,0.)*e)+texture(uShd,q+vec3(.95,-.35,0.)*e)); }`;
+  float s=.25*(textureLod(uShd,q+vec3(.5,1.4,0.)*e,0.)+textureLod(uShd,q+vec3(-1.4,.5,0.)*e,0.)+textureLod(uShd,q+vec3(-.5,-1.4,0.)*e,0.)+textureLod(uShd,q+vec3(1.4,-.5,0.)*e,0.)); if(s<.02||s>.98) return s;
+  s=0.; for(int k=0;k<9;k++){ vec2 o=vec2(float(k%3)-1.,float(k/3)-1.); s+=textureLod(uShd,q+vec3(o*1.35,0.)*e,0.)*exp2(-dot(o,o)); } return smoothstep(.20,.80,s*.25); }`;
 SHD.init = function (S) {
   const gl = GLX.gl; SHD.b = S.w.map(w => [w[0], w[1], w[6] + w[7] / 2, .5 * Math.hypot(w[3], w[4]) + w[7] * .6 + w[8]]);
   const t = { t: gl.createTexture(), w: SHD.N, h: SHD.N }; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHD.N, SHD.N);

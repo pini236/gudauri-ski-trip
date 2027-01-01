@@ -9,7 +9,7 @@ button:focus-visible,#gl:focus-visible{outline:3px solid #B79CFF;outline-offset:
 #clock{position:fixed;top:calc(14px + var(--st));left:50%;transform:translateX(-50%);height:44px;padding:0 18px 0 14px;display:flex;align-items:center;gap:10px;direction:ltr;background:var(--pill);border:1px solid #FFFFFF33;border-radius:24px;color:#fff;touch-action:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #clock.hold{transform:translateX(-50%) scale(1.16)}
 #time{font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.2px;min-width:52px;text-align:center}
-#runs{position:fixed;left:16px;bottom:calc(30px + var(--sb));width:56px;height:56px;border-radius:50%;background:var(--glass);color:var(--ink);display:grid;place-items:center;transition:background .3s,color .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+#runs{position:fixed;left:16px;bottom:calc(30px + var(--sb));width:56px;height:56px;border-radius:50%;background:var(--glass);color:var(--ink);display:grid;place-items:center;transition:background .3s,color .3s,opacity .9s,transform .35s cubic-bezier(.2,.8,.2,1)}
 #runs[aria-pressed=true]{background:var(--acc);color:#fff}
 .night #runs[aria-pressed=true]{color:#1A0B3D}
 .open #runs{transform:translateY(-196px)}
@@ -36,3 +36,4 @@ button:focus-visible,#gl:focus-visible{outline:3px solid #B79CFF;outline-offset:
 @media (prefers-reduced-motion:reduce){#card{animation:none}#runs{transition:none}}
 
 .src #runs{opacity:0;pointer-events:none}
+.bare #runs{opacity:0;pointer-events:none}

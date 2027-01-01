@@ -34,7 +34,7 @@ APP.camera = function () {
   const n = 150, f = 190000, a = (f + n) / (n - f), b = 2 * f * n / (n - f), V = new Float32Array(16);
   for (let i = 0; i < 3; i++) { V[i * 4] = Rt[i] / tx; V[i * 4 + 1] = U[i] / ty; V[i * 4 + 2] = -F[i] * a; V[i * 4 + 3] = F[i]; } V[14] = b;
   const pl = (s, k, t) => { const v = s === 0 ? [F[0] * t + k * Rt[0], F[1] * t + k * Rt[1], F[2] * t + k * Rt[2]] : [F[0] * t + k * U[0], F[1] * t + k * U[1], F[2] * t + k * U[2]], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l, 0]; };
-  return { eye: e, F, Rt, U, tan: [tx, ty], vp: V, focal: APP.h / 2 / ty, planes: [pl(0, 1, tx), pl(0, -1, tx), pl(1, 1, ty), pl(1, -1, ty), [F[0], F[1], F[2], -n]] };
+  return { eye: e, zoom: APP.zoom, F, Rt, U, tan: [tx, ty], vp: V, focal: APP.h / 2 / ty, planes: [pl(0, 1, tx), pl(0, -1, tx), pl(1, 1, ty), pl(1, -1, ty), [F[0], F[1], F[2], -n]] };
 };
 APP.targets = function () {
   const gl = GLX.gl, c = GLX.cap, w = APP.w, h = APP.h, T = {}; const hf = c.half ? { i: gl.RGBA16F, f: gl.RGBA, t: gl.HALF_FLOAT } : { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE };
@@ -47,11 +47,11 @@ APP.size = function () { const c = APP.canvas, d = Math.min(window.devicePixelRa
 APP.frame = function () {
   const gl = GLX.gl; APP.size(); const T = APP.T, cam = APP.cam = APP.camera(), sn = LIGHT.sun(APP.t), sd = LIGHT.vec(sn.az, sn.el), O = APP.O = LIGHT.at(APP.t, 1.05 * sstep(.74, .985, sd[0] * cam.F[0] + sd[1] * cam.F[1] + sd[2] * cam.F[2]) * sstep(-2.6, .6, sn.el) * (1 - .55 * sstep(5, 14, sn.el))), H = { uHc: DATA.tex.core.h, uHm: DATA.tex.mid.h, uHf: DATA.tex.far.h, uEye: cam.eye }, U = Object.assign({ uVP: cam.vp, uTime: APP.time, uNight: O.night }, H, LIGHT.uniforms(O)); U.uHaze *= 1 + 1.5 * sstep(.55, .98, sd[0] * cam.F[0] + sd[1] * cam.F[1]) * sstep(12, 3, sn.el) * sstep(-5, -1, sn.el);
   { const k = sstep(620, 700, O.t) * (1 - sstep(900, 985, O.t)), wd = APP.wind(40); U.uCs = [wd[0] * 1.6, wd[1] * 1.6, .62 * k * (APP.cs === undefined ? 1 : APP.cs)]; }
-  TER.bounce(U); SHD.draw(cam, O); CLOUD.light(O); APP.patches = TER.select(cam, APP.tpx);
+  TER.bounce(U); SHD.draw(cam, O); CLOUD.light(O); APP.patches = TER.select(cam, APP.tpx); LIFE.Q = LIFE.times(O.t, O.el); if (!APP.noCloud) CLOUD.pre(U, cam, O);
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
-  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U, cam, O); LIFE.soft(U, cam, O);
+  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U); LIFE.soft(U, cam, O);
   gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
   const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom
@@ -67,7 +67,7 @@ const FOGFS = FOG + `in vec2 vUV; out vec4 o; uniform sampler2D uNo; uniform flo
 APP.compiled = async function () { const gl = GLX.gl, e = gl.getExtension('KHR_parallel_shader_compile'); if (!e) return; for (let i = 0; i < 900; i++) { if (GLX.all.every(o => o.ready || gl.getProgramParameter(o.p, e.COMPLETION_STATUS_KHR))) return; await new Promise(r => setTimeout(r, 16)); } };
 APP.start = async function () {
   APP.canvas = $('#gl'); const gl = GLX.start(APP.canvas); if (!gl || !GLX.cap.half) { $('#fail').hidden = false; $('#clock').hidden = true; $('#gl').hidden = true; return; }
-  const q = new URLSearchParams(location.search); APP.shot = q.has('shot'); let lost = 0; try { lost = +(sessionStorage.getItem('lost') || 0); } catch (_) { } APP.dpr = +(q.get('dpr') || (lost ? 1.5 : 2.2)); APP.msaa = +(q.get('ms') || 4); APP.tpx = +(q.get('tpx') || 7); APP.loaded = 0; let k = 0;
+  const q = new URLSearchParams(location.search); APP.shot = q.has('shot'); let lost = 0; try { lost = +(sessionStorage.getItem('lost') || 0); } catch (_) { } APP.dpr = +(q.get('dpr') || (lost ? 1.5 : 2.2)); APP.msaa = +(q.get('ms') || 4); APP.tpx = +(q.get('tpx') || 14); APP.loaded = 0; let k = 0;
   APP.pFog = GLX.program(GLX.FULLVS, FOGFS, 'fog'); TER.noiseMap();
   const fog = ms => { if (APP.ready) return; APP.time = ms / 1000; const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(APP.canvas.clientWidth * d), h = Math.round(APP.canvas.clientHeight * d); if (APP.canvas.width !== w || APP.canvas.height !== h) { APP.canvas.width = w; APP.canvas.height = h; } k += (APP.loaded - k) * .06; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); GLX.use(APP.pFog); GLX.sets({ uNo: TER.noise, uTime: APP.time, uAsp: w / h, uK: k }); GLX.full(); const pc = Math.round(APP.loaded * 100); $('#time').textContent = pc + '%'; $('#arcP').setAttribute('stroke-dasharray', pc + ' 100'); const a = Math.PI * (1 - APP.loaded); $('#sun').setAttribute('cx', 22 + 18 * Math.cos(a)); $('#sun').setAttribute('cy', 20 - 16 * Math.sin(a)); requestAnimationFrame(fog); };
   if (!APP.shot) requestAnimationFrame(fog);
