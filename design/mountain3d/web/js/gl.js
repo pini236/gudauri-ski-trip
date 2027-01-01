@@ -66,6 +66,12 @@ GLX.tex = function (w, h, f, data) {
   else gl.texImage2D(gl.TEXTURE_2D, 0, f.i, w, h, 0, f.f, f.t, data || null);
   return { t, w, h, f };
 };
+// the same picture at half its size, for a phone that ran out of memory once
+GLX.half = function (s) {
+  const gl = GLX.gl, o = GLX.tex(s.w / 2, s.h / 2, s.f), a = gl.createFramebuffer(), b = gl.createFramebuffer(), T = gl.TEXTURE_2D;
+  for (let l = 0, w = s.w / 2; w >= 1; l++, w >>= 1) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T, s.t, l + 1); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T, o.t, l); gl.blitFramebuffer(0, 0, w, w, 0, 0, w, w, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(a); gl.deleteFramebuffer(b); gl.deleteTexture(s.t); return o;
+};
 GLX.target = function (list, depth) { // framebuffer from textures or renderbuffers
   const gl = GLX.gl, fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   list.forEach((c, i) => { if (c.rb) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.RENDERBUFFER, c.rb); else gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, c.t, 0); });
