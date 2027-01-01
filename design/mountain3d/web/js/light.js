@@ -15,29 +15,29 @@ LIGHT.MOON = { az: 214.1, el: 24, t: 930 }; // young moon; its shadows reuse the
 // The grade of the day, composed in the colours that are seen and turned back into light by bake/grade.py (values that reach the film):
 // snow that faces the sun, and snow in open shade, by the height of the sun
 LIGHT.SNOW = [
-  [26, [1.52, 1.39, 1.12], [.129, .189, .342]],
-  [15, [1.66, 1.34, .917], [.126, .183, .337]],
-  [10, [1.79, 1.15, .615], [.124, .176, .332]],
-  [6.5, [1.8, .906, .399], [.123, .166, .323]],
-  [4, [1.59, .617, .282], [.115, .149, .292]],
-  [2.5, [1.42, .441, .231], [.11, .134, .265]],
-  [1.2, [1.24, .329, .209], [.101, .118, .233]],
-  [0, [.847, .237, .202], [.092, .103, .205]],
-  [-1.2, [.402, .153, .186], [.0795, .0983, .176]],
-  [-2.9, [0, 0, 0], [.0576, .077, .145]],
-  [-5.4, [0, 0, 0], [.0394, .0564, .105]],
-  [-8.8, [0, 0, 0], [.0285, .0404, .0682]],
-  [-14, [0, 0, 0], [.0239, .0346, .059]]];
+  [26, [1.59, 1.45, 1.16], [.11, .163, .29]],
+  [15, [1.74, 1.38, .914], [.11, .161, .29]],
+  [10, [1.88, 1.16, .597], [.11, .157, .286]],
+  [6.5, [1.88, .896, .365], [.11, .151, .282]],
+  [4, [1.74, .638, .247], [.105, .143, .266]],
+  [2.5, [1.61, .466, .185], [.1, .133, .247]],
+  [1.2, [1.39, .35, .158], [.0934, .12, .223]],
+  [0, [.933, .248, .16], [.0855, .107, .201]],
+  [-1.2, [.425, .157, .165], [.0744, .0969, .174]],
+  [-2.9, [0, 0, 0], [.0553, .0771, .143]],
+  [-5.4, [0, 0, 0], [.0417, .0612, .111]],
+  [-8.8, [0, 0, 0], [.0319, .0473, .0789]],
+  [-14, [0, 0, 0], [.0273, .0404, .0682]]];
 // the sky away from the sun at 0.6, 3.4, 8.5, 28 and 70 degrees
 LIGHT.SKY = [
   [14, [.58, .704, .796], [.402, .544, .737], [.218, .352, .592], [.0894, .181, .376], [.0488, .102, .223]],
-  [8, [.934, .652, .461], [.676, .562, .506], [.243, .327, .544], [.0984, .179, .367], [.048, .0956, .209]],
-  [5, [1.01, .526, .359], [.822, .478, .412], [.269, .311, .519], [.106, .173, .35], [.0483, .0904, .196]],
-  [2.5, [.836, .383, .324], [.919, .379, .37], [.305, .281, .479], [.114, .164, .333], [.0485, .0852, .183]],
-  [0.5, [.422, .277, .338], [.814, .311, .35], [.328, .254, .449], [.112, .152, .309], [.0487, .0802, .172]],
-  [-1.2, [.178, .181, .264], [.416, .232, .31], [.208, .202, .345], [.0956, .127, .249], [.0446, .0717, .144]],
-  [-2.9, [.0973, .12, .184], [.181, .15, .224], [.117, .135, .226], [.0629, .0923, .185], [.0311, .0536, .118]],
-  [-5.4, [.0568, .0775, .129], [.0685, .0824, .145], [.0587, .0745, .141], [.0358, .0526, .109], [.02, .0331, .0745]],
+  [8, [.94, .694, .485], [.678, .594, .524], [.249, .354, .567], [.0951, .181, .376], [.048, .0956, .209]],
+  [5, [1.02, .566, .359], [.867, .511, .399], [.269, .336, .548], [.0986, .173, .358], [.0483, .0904, .196]],
+  [2.5, [.846, .42, .334], [.978, .415, .348], [.291, .303, .496], [.0993, .161, .331], [.0485, .0852, .183]],
+  [0.5, [.391, .307, .368], [.857, .329, .321], [.29, .268, .45], [.0944, .147, .3], [.0487, .0802, .172]],
+  [-1.2, [.17, .19, .271], [.429, .238, .289], [.18, .202, .343], [.0821, .121, .242], [.0446, .0717, .144]],
+  [-2.9, [.0945, .123, .189], [.173, .153, .224], [.105, .132, .225], [.0581, .0896, .18], [.0311, .0536, .118]],
+  [-5.4, [.0568, .0775, .129], [.0661, .0837, .145], [.0564, .0745, .141], [.0358, .0526, .109], [.02, .0331, .0745]],
   [-8.8, [.0423, .0558, .0818], [.0365, .0498, .0779], [.0285, .0416, .0694], [.0192, .03, .0545], [.0132, .0218, .0413]],
   [-14, [.0389, .0511, .0734], [.032, .044, .0673], [.0251, .037, .0614], [.0168, .0265, .0479], [.0119, .0194, .037]]];
 // and toward the sun at 0.6, 3.4, 8.5 and 28 degrees
@@ -63,21 +63,21 @@ LIGHT.at = function (m, glare) {
   // the sun: colour from the table at 3000 m, and from the air between the heights
   const k0 = []; for (let a = 0; a < 8; a++) k0.push(mix(s.TR[i][a], s.TR[i + 1][a]).map(v => Math.max(v, 0)));
   const fade = sm(-2.9, -1.1, p.el), face = [0, 1, 2].map(q => Math.max(SN[0][q] - .7 * SN[1][q], 0) * PI / .9 / ES); let key = k0.map(c => face.map((v, q) => v * Math.pow(k0[4][q] > 1e-6 ? Math.max(.42, Math.min(1.45, c[q] / k0[4][q])) : 1, .75) * fade)); const ks = key[7].map(v => v);
-  if (moon) key = key.map(() => [.0700, .0950, .165].map(v => v * PI / .9 / EX * mk)); O.key = new Float32Array(24); key.forEach((c, a) => O.key.set(c, a * 3));
+  if (moon) key = key.map(() => [.0400, .0550, .0960].map(v => v * PI / .9 / EX * mk)); O.key = new Float32Array(24); key.forEach((c, a) => O.key.set(c, a * 3));
   // the sky on snow: up, mean, and the difference between the side of the sun and the other
   const sh = SN[1].map(v => v * PI / .9 / (p.el > -1 ? ES : EX)), e0 = ir.slice(0, 3).map((v, q) => Math.max(v, 1e-9)); O.E0 = sh.map(v => v * .90); O.Em = sh.map(v => v * 2.2); O.Ex = ir.slice(3, 6).map((v, q) => v * Math.min(2, sh[q] / e0[q]) * (1 + .8 * sm(4, 0, p.el) * sm(-9, -5, p.el)) * .8);
   // cirrus at ten kilometres keeps the sun a quarter of an hour longer
   { const X = [-6.5, -5, -3.6, -2.4, -1.2, 0, 2.5], C = [[0, 0, 0], [.004, .002, .004], [.060, .018, .026], [.34, .100, .110], [.95, .30, .27], [1.35, .50, .38], [1.35, .62, .42]], c = p.el >= 2.5 ? null : (() => { let j = 0; const x = Math.max(-6.5, p.el); while (j < 5 && X[j + 1] <= x) j++; const g = (x - X[j]) / (X[j + 1] - X[j]); return C[j].map((v, q) => v + (C[j + 1][q] - v) * g); })(), w = sm(2.5, 5, p.el), hi = ks.map(v => v * .26), lo = (c || C[6]).map(v => v / EX); O.cir = lo.map((v, q) => v + (hi[q] - v) * w); if (moon) O.cir = O.cir.map((v, q) => v + [.016, .022, .036][q] * mk / EX); }
   const laz = LIGHT.vec(p.az, 0); O.laz = [laz[0], laz[1]];
   const S = DATA.skyTab, n = s.NA * s.NE * 3, B = LIGHT.buf, A = LIGHT.airB; for (let a = 0; a < n; a++) { const u = S[i * n + a], v = S[(i + 1) * n + a]; B[a] = Math.max(u + (v - u) * f, 0) + night[a % 3] * .30 * nn; }
-  { const row = e => { const v = (Math.sqrt(e / 90) * .5 + .5) * 63; return Math.round(v) * s.NA * 3; }, r1 = row(1), r5 = row(5), w = sm(5, -1, p.el) * sm(-10, -5, p.el); const gk = Math.min(1, SU[0][0] / .99) ** 1.25; O.gl = [.215, .092, .150].map(v => v * w * gk * 3.14159 / .9 / EX); }
+  { const row = e => { const v = (Math.sqrt(e / 90) * .5 + .5) * 63; return Math.round(v) * s.NA * 3; }, r1 = row(1), r5 = row(5), w = sm(5, -1, p.el) * sm(-10, -5, p.el); const gk = Math.min(1, SU[0][0] / .99) ** 1.25; O.gl = [.170, .088, .098].map(v => v * w * gk * 3.14159 / .9 / EX); }
   if (!LIGHT.phi) { LIGHT.phi = Array.from({ length: s.NA }, (_, a) => Math.pow(a / (s.NA - 1), 1.6)); LIGHT.elev = Array.from({ length: s.NE }, (_, e) => { const v = e / (s.NE - 1) * 2 - 1; return v < 0 ? -v * v * 14 : v * v * 90; }); }
   const st = [.6, 3.4, 8.5, 28, 70], side = x => sm(.06, .56, x), at = (T, z) => { let j = 0; while (j < T.length - 2 && st[j + 1] <= z) j++; const g = sm(0, 1, (z - st[j]) / (st[j + 1] - st[j])); return [0, 1, 2].map(q => (T[j][q] + (T[j + 1][q] - T[j][q]) * g) / EX); };
   for (let e = 0; e < s.NE; e++) { const z0 = LIGHT.elev[e], z = Math.max(.6, Math.min(69.99, z0)), c = at(SK, z), u = at(SU, Math.min(z, 27.99)), g = bu * sm(2, 16, z0), hi = 1 - sm(24, 60, z0);
     for (let a = 0; a < s.NA; a++) { const d = side(LIGHT.phi[a]), o = (e * s.NA + a) * 3, w = wu * hi * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const v = B[o + q] * (1 - [.42, .30, .14][q] * g); B[o + q] = v + (u[q] + (c[q] - u[q]) * (1 - (1 - d) * hi) - v) * w; } } }
-  const nA = sm(-5, -10, p.el); for (let a = 0; a < 24; a++) { const d = side(Math.pow(a / 23, 1.6)), w = wu * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const o = a * 3 + q, v = Math.max(s.AIR[i][a][q] + (s.AIR[i + 1][a][q] - s.AIR[i][a][q]) * f, 0) + night[q] * .30 * nn; A[o] = (v + ((SU[0][q] + (SK[0][q] - SU[0][q]) * d) * .94 / EX - v) * w) * (1 + ([.80, .98, 1.50][q] - 1) * nA); } }
+  const nA = sm(-5, -10, p.el); for (let a = 0; a < 24; a++) { const d = side(Math.pow(a / 23, 1.6)), w = wu * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const o = a * 3 + q, v = Math.max(s.AIR[i][a][q] + (s.AIR[i + 1][a][q] - s.AIR[i][a][q]) * f, 0) + night[q] * .30 * nn; A[o] = (v + ((SU[0][q] + (SK[0][q] - SU[0][q]) * d) / EX - v) * w) * (1 + ([.80, .98, 1.50][q] - 1) * nA); } }
   const gl = GLX.gl; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, LIGHT.skyT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, s.NA, s.NE, gl.RGB, gl.FLOAT, B); gl.bindTexture(gl.TEXTURE_2D, LIGHT.airT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 24, 1, gl.RGB, gl.FLOAT, A);
   // height of the shadow that rises through the air at dusk and sinks at dawn
   const SX = [26, 10, 6, 3, 1, 0, -1, -1.4, -3], SY = [900, 1500, 1950, 2450, 2950, 3400, 4600, 4600, -2000]; let a = 0; const es = Math.max(-3, Math.min(26, p.el)); while (a < SX.length - 2 && SX[a + 1] > es) a++; O.sun = LIGHT.vec(p.az, p.el); O.sunC = [0, 1, 2].map(q => Math.max(moon ? 0 : k0[7][q], 0) * EX * sm(-1.6, -.3, p.el)); O.shade = [SY[a] + (SY[a + 1] - SY[a]) * (SX[a] - es) / (SX[a] - SX[a + 1]), 520]; return O;
 };
-LIGHT.uniforms = O => ({ uT: O.shadowT, uPen: O.keyMoon ? 5 : 3.6, uExp: O.exp, uKey: 1, uKeyC: O.key, uL: O.L, uE0: O.E0, uEx: O.Ex, uEm: O.Em, uGl: O.gl, uLaz: O.laz, uAir: LIGHT.airT, uHaze: O.haze || 1, uShade: O.shade });
+LIGHT.uniforms = O => ({ uT: O.shadowT, uPen: O.keyMoon ? 6 : 3.6 * (1 + .34 * Math.log2(Math.max(1, APP.zoom))), uExp: O.exp, uKey: 1, uKeyC: O.key, uL: O.L, uE0: O.E0, uEx: O.Ex, uEm: O.Em, uGl: O.gl, uLaz: O.laz, uAir: LIGHT.airT, uHaze: O.haze || 1, uShade: O.shade });

@@ -25,7 +25,7 @@ UI.opening = function (dt) {
   const s = UI.intro += dt, end = UI.calm ? 1.4 : 13; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
   if (UI.intro >= 90) { APP.mist = Math.max(0, APP.mist - dt * 1.6); APP.lift *= Math.exp(-dt * 5); APP.veil0 = Math.min(APP.veil0, APP.mist); if (APP.mist <= 0 && Math.abs(APP.lift) < 2) UI.settle(); return; }
   if (UI.calm) { APP.mist = Math.pow(1 - sstep(.1, 1, s / end), 1.1); APP.veil0 = APP.mist; APP.lift = 0; if (s >= end) UI.settle(); return; }
-  if (s < 8.3) { UI.tu = 513 + 16 * (s / 8.3); UI.head = 130 - 8 * sstep(0, 10, s); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7 ? Math.pow(1 - sstep(.3, 4.6, s), 1.15) : Math.pow(sstep(7, 8.2, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
+  if (s < 8.3) { UI.tu = 513 + 16 * (s / 8.3); UI.head = 130 - 8 * sstep(0, 10, s); UI.lx = APP.lookX = -4.4 * (1 - sstep(2, 8, s)); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7 ? Math.pow(1 - sstep(.3, 4.6, s), 1.15) : Math.pow(sstep(7, 8.2, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
   else { UI.tu = 538 + 9 * ((s - 8.3) / 4.7); UI.head = 15 - 8 * sstep(7.6, 13.2, s); APP.lift = -260 * Math.pow(1 - sstep(8.3, 12.8, s), 1.4); APP.mist = Math.pow(1 - sstep(8.2, 11.4, s), 1.25); APP.veil0 = 0; }
   if (s >= end) UI.settle();
 };
@@ -47,7 +47,7 @@ UI.labels = function () {
   if (!UI.on) { if (UI.shown) { UI.names.forEach(n => n.e.classList.remove('on')); UI.shown = false; } return; } UI.shown = true;
   UI.tick = (UI.tick || 0) + 1; const re = UI.tick % 12 === 1, used = [], W = APP.canvas.clientWidth, H = APP.canvas.clientHeight, P = UI.runPts();
   for (const n of UI.names) {
-    if (re || !n.p) { n.ok = false; const p = P[n.i], m = p.length; for (const f of [.42, .6, .28, .78, .14]) { const q = p[Math.floor(f * (m - 1))], s = UI.project(q[0], q[1], q[2]); if (s && s[0] > 34 && s[0] < W - 34 && s[1] > 80 && s[1] < H - (UI.sel >= 0 ? 240 : 110) && UI.seen(q[0], q[1], q[2])) { n.p = q; n.ok = true; break; } } }
+    if (re || !n.p) { n.ok = false; const p = P[n.i], m = p.length; for (const f of UI.sel === n.i ? [.02, .12, .3, .5, .7] : [.42, .6, .28, .78, .14]) { const q = p[Math.floor(f * (m - 1))], s = UI.project(q[0], q[1], q[2]); if (s && s[0] > 34 && s[0] < W - 34 && s[1] > 80 && s[1] < H - (UI.sel >= 0 ? 240 : 110) && UI.seen(q[0], q[1], q[2])) { n.p = q; n.ok = true; break; } } }
     let on = false; if (n.ok && n.p) { const s = UI.project(n.p[0], n.p[1], n.p[2]); if (s) { if (!n.w) n.w = n.e.offsetWidth || 80; const x = clamp(s[0] - n.w / 2, 6, W - n.w - 6), y = s[1] - 34; on = (UI.sel < 0 || UI.sel === undefined || UI.sel === n.i) && !used.some(u => x < u[0] + u[2] + 5 && x + n.w + 5 > u[0] && Math.abs(y - u[1]) < 27); if (on) used.push([x, y, n.w]); n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } n.e.classList.toggle('on', on);
   }
 };
