@@ -15,7 +15,7 @@ GLX.start = function (canvas) {
   if (cap.half) { const s = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES); cap.samples = s && s.length ? Math.max.apply(null, s) : 0; } else cap.samples = 0;
   GLX.gl = gl; GLX.cap = cap; return gl;
 };
-const HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp usampler2D;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\n';
+const HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp usampler2D;\nprecision highp sampler3D;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\n';
 GLX.program = function (vs, fs, name) {
   const gl = GLX.gl, p = gl.createProgram(), sh = [];
   [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); sh.push(s); });

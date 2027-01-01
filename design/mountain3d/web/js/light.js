@@ -18,10 +18,10 @@ LIGHT.SNOW = [
   [26, [1.68, 1.71, 1.62], [.104, .153, .276]],
   [15, [1.76, 1.61, 1.29], [.103, .15, .269]],
   [10, [1.9, 1.25, .688], [.0986, .141, .254]],
-  [6.5, [1.9, .934, .393], [.0946, .131, .239]],
-  [4, [1.76, .666, .263], [.092, .123, .226]],
-  [2.5, [1.64, .501, .202], [.0881, .115, .213]],
-  [1.2, [1.47, .382, .175], [.0843, .108, .199]],
+  [6.5, [1.9, .934, .393], [.114, .145, .247]],
+  [4, [1.76, .666, .263], [.115, .142, .236]],
+  [2.5, [1.64, .501, .202], [.105, .127, .22]],
+  [1.2, [1.47, .382, .175], [.0924, .114, .202]],
   [0, [.938, .254, .164], [.0792, .0981, .184]],
   [-1.2, [.425, .157, .165], [.0708, .0915, .165]],
   [-2.9, [0, 0, 0], [.0541, .0746, .138]],
@@ -86,4 +86,4 @@ LIGHT.at = function (m, glare, back) { // back: how much the camera looks toward
   // height of the shadow that rises through the air at dusk and sinks at dawn
   const SX = [26, 10, 6, 3, 1, 0, -1, -1.4, -3], SY = [900, 1500, 1950, 2450, 2950, 3400, 4600, 4600, -2000]; let a = 0; const es = Math.max(-3, Math.min(26, p.el)); while (a < SX.length - 2 && SX[a + 1] > es) a++; O.sun = LIGHT.vec(p.az, p.el); O.sunC = [0, 1, 2].map(q => Math.max(moon ? 0 : k0[7][q], 0) * EX * sm(-1.6, -.3, p.el)); O.shade = [SY[a] + (SY[a + 1] - SY[a]) * (SX[a] - es) / (SX[a] - SX[a + 1]), 520]; return O;
 };
-LIGHT.uniforms = O => ({ uT: O.shadowT, uAirZ: 1 - .42 * sstep(1.3, 5, APP.zoom || 1), uPen: O.keyMoon ? 6 : 2.1 * (1 + .34 * Math.log2(Math.max(1, APP.zoom))), uExp: O.exp, uKey: 1, uKeyC: O.key, uL: O.L, uE0: O.E0, uEx: O.Ex, uEm: O.Em, uGl: O.gl, uLaz: O.laz, uAir: LIGHT.airT, uHaze: O.haze || 1, uShade: O.shade });
+LIGHT.uniforms = O => ({ uT: O.shadowT, uAirZ: 1 - .42 * sstep(1.3, 5, APP.zoom || 1), uPen: O.keyMoon ? 6 : 3.2, uExp: O.exp, uKey: 1, uKeyC: O.key, uL: O.L, uE0: O.E0, uEx: O.Ex, uEm: O.Em, uGl: O.gl, uLaz: O.laz, uAir: LIGHT.airT, uHaze: O.haze || 1, uShade: O.shade });

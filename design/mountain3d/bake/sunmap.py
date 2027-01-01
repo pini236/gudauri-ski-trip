@@ -3,6 +3,11 @@ import numpy as np,cv2,time,json,numba as nb
 from horizon import horizon,sunpos
 t0=time.time()
 h0=np.load('out/core_h.npy'); h1=np.load('out/mid_h.npy'); h2=np.load('out/h_far0.npy')
+def raised(h1,h2): # the heights as they stand in the picture: Kazbek and the ranges behind it are higher than in the survey
+  from kazbek import up as kup
+  sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); X=-20480+(np.arange(4096)+.5)*10; Y=24480-(np.arange(4096)+.5)*10; XX,YY=np.meshgrid(X,Y); h1=kup(h1.astype(np.float64),.45*(1-sm(5500.,12500.,np.hypot(XX-2040,YY-20780)))).astype(np.float32)
+  n=h2.shape[0]; X=-81920+80*(np.arange(n)+.5); Y=93920-80*(np.arange(n)+.5); XX,YY=np.meshgrid(X,Y); h2=kup(h2.astype(np.float64),.45*(1-sm(5500.,12500.,np.hypot(XX-2040,YY-20780)))); w=np.maximum(h2-1500,0); hb=sm(24000.,28000.,YY)*(1-sm(52000.,62000.,YY))*sm(4300.,8300.,XX-.1*(YY-27000))*(1-sm(20000.,30000.,XX))*(.50+.60*sm(33000.,42000.,YY)); return h1,(h2+hb*w*(w/1700.)**.8).astype(np.float32)
+if __name__=="__main__": h1,h2=raised(h1,h2)
 if __name__=="__main__":
   # the edge of a shadow follows the ridge, not every bump of the snow: both the ridge and the ground it falls on are taken a little smoother than they are drawn.
   # Houses are left out, they have a live shadow of their own
@@ -48,7 +53,7 @@ def pick(T,cnt,O): # two longest intervals in time order; merge gaps under 5 min
                 O[0,i,j]=a[0]; O[1,i,j]=b[0]; O[2,i,j]=a[1] if k>1 else b[0]; O[3,i,j]=b[1] if k>1 else b[0]
 if __name__=='__main__':
     h1=paste(h1,h0,0,0,6144,10.,0,4000,20480) if False else h1
-    h2=paste(h2,h1,0,4000,20480,80.,0,12000,81920); np.save('out/far_h.npy',h2)
+    h2=paste(h2,h1,0,4000,20480,80.,0,12000,81920); np.save('out/far_h_up.npy',h2)
     ts=np.r_[np.arange(485,640,1.5),np.arange(640,930,6.),np.arange(930,1096,1.5)]; az,el=sunpos(ts); print(len(ts),ts[0],ts[-1])
     # surface of the cloud sea (terrain below it is drowned): the shadow of the massif lies on it
     sea=np.maximum(cv2.resize(h1,(1024,1024),interpolation=cv2.INTER_AREA),2080.)

@@ -9,6 +9,9 @@ vec2 uvc(vec2 p){ return vec2(p.x+6144.,6144.-p.y)/12288.; }
 vec2 uvm(vec2 p){ return vec2(p.x+20480.,24480.-p.y)/40960.; }
 vec2 uvf(vec2 p){ return vec2(p.x+81920.,93920.-p.y)/163840.; }
 float wCore(vec2 p){ vec2 a=abs(p)/6144.; return 1.-smoothstep(.90,.985,max(a.x,a.y)); }
+// the close picture of Kazbek: 10 km, its middle at (2020,17080)
+vec2 uvz(vec2 p){ return vec2(p.x+3100.,22200.-p.y)/10240.; }
+float wKz(vec2 p){ vec2 a=abs(p-vec2(2020.,17080.)); return 1.-smoothstep(4650.,5060.,max(a.x,a.y)); }
 float wMid(vec2 p){ vec2 a=abs(p-vec2(0.,4000.))/20480.; return 1.-smoothstep(.92,.985,max(a.x,a.y)); }
 float H(vec2 p){ float c=wCore(p); if(c>=1.) return h16(uHc,uvc(p)); float m=wMid(p),h=0.; if(m<1.) h=h16(uHf,uvf(p)); if(m>0.) h=mix(h,h16(uHm,uvm(p)),m); if(c>0.) h=mix(h,h16(uHc,uvc(p)),c); return h; }
 float bend(vec2 d){ return dot(d,d)*6.828e-8; }`;

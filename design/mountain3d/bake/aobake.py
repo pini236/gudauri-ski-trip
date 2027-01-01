@@ -21,6 +21,7 @@ def bake(h,r,fup,naz=40):
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='mid': np.save('out/mid_ao.npy',bake(np.load('out/mid_h.npy'),10.,None,32)); sys.exit()
 if __name__=='__main__':
     t=time.time(); h0=np.load('out/core_h.npy'); h1=np.load('out/mid_h.npy'); h2=np.load('out/far_h.npy')
+    from sunmap import raised; h1,_=raised(h1,h2); h2=np.load('out/far_h_up.npy')
     a2=bake(h2,80.,None,24); np.save('out/far_ao.npy',a2); print('far',a2.mean(),time.time()-t,flush=True)
     a1=bake(h1,10.,None,32); np.save('out/mid_ao.npy',a1); print('mid',a1.mean(),time.time()-t,flush=True)
     a0=bake(h0,3.,lambda az: up(horizon(h1,az,10.,450.),4096,3.,-6144,6144,10.,-20480,24480),36); np.save('out/core_ao.npy',a0); print('core',a0.mean(),a0.min(),a0.max(),time.time()-t,flush=True)
