@@ -1,1 +1,0 @@
-(async () => { const gl = GLX.gl, px = new Uint8Array(4), fin = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); APP.t = 545; APP.head = 20; APP.zoom = 1; APP.mist = 0; APP.frame(); fin(); const a = performance.now(); for (let i = 0; i < 4; i++) APP.frame(); fin(); return ((performance.now() - a) / 4).toFixed(0) + ' err ' + gl.getError(); })()
