@@ -69,10 +69,10 @@ GLX.tex = function (w, h, f, data) {
 GLX.target = function (list, depth) { // framebuffer from textures or renderbuffers
   const gl = GLX.gl, fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   list.forEach((c, i) => { if (c.rb) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.RENDERBUFFER, c.rb); else gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, c.t, 0); });
-  if (depth) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth.rb);
+  if (depth) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, depth.fmt === gl.DEPTH24_STENCIL8 ? gl.DEPTH_STENCIL_ATTACHMENT : gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth.rb);
   const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return { fb, w: list[0].w, h: list[0].h, ok };
 };
-GLX.rb = function (w, h, fmt, samples) { const gl = GLX.gl, rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); if (samples > 1) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, fmt, w, h); else gl.renderbufferStorage(gl.RENDERBUFFER, fmt, w, h); return { rb, w, h }; };
+GLX.rb = function (w, h, fmt, samples) { const gl = GLX.gl, rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); if (samples > 1) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, fmt, w, h); else gl.renderbufferStorage(gl.RENDERBUFFER, fmt, w, h); return { rb, w, h, fmt }; };
 GLX.full = function () { const gl = GLX.gl; if (!GLX.vao0) GLX.vao0 = gl.createVertexArray(); gl.bindVertexArray(GLX.vao0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
 GLX.FULLVS = 'out vec2 vUV;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vUV=p*.5+.5;gl_Position=vec4(p,0.,1.);}';

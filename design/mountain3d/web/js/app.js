@@ -38,8 +38,8 @@ APP.camera = function () {
 };
 APP.targets = function () {
   const gl = GLX.gl, c = GLX.cap, w = APP.w, h = APP.h, T = {}; const hf = c.half ? { i: gl.RGBA16F, f: gl.RGBA, t: gl.HALF_FLOAT } : { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE };
-  const s = Math.min(APP.msaa, c.samples); T.ms = s > 1; T.hdr = GLX.tex(w, h, hf); if (T.ms) { T.col = GLX.rb(w, h, gl.RGBA16F, s); T.dep = GLX.rb(w, h, gl.DEPTH_COMPONENT24, s); T.draw = GLX.target([T.col], T.dep); if (!T.draw.ok) T.ms = false; }
-  if (!T.ms) { T.dep = GLX.rb(w, h, gl.DEPTH_COMPONENT24, 0); T.draw = GLX.target([T.hdr], T.dep); } T.res = GLX.target([T.hdr]);
+  const s = Math.min(APP.msaa, c.samples); T.ms = s > 1; T.hdr = GLX.tex(w, h, hf); if (T.ms) { T.col = GLX.rb(w, h, gl.RGBA16F, s); T.dep = GLX.rb(w, h, gl.DEPTH24_STENCIL8, s); T.draw = GLX.target([T.col], T.dep); if (!T.draw.ok) T.ms = false; }
+  if (!T.ms) { T.dep = GLX.rb(w, h, gl.DEPTH24_STENCIL8, 0); T.draw = GLX.target([T.hdr], T.dep); } T.res = GLX.target([T.hdr]);
   T.bl = []; let a = w, b = h; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const t = GLX.tex(a, b, c.half ? { i: gl.RGBA16F, f: gl.RGBA, t: gl.HALF_FLOAT } : hf); t.fb = GLX.target([t]); T.bl.push(t); }
   APP.T = T;
 };
@@ -48,11 +48,11 @@ APP.frame = function () {
   const gl = GLX.gl; APP.size(); const T = APP.T, cam = APP.cam = APP.camera(), sn = LIGHT.sun(APP.t), sd = LIGHT.vec(sn.az, sn.el), O = APP.O = LIGHT.at(APP.t, 1.05 * sstep(.74, .985, sd[0] * cam.F[0] + sd[1] * cam.F[1] + sd[2] * cam.F[2]) * sstep(-2.6, .6, sn.el) * (1 - .55 * sstep(5, 14, sn.el))), H = { uHc: DATA.tex.core.h, uHm: DATA.tex.mid.h, uHf: DATA.tex.far.h, uEye: cam.eye }, U = Object.assign({ uVP: cam.vp, uTime: APP.time, uNight: O.night }, H, LIGHT.uniforms(O)); U.uHaze *= 1 + 1.5 * sstep(.55, .98, sd[0] * cam.F[0] + sd[1] * cam.F[1]) * sstep(12, 3, sn.el) * sstep(-5, -1, sn.el);
   { const k = sstep(620, 700, O.t) * (1 - sstep(900, 985, O.t)), wd = APP.wind(40); U.uCs = [wd[0] * 1.6, wd[1] * 1.6, .62 * k * (APP.cs === undefined ? 1 : APP.cs)]; }
   TER.bounce(U); SHD.draw(cam, O); CLOUD.light(O); APP.patches = TER.select(cam, APP.tpx); LIFE.Q = LIFE.times(O.t, O.el); if (!APP.noCloud) CLOUD.pre(U, cam, O);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
   gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U); LIFE.soft(U, cam, O);
-  gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
+  gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]); }
   const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom
   let src = HD; GLX.use(APP.pDown); T.bl.forEach((t, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: src, uPxl: [1 / src.w, 1 / src.h], uFirst: i ? 0 : 1 }); GLX.full(); src = t; });
