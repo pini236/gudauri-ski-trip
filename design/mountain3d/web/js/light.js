@@ -11,7 +11,7 @@ LIGHT.sun = function (m) { // local minutes -> azimuth (from north, clockwise) a
 LIGHT.vec = (az, el) => { const R = Math.PI / 180; return [Math.sin(az * R) * Math.cos(el * R), Math.cos(az * R) * Math.cos(el * R), Math.sin(el * R)]; };
 const lum = c => .25 * c[0] + .65 * c[1] + .10 * c[2];
 LIGHT.init = function () { const gl = GLX.gl, s = DATA.sky; LIGHT.NE = 2 * s.NE; LIGHT.buf = new Float32Array(s.NA * LIGHT.NE * 3); LIGHT.skyT = GLX.tex(s.NA, LIGHT.NE, { i: gl.RGB16F, f: gl.RGB, t: gl.FLOAT }, LIGHT.buf); LIGHT.airB = new Float32Array(24 * 3); LIGHT.airT = GLX.tex(24, 1, { i: gl.RGB16F, f: gl.RGB, t: gl.FLOAT }, LIGHT.airB); LIGHT.last = null; };
-LIGHT.MOON = { az: 226.5, el: 17, t: 990 }; // young moon; its shadows reuse the minute when the sun stood in the same direction
+LIGHT.MOON = { az: 226.5, el: 17, sky: 3.9, t: 990 }; // young moon; its shadows reuse the minute when the sun stood in the same direction
 // The grade of the day, composed in the colours that are seen and turned back into light by bake/grade.py (values that reach the film):
 // snow that faces the sun, and snow in open shade, by the height of the sun
 LIGHT.SNOW = [
@@ -58,6 +58,8 @@ LIGHT.row = (A, el) => { el = Math.max(A[A.length - 1][0], Math.min(A[0][0], el)
 // a smooth curve through the colours at the given heights (never past them), as a function of the height in degrees
 LIGHT.curve = (Z, C) => { const n = Z.length, X = Z.map(Math.sqrt), D = [0, 1, 2].map(q => { const s = []; for (let j = 0; j < n - 1; j++) s.push((C[j + 1][q] - C[j][q]) / (X[j + 1] - X[j])); return Array.from({ length: n }, (_, j) => { const a = s[Math.max(0, j - 1)], b = s[Math.min(n - 2, j)]; return a * b <= 0 ? 0 : 2 * a * b / (a + b); }); });
   return z => { const x = Math.sqrt(Math.max(Z[0], Math.min(Z[n - 1], z))); let j = 0; while (j < n - 2 && X[j + 1] <= x) j++; const h = X[j + 1] - X[j], t = (x - X[j]) / h, t2 = t * t, t3 = t2 * t; return [0, 1, 2].map(q => (2 * t3 - 3 * t2 + 1) * C[j][q] + (t3 - 2 * t2 + t) * h * D[q][j] + (3 * t2 - 2 * t3) * C[j + 1][q] + (t3 - t2) * h * D[q][j + 1]); }; };
+// where the moon is seen: in the direction its light comes from, low enough to stand in the picture over the cloud sea; a fifth of it is lit, as on that evening
+LIGHT.moon = O => { const F = LIGHT.vec(LIGHT.MOON.az, LIGHT.MOON.sky), R = LIGHT.vec(LIGHT.MOON.az + 90, 0), U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]], e = 52 * Math.PI / 180, k = Math.hypot(.80, -.60); return { uMF: F, uMR: R, uMU: U, uMS: [Math.sin(e) * .80 / k, -Math.sin(e) * .60 / k, -Math.cos(e)], uMoon: (x => x * x * (3 - 2 * x))(Math.min(1, Math.max(0, (-1.6 - O.el) / 2.6))) }; };
 LIGHT.at = function (m, glare, back, lean) { // back: how much the camera looks toward the sun, 0 to 1; then the shade is a dark shape against the sky
   const s = DATA.sky, p = LIGHT.sun(m), E = s.EL, el = Math.max(E[0], Math.min(E[E.length - 1] - 1e-6, p.el)); let i = 0; while (E[i + 1] <= el) i++; const f = (el - E[i]) / (E[i + 1] - E[i]), mix = (a, b) => a.map((v, k) => v + (b[k] - v) * f), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // exposure: what a photographer would choose, by the height of the sun; after sunset it lets the evening fall. Into the sun the picture closes a little

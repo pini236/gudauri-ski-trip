@@ -5,7 +5,7 @@ const STAR = {};
 STAR.eq = m => { const R = Math.PI / 180, th = (280.46061837 + 360.98564736629 * (2461417.5 + (m / 60 - 4) / 24 - 2451545) + 44.495) * R, s = Math.sin(th), c = Math.cos(th), sl = Math.sin(42.51 * R), cl = Math.cos(42.51 * R); return new Float32Array([-s, -sl * c, cl * c, c, -sl * s, cl * s, 0, cl, sl]); };
 // how much of a star the high ice cloud covers; the same cloud is drawn in the sky
 const CIRG = `float cirA(vec3 D,vec3 eye,vec2 wd,float dv,sampler2D no,out float w1){ float tt=(9800.-eye.z)/(D.z+.022),hl=length(D.xy); vec2 p=eye.xy+D.xy*tt+wd; w1=textureLod(no,p/150000.,3.).b; float w2=textureLod(no,p/64000.+.3,2.).b,lr=log(tt*hl/10000.),th=atan(D.y,D.x)/6.2831853;
-    float ac=th-.050*lr+(w2-.5)*.030+(w1-.5)*.045,al=lr*.40-dot(wd,vec2(.8,.6))/190000.+w1*.16,pu=dv*1.,gu=.40*pu/(D.z+.022),gv=pu/6.2832/max(hl,.3);
+    float ac=th-.050*lr+(w2-.5)*.015+(w1-.5)*.038,al=lr*.40-dot(wd,vec2(.8,.6))/190000.+w1*.16,pu=dv*1.,gu=.40*pu/(D.z+.022),gv=pu/6.2832/max(hl,.3);
     float f=textureGrad(no,vec2(al,ac*9.),vec2(gu,0.),vec2(0.,gv*9.)).b*.50+textureGrad(no,vec2(al*2.1+.2,ac*31.+.2),vec2(gu*2.1,0.),vec2(0.,gv*31.)).b*.31+textureGrad(no,vec2(al*4.6+.7,ac*93.+.7),vec2(gu*4.6,0.),vec2(0.,gv*93.)).b*.19; float cov=smoothstep(.40,.68,w1*.45+w2*.55);
     float a=smoothstep(.40,.80,f+cov*.30-.14); return a*a*(.25+.75*smoothstep(.10,.55,a))*smoothstep(.006,.11,D.z); }`;
 STAR.init = async function (files) {

@@ -1,7 +1,7 @@
 'use strict';
 const APP = { t: 1025, head: 7, zoom: 1, time: 0, q: 1, sel: -1, map: 0 };
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mixf = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const SKYFS = GLIGHT + CIRG + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uCir,uResY; uniform mat3 uEq; uniform vec3 uCirC,uCirA,uSun,uSunC; uniform vec2 uWd;
+const SKYFS = GLIGHT + CIRG + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uCir,uResY; uniform mat3 uEq; uniform vec3 uCirC,uCirA,uSun,uSunC,uMR,uMU,uMF,uMS; uniform float uMoon; uniform vec2 uWd;
 float hs(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU); float el=degrees(asin(D.z)),v=el<0.?-sqrt(-el/14.):sqrt(el/90.); float az=acos(clamp(dot(normalize(D.xy),uLaz),-1.,1.))/3.14159265;
   vec3 c=texture(uSky,vec2(pow(az,.625)*(47./48.)+.5/48.,(clamp(v,-1.,1.)*.5+.5)*(127./128.)+.5/128.)).rgb*uExp;
@@ -9,7 +9,11 @@ void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU);
     vec3 e=D*uEq; float gb=dot(e,vec3(-.8677,-.1981,.4560)),gl0=dot(e,vec3(-.0549,-.8734,-.4838)),cyg=dot(e,vec3(.43,-.55,.72)); float du=texture(uNo,e.xy*1.1).b*.5+texture(uNo,e.yz*2.3+.3).b*.3+texture(uNo,e.zx*5.1+.6).b*.2,w=.17+.06*gl0,bd=exp(-gb*gb/(w*w)),rf=smoothstep(.50,.60,texture(uNo,e.zx*1.7+.2).b*.6+texture(uNo,e.xy*4.3+.1).b*.4)*exp(-pow((gb-.015)/.055,2.)); bd*=(.55+.45*smoothstep(-.3,.9,cyg)+.35*max(gl0,0.))*(.5+1.1*smoothstep(.30,.80,du))*(1.-.6*rf);
     float s=0.; vec3 sc=vec3(0.); float pxl=max(uTan.y*2./uResY,.00022); for(int k=0;k<2;k++){ float sz=k==0?170.:330.; vec3 g=e*sz+float(k)*17.3,i=floor(g+.5); float r=hs(i),th=k==0?.50:.62-.40*min(bd,1.); if(r>th){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.6; vec3 q=normalize((i+o-float(k)*17.3)/sz); float dd=length(e-q),u=(r-th)/(1.-th),m=(k==0?.030+.16*u*u*u*u:.020+.05*u*u*u); sc+=m*exp(-dd*dd/(pxl*pxl*.72))*mix(vec3(1.,.84,.70),vec3(.74,.85,1.),hs(i+1.7)); } }
     c+=(sc*2.3+bd*vec3(.046,.046,.054))*uStars*smoothstep(-.5,9.,el); }
-  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*22.*exp(-pow(th/.0043,3.4))+h*(1.05/(1.+pow(th/.0108,2.3))+.19/(1.+pow(th/.068,2.1))+.050/(1.+pow(th/.30,2.5))); }
+  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*22.*exp(-pow(th/.0044,2.5))+h*vec3(1.,.95,.84)*(.92/(1.+pow(th/.0098,2.2))+.15/(1.+pow(th/.060,2.1))+.046/(1.+pow(th/.30,2.5))); }
+  if(uMoon>.002){ // the young moon of that evening: a thin lit edge turned to the sun below the horizon, the rest in the light of the earth
+    float cm=dot(D,uMF); vec2 m9=vec2(dot(D,uMR),dot(D,uMU))/.0060; float r=length(m9),aa=uTan.y*2./uResY/.0060,th=acos(clamp(cm,-1.,1.)); if(cm>.9){ float disc=smoothstep(1.+aa,1.-aa,r); vec3 n=vec3(m9,sqrt(max(1.-r*r,0.)));
+      float sea=textureLod(uNo,m9*.085+.31,1.).b*.6+textureLod(uNo,m9*.21+.7,1.).b*.4,ma=mix(.62,1.12,smoothstep(.36,.60,sea)),li=smoothstep(-.02,.42,dot(n,uMS)); c+=vec3(.012,.016,.026)*ma*disc*uMoon; /* its dark part is the sky before it and the light of the earth: never darker than the sky */ c+=vec3(1.,.95,.85)*disc*li*(.8+.3*ma)*3.4*uMoon;
+      c+=vec3(.80,.88,1.)*uMoon*(.060/(1.+pow(th/.0125,2.1))+.020/(1.+pow(th/.055,2.0))+.010/(1.+pow(th/.22,2.4))); } }
   // high ice cloud: its fibres run in long spirals around the place, so from every side they come slanting out of the distance
   if(uCir>0.&&D.z>.004){ float w1,a=cirA(D,uEye,uWd,uTan.y*2./1700.,uNo,w1)*uCir;
     float mu=max(dot(D,uL),0.); c=c*(1.-a*.5)+a*(uCirC*(.75+.9*pow(mu,6.)+3.5*pow(mu,60.))+uCirA)*uExp; }
@@ -17,7 +21,7 @@ void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU);
 const POSTFS = `in vec2 vUV; out vec4 o; uniform sampler2D uHdr,uBl; uniform vec2 uRes; uniform float uTime,uBloom,uFade,uSat; uniform vec3 uFadeC;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 film(vec3 c){ const mat3 X=mat3(.90,.05,.05,.055,.89,.055,.04,.04,.92); c=X*max(c,vec3(0.)); vec3 l=log2(max(c,vec3(1e-6))/.18); vec3 y=1./(1.+exp(-(l*.84-.10))); return y; }
-void main(){ vec3 c=texture(uHdr,vUV).rgb; vec3 b=texture(uBl,vUV).rgb; c=mix(c,b,uBloom); vec2 q=vUV*2.-1.; c*=1.-.16*dot(q,q)*.5; c=film(c); float g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,uSat); c=c*(1.+.055*(c-.5)*(1.-c)*4.); { float lim=c.r>c.b?.64*c.r+.36*c.b:.5*(c.r+c.b)+.012,ov=max(c.g-lim,0.); c+=vec3(.55*step(c.b,c.r),-.92,.30*step(c.b,c.r))*ov; } 
+void main(){ vec3 c=texture(uHdr,vUV).rgb; vec3 b=texture(uBl,vUV).rgb; c=mix(c,b,uBloom); vec2 q=vUV*2.-1.; c*=1.-.16*dot(q,q)*.5; c=film(c); float g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,uSat); c=c*(1.+.055*(c-.5)*(1.-c)*4.); { float lim=c.r>c.b?.64*c.r+.36*c.b:.5*(c.r+c.b)+.012,ov=max(c.g-lim,0.); ov*=1.-smoothstep(.07,.19,ov); /* the green of a run stays */ c+=vec3(.55*step(c.b,c.r),-.92,.30*step(c.b,c.r))*ov; } 
   c=clamp(c*1.055-.004,0.,1.); c=mix(c,uFadeC,uFade); float n=hs(gl_FragCoord.xy+fract(uTime)*61.)+hs(gl_FragCoord.yx+fract(uTime*1.7)*37.)-1.; c+=n*(.012+.010*(1.-g)); o=vec4(c,1.); }`;
 const DOWNFS = `in vec2 vUV; out vec4 o; uniform sampler2D uS; uniform vec2 uPxl; uniform float uFirst; vec3 s(vec2 d){ vec3 c=texture(uS,vUV+d*uPxl).rgb; return uFirst>.5?min(c,vec3(30.)):c; }
 void main(){ vec3 a=s(vec2(-1,-1))+s(vec2(1,-1))+s(vec2(-1,1))+s(vec2(1,1)),b=s(vec2(-2,-2))+s(vec2(2,-2))+s(vec2(-2,2))+s(vec2(2,2)),c=s(vec2(0,-2))+s(vec2(-2,0))+s(vec2(2,0))+s(vec2(0,2)),d=s(vec2(0)); o=vec4(a*.125+b*.03125+c*.0625+d*.125,1.); }`;
@@ -51,7 +55,7 @@ APP.frame = function () {
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
-  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U); LIFE.soft(U, cam, O);
+  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, ...LIGHT.moon(O), uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U); LIFE.soft(U, cam, O);
   gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]); }
   const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom

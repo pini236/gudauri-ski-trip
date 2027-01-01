@@ -38,7 +38,7 @@ void main(){
   N.z=sqrt(max(1.-dot(N.xy,N.xy),.02)); vec3 Nb=N;
   // finer relief than the data holds: patches of wind-packed snow between smooth powder, lanes of the groomer, ski tracks
   float gr=smoothstep(-3.,3.,ln.y),road=smoothstep(-px*.6-.3,px*.6+.3,ln.x);
-  vec4 n3=texture(uNo,p/1900.),n4=texture(uNo,p/330.+.5); vec2 wp=p+(vec2(n4.b,n3.b)-.5)*260.; vec4 n1=texture(uNo,rot(wp,1.05)/230.),n2=texture(uNo,rot(wp,-.1)/61.+.3),n5=texture(uNo,p/520.+.2); float f1=1.-smoothstep(1.2,9.,foot),f2=1.-smoothstep(.3,2.2,foot);
+  vec4 n3=texture(uNo,p/1900.),n4=texture(uNo,p/330.+.5); vec2 wp=p+34.*vec2(sin(p.y*.0113+1.3+2.*sin(p.x*.0041)),sin(p.x*.0127+.7+2.*sin(p.y*.0037)))+13.*vec2(sin(p.y*.031+p.x*.011),sin(p.x*.029-p.y*.013+2.)); /* a smooth bend: bent by an eight bit picture the grain breaks along its steps, as the rings of a tree */ vec4 n1=texture(uNo,rot(wp,1.05)/230.),n2=texture(uNo,rot(wp,-.1)/61.+.3),n5=texture(uNo,p/520.+.2); float f1=1.-smoothstep(1.2,9.,foot),f2=1.-smoothstep(.3,2.2,foot);
   float wind=smoothstep(.42,.72,n5.b*.6+n3.b*.5)*(.35+.65*smoothstep(.985,.90,N.z)); 
   vec2 sl=(n1.rg-.5)*.20*f1*(1.-.9*gr)*(.12+wind)+(n2.rg-.5)*.15*f2*(1.-.75*gr)*(.25+wind); 
   vec2 gL; { float jx=dFdx(ln.y),jy=dFdy(ln.y),det=dx.x*dy.y-dx.y*dy.x; gL=vec2(jx*dy.y-jy*dx.y,jy*dx.x-jx*dy.x)/(abs(det)<1e-5?1e-5:det); gL/=max(length(gL),.3); } // across the run, toward its middle
@@ -99,7 +99,7 @@ void main(){
 // low resolution top view of the light leaving the ground: feeds the bounce light
 const RADFS = GH + GLIGHT + `in vec2 vUV; uniform sampler2D uNm,uSm; uniform sampler2DArray uMa; out vec4 o; void main(){ vec2 u=vUV; vec3 n=textureLod(uNm,u,2.2).rgb,N=vec3(n.xy*2.-1.,0.); N.z=sqrt(max(1.-dot(N.xy,N.xy),.02)); const vec2 e=vec2(.25,-.25)/1024.; float S=(lit(textureLod(uSm,u+e.xx,1.))+lit(textureLod(uSm,u+e.xy,1.))+lit(textureLod(uSm,u+e.yx,1.))+lit(textureLod(uSm,u+e.yy,1.)))*.25; vec3 M=textureLod(uMa,vec3(u,0.),1.5).rgb; float z=h16(uHm,u); vec3 al=mix(vec3(.88,.90,.92),vec3(.2,.18,.17),clamp(n.b+M.g*.7,0.,1.)); o=vec4(al*(keyCol(z)*S*max(dot(N,uL),0.)+skyE(N)*M.r),1.); }`;
 // the runs are groomed smooth at night; through the day skiers cut them up
-TER.skied = t => { t = ((t % 1440) + 1440) % 1440; return .24 + .62 * sstep(530, 800, t) * (1 - sstep(1105, 1230, t)); };
+TER.skied = t => { t = ((t % 1440) + 1440) % 1440; return .24 + .62 * sstep(530, 800, t) * (1 - sstep(1080, 1170, t)); };
 TER.programs = function () { TER.prog = GLX.program(TVS, TFS, 'terrain'); TER.rad = GLX.program(GLX.FULLVS, RADFS, 'bounce'); };
 TER.noiseMap = function () {
   const gl = GLX.gl;
