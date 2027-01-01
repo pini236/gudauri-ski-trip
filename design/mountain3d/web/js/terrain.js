@@ -6,7 +6,7 @@ layout(location=0) in vec2 aG; layout(location=1) in vec4 aI; uniform mat4 uVP; 
 void main(){ float q=aI.z/16.; vec2 p=aI.xy+aG*q; float h=H(p); vec3 d=vec3(p,h)-uEye; float k=smoothstep(.70,.96,length(d)/aI.w); vec2 g=aG-fract(aG*.5)*2.*k; p=aI.xy+g*q; h=k>0.?H(p):h; vW=vec3(p,h); d=vW-uEye; d.z-=bend(d.xy); gl_Position=uVP*vec4(d,1.); }`;
 const TFS = GH + GLIGHT + GSHD + `
 in vec3 vW; layout(location=0) out vec4 oC;
-uniform sampler2D uNc,uNm,uNf,uSc,uSm,uSf,uMc,uMm,uMf,uLc,uNo,uRad,uTrk,uVg; uniform float uTime,uMap,uPx,uNight,uVl,uEv; uniform vec4 uTouch; uniform vec3 uCs;
+uniform sampler2D uNc,uNm,uNf,uSc,uSm,uSf,uMc,uMm,uMf,uLc,uNo,uRad,uTrk,uVg; uniform float uTime,uMap,uPx,uNight,uVl,uFl,uEv; uniform vec4 uTouch; uniform vec3 uCs;
 float lit4(sampler2D s,vec2 u,float t){ vec2 z=vec2(textureSize(s,0)); int l=int(clamp(log2(max(fwidth(u.x),fwidth(u.y))*z.x+1e-4)+.2,0.,6.)); z=vec2(textureSize(s,l)); vec2 q=u*z,f=fract(q)-.5; ivec2 i=ivec2(floor(q)),m=ivec2(z)-1; // compare first, blend after (3 x 3 spline): the edge of a shadow stays smooth
   vec3 wx=vec3(.5*(.5-f.x)*(.5-f.x),.75-f.x*f.x,.5*(.5+f.x)*(.5+f.x)),wy=vec3(.5*(.5-f.y)*(.5-f.y),.75-f.y*f.y,.5*(.5+f.y)*(.5+f.y)); float L=0.; for(int y=0;y<3;y++) for(int x=0;x<3;x++) L+=wx[x]*wy[y]*litT(texelFetch(s,clamp(i+ivec2(x-1,y-1),ivec2(0),m),l),t); return L; }
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
@@ -22,28 +22,32 @@ void main(){
   vec4 n3=texture(uNo,p/1900.),n4=texture(uNo,p/330.+.5); vec2 wp=p+(vec2(n4.b,n3.b)-.5)*260.; vec4 n1=texture(uNo,rot(wp,.55+n3.r)/230.),n2=texture(uNo,rot(wp,-.1)/61.+.3),n5=texture(uNo,p/520.+.2); float f1=1.-smoothstep(1.2,9.,foot),f2=1.-smoothstep(.3,2.2,foot);
   float wind=smoothstep(.42,.72,n5.b*.6+n3.b*.5)*(.35+.65*smoothstep(.985,.90,N.z)); 
   vec2 sl=(n1.rg-.5)*.20*f1*(1.-.9*gr)*(.12+wind)+(n2.rg-.5)*.15*f2*(1.-.75*gr)*(.25+wind); 
+  float ste=smoothstep(.965,.86,Nb.z)*(1.-gr)*(1.-road),nr9=1.-smoothstep(6.,20.,foot); vec2 fs=vec2(0.); if(ste*nr9>.01){ vec2 fd=Nb.xy/max(length(Nb.xy),.05)+(vec2(n3.r,n3.g)-.5)*.9; float m0=max(1.,3.4/max(foot,.01)); vec2 a0=dx*m0/380.,a1=dy*m0/380.; for(float k=-3.;k<3.5;k++) fs+=textureGrad(uNo,(p+fd*k*(26.+3.*k))/380.,a0,a1).rg-.5; fs*=ste*nr9/7.; sl+=fs*(.50+.5*n5.b); }
   float lane=sin(ln.y*1.12)*gr*smoothstep(19.,14.,ln.y)*(1.-smoothstep(1.4,4.,foot));
-  float tk=0.; if(wc>.5){ vec2 u=uvc(p),e=vec2(1./4096.,0.); float l=log2(max(foot/3.,.5)); tk=textureGrad(uTrk,u,dx*vec2(1.,-1.)/12288.,dy*vec2(1.,-1.)/12288.).r; vec2 tg=vec2(textureLod(uTrk,u+e.xy,l).r-textureLod(uTrk,u-e.xy,l).r,textureLod(uTrk,u-e.yx,l).r-textureLod(uTrk,u+e.yx,l).r); sl-=tg*.16*(1.-gr)*(1.-smoothstep(4.,9.,foot)); }
+  float tk=0.,sd=-12.,st=0.; if(wc>.5){ vec2 u=uvc(p),e=vec2(1./4096.,0.); float l=log2(max(foot/3.,.5)); vec2 t0=textureGrad(uTrk,u,dx*vec2(1.,-1.)/12288.,dy*vec2(1.,-1.)/12288.).rg,ta=textureLod(uTrk,u+e.xy,l).rg-textureLod(uTrk,u-e.xy,l).rg,tb=textureLod(uTrk,u-e.yx,l).rg-textureLod(uTrk,u+e.yx,l).rg; tk=t0.r; sl-=vec2(ta.r,tb.r)*.16*(1.-gr)*(1.-smoothstep(4.,9.,foot));
+    if(t0.g>.01){ sd=(t0.g-.5)*24.+(n2.b-.5)*2.6*f2; st=smoothstep(-px*.6-.45,px*.6+.45,sd)*(1.-.8*gr); vec2 gs=vec2(ta.g,tb.g)*4.; float q=(sd+1.9)/1.25,bk=exp(-q*q); sl=sl*(1.-.5*st)-gs*(q*bk*1.15)*(1.-gr)*(1.-smoothstep(1.6,4.5,foot)); } } // streets and yards lie lower, with the ploughed snow along them
   // rock breaks through the snow: a threshold broken up by ridged noise, and ledges that keep their snow
-  float rn=(n4.a-.5)*.30+(texture(uNo,p/71.).a-.5)*.46*(1.-smoothstep(3.,26.,foot))+(texture(uNo,p/19.+.2).a-.5)*.4*f2; float cl=wc>.5?.5:.52, w=.05+.10*smoothstep(2.,30.,foot);
+  float rn=(n4.a-.5)*.34+(texture(uNo,p/71.).a-.5)*.80*(1.-smoothstep(3.,26.,foot))+(texture(uNo,p/19.+.2).a-.5)*.62*f2; float cl=wc>.5?.5:.52, w=.05+.10*smoothstep(2.,30.,foot);
   float led=texture(uNo,vec2(dot(p,vec2(.8,.6))/210.+n4.b*.4,vW.z/58.)).a*.65+texture(uNo,vec2(dot(p,vec2(.6,-.8))/90.,vW.z/21.)).a*.35*(1.-smoothstep(3.,14.,foot));
-  float rock=smoothstep(cl-w,cl+w+.02,rk+rn*smoothstep(.06,.4,rk)-smoothstep(.34,.56,led)*.42*smoothstep(.5,.9,rk)); rock*=1.-road; rock=mix(rock,clamp(rk*.95,0.,1.),smoothstep(14.,60.,foot)*.7);
-  N=normalize(vec3(N.xy-(sl*(1.-rock)+rock*((texture(uNo,p/33.).rg-.5)*1.1*f2+(n1.rg-.5)*.8*f1+vec2(led-.45)*.35*(1.-smoothstep(4.,30.,foot))))*N.z,N.z));
+  float rf=rk+rn*smoothstep(.06,.4,rk)-smoothstep(.34,.56,led)*.42*smoothstep(.5,.9,rk),rock=smoothstep(cl-w,cl+w+.02,rf);
+  vec2 gR; { float hr=4.5*smoothstep(cl-.05,cl+.40,rf),jx=dFdx(hr),jy=dFdy(hr),det=dx.x*dy.y-dx.y*dy.x; gR=vec2(jx*dy.y-jy*dx.y,jy*dx.x-jx*dy.x)/(abs(det)<1e-5?1e-5:det); float l=length(gR); gR*=min(1.,1.4/max(l,1e-4))*(1.-smoothstep(5.,16.,foot))*step(.02,rk); } // the rock stands out of the snow and shades its own edge
+  rock*=1.-road; rock=mix(rock,clamp(rk*.95,0.,1.),smoothstep(14.,60.,foot)*.7);
+  N=normalize(vec3(N.xy-(sl*(1.-rock)+gR+rock*((texture(uNo,p/33.).rg-.5)*1.1*f2+(n1.rg-.5)*.8*f1+vec2(led-.45)*.35*(1.-smoothstep(4.,30.,foot))))*N.z,N.z));
   float fo=M.y; vec3 al=vec3(.895,.915,.94)*(1.-.10*M.z)*(.955+.08*n3.b)*(1.+.025*gr)*(1.+.022*lane)*(1.-.075*tk*(1.-gr));
   vec3 rc=mix(vec3(.095,.085,.080),vec3(.27,.232,.20),clamp(n4.b*.8+(led-.4)*.9,0.,1.))*(.72+.56*n1.b); rc=mix(rc,al,.06+.30*smoothstep(.55,.95,N.z)*n4.b); al=mix(al,rc,rock);
   // bare forest: grey-brown twigs over snow, seen as a grain of crowns
   float tr=texture(uNo,p/120.).b*.35+texture(uNo,p/41.+.1).b*.4+texture(uNo,p/15.).b*.25*f2; float fd=smoothstep(.40,.62,tr+fo*.62-.30)*smoothstep(.05,.3,fo); fd=mix(fd,fo*.9,smoothstep(8.,30.,foot)); al=mix(al,mix(vec3(.115,.10,.092),vec3(.20,.175,.16),n2.b),fd*.84*(1.-road)*(1.-rock));
-  al=mix(al,vec3(.20,.205,.215),road*.80);
-  float vg=0.; if(wc>.5){ vg=texture(uVg,uvc(p)).r; L*=houses(vW,vec3(0.,0.,1.)); float tr=smoothstep(.07,.60,vg)*(.25+.75*smoothstep(.38,.60,n4.b*.5+n2.b*.5)); al*=mix(vec3(1.),vec3(.80,.772,.74),tr*(1.-rock)*.85); } 
+  al=mix(al,mix(vec3(.60,.585,.565),vec3(.34,.33,.325),smoothstep(.30,.66,n2.b*.55+n4.b*.30+n1.b*.15)*smoothstep(-.5,2.6,sd)),st*.86*(1.-rock)); al=mix(al,vec3(.20,.205,.215),road*.80);
+  float vg=0.,vf=0.; if(wc>.5){ vec2 v2=texture(uVg,uvc(p)).rg; vg=v2.r; vf=v2.g; L*=houses(vW,vec3(0.,0.,1.)); float tr=smoothstep(.07,.60,vg)*(.25+.75*smoothstep(.38,.60,n4.b*.5+n2.b*.5)); al*=mix(vec3(1.),vec3(.86,.84,.815),tr*(1.-rock)*.8); } 
   // light
-  float nl=dot(N,uL),ao=M.x,vis=ao*(.5+.5*Nb.z); if(uCs.z>0.){ vec2 q=p+uCs.xy; float cv=textureLod(uNo,q/21000.,3.).b*.55+textureLod(uNo,q/7600.+.37,2.).b*.33+textureLod(uNo,q/2500.,2.).b*.12; L*=1.-uCs.z*smoothstep(.50,.60,cv); } vec3 key=keyCol(vW.z); float nlw=max(nl,0.);
+  float nl=dot(N,uL),ao=M.x,vis=ao*(.5+.5*Nb.z); if(uCs.z>0.){ vec2 q=p+uCs.xy; float cv=textureLod(uNo,q/21000.,3.).b*.55+textureLod(uNo,q/7600.+.37,2.).b*.33+textureLod(uNo,q/2500.,2.).b*.12; L*=1.-uCs.z*smoothstep(.50,.60,cv); } L*=1.-.85*clamp(dot(gR,uL.xy)/max(length(uL.xy),.05)*1.3,0.,1.); vec3 key=keyCol(vW.z); float nlw=max(nl,0.);
   float snow=(1.-rock)*(1.-fd)*(1.-road); vec3 R=reflect(-uL,N); float fw=pow(max(dot(R,V),0.),5.)*.55+pow(max(dot(-uL,V),0.),4.)*.25; 
   vec3 E=key*L*nlw*(1.+fw*snow);
   float aor=mix(ao,ao/(1.-.80*(1.-ao)),.85); vec3 Es=skyE(N)*aor*(1.-.40*smoothstep(.22,.92,vg));
   vec2 ub=uvm(p+Nb.xy*650.); vec3 B=textureLod(uRad,ub,2.6).rgb*.6+textureLod(uRad,ub,4.2).rgb*.4; Es+=B*(1.-vis)*1.05;
   vec3 c=al*(E+Es)/3.14159265;
   // glints of single crystals close by
-  c*=uExp; if(uVl>.004&&wc>.5){ float g=-log(1.-.996*vg); c+=al*vec3(1.,.47,.165)*(g*(.55+.45*Nb.z)+g*g*.35)*uVl; }
+  c*=uExp; if(uFl>.004&&vf>.004) c+=al*vec3(.90,.965,1.)*-log(1.-.996*vf)*(.72+.28*clamp(dot(N.xy,uL.xy)*2.+N.z,0.,1.))*uFl; if(uVl>.004&&wc>.5){ float g=-log(1.-.996*vg); c+=al*vec3(1.,.47,.165)*(g*(.55+.45*Nb.z)+g*g*.35)*uVl; }
   oC=vec4(air(c,uEye,vW,d),d*.001);
 }`;
 // low resolution top view of the light leaving the ground: feeds the bounce light
@@ -85,5 +89,5 @@ TER.select = function (cam, tpx) { // tpx: wanted size of one quad in pixels
   walk(TER.RX, TER.RY, TER.ROOT, 0); TER.n = n;
   const gl = GLX.gl; gl.bindBuffer(gl.ARRAY_BUFFER, TER.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, I.subarray(0, n * 4)); return n;
 };
-TER.draw = function (U) { const gl = GLX.gl, T = DATA.tex; GLX.use(TER.prog); GLX.sets(U); GLX.sets(SHD.uniforms()); GLX.sets({ uNc: T.core.n, uNm: T.mid.n, uNf: T.far.n, uSc: T.core.s, uSm: T.mid.s, uSf: T.far.s, uMc: T.core.m, uMm: T.mid.m, uMf: T.far.m, uLc: T.core.l, uNo: TER.noise, uRad: TER.radT, uTrk: TER.tracks, uEv: APP.O.keyMoon ? 0 : APP.t > 720 ? 1 : -1, uVg: LIFE.spillT, uVl: (LIFE.Q0 = LIFE.times(APP.t)).lamp * .55 }); gl.bindVertexArray(TER.vao); gl.drawElementsInstanced(gl.TRIANGLES, TER.count, gl.UNSIGNED_SHORT, 0, TER.n); gl.bindVertexArray(null); };
+TER.draw = function (U) { const gl = GLX.gl, T = DATA.tex; GLX.use(TER.prog); GLX.sets(U); GLX.sets(SHD.uniforms()); GLX.sets({ uNc: T.core.n, uNm: T.mid.n, uNf: T.far.n, uSc: T.core.s, uSm: T.mid.s, uSf: T.far.s, uMc: T.core.m, uMm: T.mid.m, uMf: T.far.m, uLc: T.core.l, uNo: TER.noise, uRad: TER.radT, uTrk: TER.tracks, uEv: APP.O.keyMoon ? 0 : APP.t > 720 ? 1 : -1, uVg: LIFE.spillT, uVl: (LIFE.Q0 = LIFE.times(APP.t)).lamp * .55, uFl: LIFE.Q0.flood * .62 }); gl.bindVertexArray(TER.vao); gl.drawElementsInstanced(gl.TRIANGLES, TER.count, gl.UNSIGNED_SHORT, 0, TER.n); gl.bindVertexArray(null); };
 TER.bounce = function (U) { const gl = GLX.gl, T = DATA.tex; gl.bindFramebuffer(gl.FRAMEBUFFER, TER.radF.fb); gl.viewport(0, 0, 256, 256); gl.disable(gl.DEPTH_TEST); GLX.use(TER.rad); GLX.sets(U); GLX.sets({ uNm: T.mid.n, uSm: T.mid.s, uMm: T.mid.m }); GLX.full(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, TER.radT.t); gl.generateMipmap(gl.TEXTURE_2D); };

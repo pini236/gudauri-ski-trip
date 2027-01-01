@@ -4,11 +4,12 @@ const UI = { auto: 0, wait: 0, vt: 0, vh: 0, head: 7, tu: 492, pts: new Map(), c
 const COL = { green: '#2FBF5B', blue: '#2F7BFF', red: '#FF3B30', black: '#1B1F27' };
 UI.curve = (x, X, Y) => { let i = 0; while (i < X.length - 2 && X[i + 1] < x) i++; const f = clamp((x - X[i]) / (X[i + 1] - X[i]), 0, 1); return Y[i] + (Y[i + 1] - Y[i]) * f; };
 UI.rate = t => UI.curve(t, [0, 370, 440, 492, 505, 560, 600, 690, 900, 980, 1020, 1050, 1090, 1125, 1190, 1270, 1440], [70, 60, 28, 8, 4.2, 4.6, 12, 28, 28, 14, 6, 3, 3, 8, 16, 55, 70]); // minutes of the day per second
-UI.MAGIC = [531, 600, 780, 1000, 1046, 1076, 1108, 1190];
+UI.MAGIC = [[527, 124], [545, 20], [780, 312], [1028, 7], [1053, 232], [1076, 7], [1096, 7], [1190, 9]]; // the minute and the side it is seen from
 UI.fmt = m => { m = Math.floor(((m % 1440) + 1440) % 1440); return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 UI.step = function (dt) {
   const t = ((UI.tu % 1440) + 1440) % 1440, down = UI.pts.size > 0;
-  if (UI.jump) { const j = UI.jump; j.k = Math.min(1, j.k + dt / j.d); const e = j.k * j.k * j.k * (j.k * (j.k * 6 - 15) + 10); UI.tu = j.a + (j.b - j.a) * e; if (j.k >= 1) { UI.jump = null; UI.wait = 2.2; } }
+  if (UI.intro !== undefined && UI.intro < 90) UI.auto = 0;
+  if (UI.jump) { const j = UI.jump; j.k = Math.min(1, j.k + dt / j.d); const e = j.k * j.k * j.k * (j.k * (j.k * 6 - 15) + 10); UI.tu = j.a + (j.b - j.a) * e; UI.head = j.h + (j.g - j.h) * e; if (j.k >= 1) { UI.jump = null; UI.wait = 2.2; } }
   else if (!down) {
     UI.tu += UI.vt * dt; UI.vt *= Math.exp(-dt * 2.6); if (UI.wait > 0) UI.wait -= dt; const goal = UI.calm || UI.wait > 0 ? 0 : UI.sel >= 0 ? .16 : 1; UI.auto += (goal - UI.auto) * Math.min(1, dt * (goal > UI.auto ? .55 : 4)); UI.tu += UI.rate(t) * UI.auto * dt;
   } else UI.auto *= Math.exp(-dt * 8);
@@ -16,8 +17,20 @@ UI.step = function (dt) {
   const lim = 1 - 1 / APP.zoom; UI.lx = clamp(UI.lx, -15.5 * lim, 15.5 * lim); UI.ly = clamp(UI.ly, -13 * lim, 6 * lim);
   UI.sway += dt * UI.auto * (UI.calm ? 0 : 1); APP.head = UI.head + Math.sin(UI.sway * .13) * 2.4; APP.lookX = UI.lx; APP.lookY = UI.ly; APP.tu = UI.tu; APP.t = ((UI.tu % 1440) + 1440) % 1440;
   APP.sel = UI.sel === undefined ? -1 : UI.sel; APP.map += ((UI.on ? 1 : 0) - APP.map) * Math.min(1, dt * 5); if (!UI.on && APP.map < .004) APP.map = 0;
-  if (UI.intro !== undefined) { UI.intro = Math.min(1, UI.intro + dt / (UI.calm ? 1.2 : 8.5)); const e = UI.intro; APP.mist = Math.pow(1 - sstep(.10, .92, e), 1.1); APP.lift = -1500 * Math.pow(1 - sstep(0, 1, e), 1.4); if (e >= 1) { UI.intro = undefined; APP.mist = 0; APP.lift = 0; setTimeout(() => { $('#src').classList.add('off'); $('#cc').hidden = false; }, 1500); } }
+  if (UI.cut) { const c = UI.cut, k0 = c.k; c.k = Math.min(1, c.k + dt / c.d); if (k0 < .40 && c.k >= .40) { UI.tu = c.tu; UI.head = c.head; } if (c.k > .40 && !UI.calm) { UI.head = c.head - 5 * sstep(.40, 1, c.k); } UI.wait = Math.max(UI.wait, .4); APP.mist = c.k < .40 ? Math.pow(sstep(0, .38, c.k), .8) : Math.pow(1 - sstep(.42, 1, c.k), 1.1); if (c.k >= 1) { UI.cut = null; APP.mist = 0; UI.wait = 1.6; } }
+  if (UI.intro !== undefined) UI.opening(dt);
 };
+// the opening: out of the grey into a sunrise above the clouds, through one more cloud, and the mountain itself in the first light
+UI.opening = function (dt) {
+  const s = UI.intro += dt, end = UI.calm ? 1.4 : 14.2; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
+  if (UI.intro >= 90) { APP.mist = Math.max(0, APP.mist - dt * 1.6); APP.lift *= Math.exp(-dt * 5); APP.veil0 = Math.min(APP.veil0, APP.mist); if (APP.mist <= 0 && Math.abs(APP.lift) < 2) UI.settle(); return; }
+  if (UI.calm) { APP.mist = Math.pow(1 - sstep(.1, 1, s / end), 1.1); APP.veil0 = APP.mist; APP.lift = 0; if (s >= end) UI.settle(); return; }
+  if (s < 9.1) { UI.tu = 513 + 17 * (s / 9.1); UI.head = 130 - 8 * sstep(0, 10, s); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7.5 ? Math.pow(1 - sstep(.3, 4.8, s), 1.15) : Math.pow(sstep(7.5, 9.0, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
+  else { UI.tu = 538 + 9 * ((s - 9.1) / 5.1); UI.head = 15 - 8 * sstep(8.4, 14.4, s); APP.lift = -260 * Math.pow(1 - sstep(9.1, 14, s), 1.4); APP.mist = Math.pow(1 - sstep(9.2, 12.8, s), 1.1); APP.veil0 = 0; }
+  if (s >= end) UI.settle();
+};
+const down0 = () => UI.pts.size > 0 || UI.jump || UI.cut;
+UI.settle = function () { UI.intro = undefined; APP.mist = APP.lift = APP.veil0 = 0; UI.wait = .2; UI.auto = .25; setTimeout(() => { $('#src').classList.add('off'); $('#cc').hidden = false; }, 1500); };
 UI.paint = function () {
   const t = APP.t, s = UI.fmt(t); if (s !== UI.lastS) { UI.lastS = s; $('#time').textContent = s; }
   const O = APP.O, day = O.el > -1.2, k = day ? clamp((t - 511) / (1077 - 511), 0, 1) : clamp((((t - 1077 + 1440) % 1440)) / (1440 - 566), 0, 1), a = Math.PI * (1 - k), n = O.el < -2.5; $('#sun').setAttribute('cx', (22 + 18 * Math.cos(a)).toFixed(2)); $('#sun').setAttribute('cy', (20 - 16 * Math.sin(a)).toFixed(2)); $('#sun').setAttribute('fill', day ? '#FFD27A' : '#B79CFF');
@@ -44,12 +57,12 @@ UI.choose = function (i) {
   c.hidden = false; document.body.classList.add('open'); if (!was) { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
 };
 UI.toggle = function (on) { UI.on = on; $('#runs').setAttribute('aria-pressed', String(on)); if (!on) UI.choose(-1); };
-UI.next = function () { const t = ((UI.tu % 1440) + 1440) % 1440; let m = UI.MAGIC.find(v => v > t + 6); if (m === undefined) m = UI.MAGIC[0] + 1440; const d = m - t; UI.jump = { a: UI.tu, b: UI.tu + d, k: 0, d: UI.calm ? .01 : clamp(1.6 + d / 260, 1.8, 4.6) }; UI.vt = 0; UI.auto = 0; };
+UI.next = function () { const t = ((UI.tu % 1440) + 1440) % 1440; let m = UI.MAGIC.find(v => v[0] > t + 6); if (!m) m = [UI.MAGIC[0][0] + 1440, UI.MAGIC[0][1]]; const d = m[0] - t, h = ((m[1] - UI.head) % 360 + 540) % 360 - 180; UI.vt = UI.vh = UI.auto = 0; UI.cut = UI.jump = null; if (Math.abs(h) > 48) UI.cut = { k: 0, d: UI.calm ? .9 : 3.1, tu: UI.tu + d, head: m[1] + (UI.calm ? 0 : 5) }; else UI.jump = { a: UI.tu, b: UI.tu + d, h: UI.head, g: UI.head + h, k: 0, d: UI.calm ? .01 : Math.max(clamp(1.6 + d / 260, 1.8, 4.6), Math.abs(h) / 11) }; if (APP.zoom > 1.02) UI.glide(1, APP.canvas.clientWidth / 2, APP.canvas.clientHeight / 2); };
 UI.zoomAt = function (z, X, Y) { const c = APP.cam, W = APP.canvas.clientWidth, H = APP.canvas.clientHeight; z = clamp(z, 1, UI.zmax || 7); const f = z / APP.zoom, a = (X / W * 2 - 1) * c.tan[0], b = (1 - Y / H * 2) * c.tan[1], D = 180 / Math.PI; UI.lx += (Math.atan(a) - Math.atan(a / f)) * D; UI.ly += (Math.atan(b) - Math.atan(b / f)) * D; APP.zoom = z; };
 UI.bind = function () {
   const c = APP.canvas, P = UI.pts; let mode = '', st = null, last = null, moved = 0, tapT = 0, lastTap = 0;
   const two = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
-  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (_) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); UI.jump = null; UI.vt = UI.vh = 0; if (P.size === 1) { mode = ''; moved = 0; st = { x: e.clientX, y: e.clientY, t: e.timeStamp }; last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; } else if (P.size === 2) { mode = 'pinch'; last = two(); moved = 99; } });
+  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (_) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); UI.jump = null; if (UI.cut && UI.cut.k > .42) { UI.cut = null; APP.mist = 0; } UI.vt = UI.vh = 0; if (P.size === 1) { mode = ''; moved = 0; st = { x: e.clientX, y: e.clientY, t: e.timeStamp }; last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; } else if (P.size === 2) { mode = 'pinch'; last = two(); moved = 99; } });
   c.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = e.timeStamp;
     if (mode === 'pinch') { if (P.size < 2) return; const q = two(); UI.zoomAt(APP.zoom * q.d / Math.max(last.d, 1), q.x, q.y); UI.pan(q.x - last.x, q.y - last.y); last = q; return; }

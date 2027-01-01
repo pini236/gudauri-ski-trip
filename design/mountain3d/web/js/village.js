@@ -48,6 +48,6 @@ VIL.build = function (S) {
       else if(sn>.5) al*=.95+.09*texture(uNo,vW.xy/23.).b;
       float L=lit(textureLod(uSm,uvm(vW.xy),0.))*houses(vW,N); float nl=max(dot(N,uL),0.); vec3 key=keyCol(vW.z); vec3 B=textureLod(uRad,uvm(vW.xy+N.xy*160.),1.).rgb; float sk=vN.w<.5?mix(.50,.86,smoothstep(0.,16.,gz)):.96; vec3 A=skyE(N)*sk+B*(.5-.5*N.z)*.95;
       vec3 c=al*(key*L*nl+A)/3.14159; if(gl>.01){ vec3 n2=normalize(N+vec3((hs(wid+vU.z)-.5)*.05,(hs(wid.yx+vU.z)-.5)*.05,(hs(wid*3.)-.5)*.03)); vec3 R=reflect(-V,n2); float fr=.06+.7*pow(1.-max(dot(V,N),0.),4.); c+=gl*fr*skyE(vec3(R.xy,max(R.z,.12)))/3.14; c+=gl*key*L*pow(max(dot(R,uL),0.),900.)*28.; }
-      c=c*uExp+em*2.1*uLampOn; oC=vec4(air(c,uEye,vW,d),d*.001); }`, 'village');
+      c=c*uExp+em*2.1*uLampOn+al*vec3(1.,.50,.19)*uLampOn*(.62*exp(-gz/5.5)+.10)*(vN.w<.5?1.:0.); oC=vec4(air(c,uEye,vW,d),d*.001); }`, 'village');
 };
 VIL.draw = function (U, Q) { const gl = GLX.gl; GLX.use(VIL.p); GLX.sets(U); GLX.sets(SHD.uniforms()); GLX.sets({ uSm: DATA.tex.mid.s, uRad: TER.radT, uNo: TER.noise, uLampOn: Q.lamp, uWin: Q.win }); gl.bindVertexArray(VIL.vao); gl.drawArrays(gl.TRIANGLES, 0, VIL.n); gl.bindVertexArray(null); };
