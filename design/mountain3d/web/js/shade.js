@@ -13,14 +13,15 @@ float wMid(vec2 p){ vec2 a=abs(p-vec2(0.,4000.))/20480.; return 1.-smoothstep(.9
 float H(vec2 p){ float c=wCore(p); if(c>=1.) return h16(uHc,uvc(p)); float m=wMid(p),h=0.; if(m<1.) h=h16(uHf,uvf(p)); if(m>0.) h=mix(h,h16(uHm,uvm(p)),m); if(c>0.) h=mix(h,h16(uHc,uvc(p)),c); return h; }
 float bend(vec2 d){ return dot(d,d)*6.828e-8; }`;
 const GLIGHT = `
-uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze; uniform vec2 uShade;
+uniform float uT,uPen,uExp,uKey; uniform vec3 uL,uKeyC[8],uE0,uEx,uEm,uGl; uniform vec2 uLaz; uniform sampler2D uAir; uniform float uHaze; uniform vec2 uShade;
 const vec3 BR=vec3(.760,1.445,3.376)*1e-5, BM=vec3(.203,.241,.304)*1e-5;
 vec3 keyCol(float z){ float u=z<4000.?clamp((z-1000.)/500.,0.,6.):6.+clamp((z-4000.)/1000.,0.,1.); int i=int(min(floor(u),6.)); return mix(uKeyC[i],uKeyC[i+1],u-float(i))*uKey; }
 float tFirst(float x){ x*=255.; return x<195.?485.+x*.74359:630.+(x-195.)*7.75; }
 float tLast(float x){ x*=255.; return x<60.?485.+x*7.75:950.+(x-60.)*.74359; }
-float lit(vec4 s){ float a=tFirst(s.x),b=tLast(s.y),g=max(s.w*255.-12.,0.)/240.,L=smoothstep(-.5,.5,(uT-a)/uPen)*smoothstep(-.5,.5,(b-uT)/uPen);
+float litT(vec4 s,float uT){ float a=tFirst(s.x),b=tLast(s.y),g=max(s.w*255.-12.,0.)/240.,L=smoothstep(-.5,.5,(uT-a)/uPen)*smoothstep(-.5,.5,(b-uT)/uPen);
   if(g>.02){ float h=g*g*200.,m=485.+s.z*610.; L*=1.-smoothstep(-.5,.5,(uT-m+h)/uPen)*smoothstep(-.5,.5,(m+h-uT)/uPen); } return L; }
-vec3 skyE(vec3 n){ return max(uEm*.25+.5*(uEx*dot(n.xy,uLaz)+uE0*n.z),vec3(0.)); }
+float lit(vec4 s){ return litT(s,uT); }
+vec3 skyE(vec3 n){ float g=max(dot(n.xy,uLaz)*.96+n.z*.28,-1.)*.5+.5; g*=g; return max(uEm*.25+.5*(uEx*dot(n.xy,uLaz)+uE0*n.z),vec3(0.))+uGl*g*g; }
 float dens(float a,float b,float H){ float d=b-a; return abs(d)<5.?exp(-a/H):H/d*(exp(-a/H)-exp(-b/H)); }
 vec3 airT(float za,float zb,float d){ return exp(-(BR*dens(za,zb,8000.)+BM*uHaze*dens(za,zb,1300.))*d); }
 vec3 airJ(vec2 dir){ float c=clamp(dot(normalize(dir),uLaz),-1.,1.); return texture(uAir,vec2(pow(acos(c)/3.14159265,.625)*(23./24.)+.5/24.,.5)).rgb; }

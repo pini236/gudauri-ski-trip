@@ -15,7 +15,7 @@ GLX.start = function (canvas) {
   if (cap.half) { const s = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES); cap.samples = s && s.length ? Math.max.apply(null, s) : 0; } else cap.samples = 0;
   GLX.gl = gl; GLX.cap = cap; return gl;
 };
-const HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp usampler2D;\nprecision highp sampler3D;\n';
+const HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp usampler2D;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\n';
 GLX.program = function (vs, fs, name) {
   const gl = GLX.gl, p = gl.createProgram(), sh = [];
   [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); sh.push(s); });
@@ -32,7 +32,7 @@ GLX.use = function (o) {
     gl.useProgram(o.p);
     for (let i = 0; i < n; i++) {
       const a = gl.getActiveUniform(o.p, i), k = a.name.replace(/\[0\]$/, ''), l = gl.getUniformLocation(o.p, a.name);
-      const smp = a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_3D || a.type === gl.UNSIGNED_INT_SAMPLER_2D || a.type === gl.SAMPLER_2D_ARRAY;
+      const smp = a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_3D || a.type === gl.UNSIGNED_INT_SAMPLER_2D || a.type === gl.SAMPLER_2D_ARRAY || a.type === gl.SAMPLER_2D_SHADOW;
       o.u[k] = { l, t: a.type, n: a.size, unit: smp ? unit : -1 };
       if (smp) { gl.uniform1i(l, unit); unit++; }
     }

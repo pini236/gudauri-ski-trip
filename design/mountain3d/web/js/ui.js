@@ -16,7 +16,7 @@ UI.step = function (dt) {
   const lim = 1 - 1 / APP.zoom; UI.lx = clamp(UI.lx, -15.5 * lim, 15.5 * lim); UI.ly = clamp(UI.ly, -13 * lim, 6 * lim);
   UI.sway += dt * UI.auto * (UI.calm ? 0 : 1); APP.head = UI.head + Math.sin(UI.sway * .13) * 2.4; APP.lookX = UI.lx; APP.lookY = UI.ly; APP.tu = UI.tu; APP.t = ((UI.tu % 1440) + 1440) % 1440;
   APP.sel = UI.sel === undefined ? -1 : UI.sel; APP.map += ((UI.on ? 1 : 0) - APP.map) * Math.min(1, dt * 5); if (!UI.on && APP.map < .004) APP.map = 0;
-  if (UI.intro !== undefined) { UI.intro = Math.min(1, UI.intro + dt / (UI.calm ? 1.2 : 8.5)); const e = UI.intro; APP.mist = Math.pow(1 - sstep(.10, .92, e), 1.1); APP.lift = -1500 * Math.pow(1 - sstep(0, 1, e), 1.4); if (e >= 1) { UI.intro = undefined; APP.mist = 0; APP.lift = 0; } }
+  if (UI.intro !== undefined) { UI.intro = Math.min(1, UI.intro + dt / (UI.calm ? 1.2 : 8.5)); const e = UI.intro; APP.mist = Math.pow(1 - sstep(.10, .92, e), 1.1); APP.lift = -1500 * Math.pow(1 - sstep(0, 1, e), 1.4); if (e >= 1) { UI.intro = undefined; APP.mist = 0; APP.lift = 0; setTimeout(() => { $('#src').classList.add('off'); $('#cc').hidden = false; }, 1500); } }
 };
 UI.paint = function () {
   const t = APP.t, s = UI.fmt(t); if (s !== UI.lastS) { UI.lastS = s; $('#time').textContent = s; }
@@ -55,13 +55,13 @@ UI.bind = function () {
     if (mode === 'pinch') { if (P.size < 2) return; const q = two(); UI.zoomAt(APP.zoom * q.d / Math.max(last.d, 1), q.x, q.y); UI.pan(q.x - last.x, q.y - last.y); last = q; return; }
     const dx = e.clientX - last.x, dy = e.clientY - last.y, dt = Math.max(1, now - last.t) / 1000; moved = Math.max(moved, Math.hypot(e.clientX - st.x, e.clientY - st.y)); if (moved < 7) return;
     if (!mode) { mode = APP.zoom > 1.18 ? 'pan' : Math.abs(e.clientY - st.y) > Math.abs(e.clientX - st.x) ? 'time' : 'ring'; }
-    if (mode === 'time') { const k = UI.rate(APP.t) * .052, d = -dy * k; UI.tu += d; UI.vt = UI.vt * .6 + (d / dt) * .4; }
+    if (mode === 'time') { if (!UI.held) { UI.held = true; $('#clock').classList.add('hold'); } const k = UI.rate(APP.t) * .052, d = -dy * k; UI.tu += d; UI.vt = UI.vt * .6 + (d / dt) * .4; }
     else if (mode === 'ring') { const d = -dx * .17; UI.head += d; UI.vh = UI.vh * .6 + (d / dt) * .4; }
     else UI.pan(dx, dy);
     last = { x: e.clientX, y: e.clientY, t: now };
   });
   const up = e => {
-    if (!P.has(e.pointerId)) return; P.delete(e.pointerId); const now = e.timeStamp; if (P.size === 1) { const [q] = [...P.values()]; mode = 'pan'; if (APP.zoom <= 1.18) mode = 'done'; last = { x: q.x, y: q.y, t: now }; return; } if (P.size) return;
+    if (!P.has(e.pointerId)) return; P.delete(e.pointerId); const now = e.timeStamp; if (P.size === 1) { const [q] = [...P.values()]; mode = 'pan'; if (APP.zoom <= 1.18) mode = 'done'; last = { x: q.x, y: q.y, t: now }; return; } if (P.size) return; if (UI.held) { UI.held = false; $('#clock').classList.remove('hold'); }
     if (now - last.t > 90) UI.vt = UI.vh = 0; UI.vt = clamp(UI.vt, -900, 900); UI.vh = clamp(UI.vh, -160, 160); if (UI.calm) UI.vt = UI.vh = 0; UI.wait = mode === 'time' ? 1.6 : .8;
     if (moved < 7 && now - st.t < 450 && e.type === 'pointerup') { if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; UI.glide(APP.zoom > 1.5 ? 1 : 3.4, e.clientX, e.clientY); } else { lastTap = now; const x = e.clientX, y = e.clientY; tapT = setTimeout(() => UI.tap(x, y), 230); } } mode = '';
   };
@@ -71,7 +71,7 @@ UI.bind = function () {
   ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
   // the clock can be pulled too, at any zoom
   const k = $('#clock'); let q = null; k.addEventListener('pointerdown', e => { try { k.setPointerCapture(e.pointerId); } catch (_) { } q = { x: e.clientX, y: e.clientY, m: 0 }; UI.jump = null; }); k.addEventListener('pointermove', e => { if (!q) return; const d = (e.clientX - q.x) - (e.clientY - q.y); q.m += Math.abs(d); if (q.m > 6) { UI.tu += d * UI.rate(APP.t) * .06; UI.wait = 1.8; UI.auto = 0; } q.x = e.clientX; q.y = e.clientY; }); k.addEventListener('pointerup', () => { if (q && q.m > 6) UI.drag = performance.now(); q = null; }); k.addEventListener('pointercancel', () => { q = null; });
-  k.addEventListener('click', () => { if (APP.ready && performance.now() - (UI.drag || 0) > 250) UI.next(); }); $('#runs').addEventListener('click', () => UI.toggle(!UI.on)); $('#close').addEventListener('click', () => UI.choose(-1));
+  k.addEventListener('click', () => { if (APP.ready && performance.now() - (UI.drag || 0) > 250) UI.next(); }); $('#runs').addEventListener('click', () => UI.toggle(!UI.on)); $('#close').addEventListener('click', () => UI.choose(-1)); $('#cc').addEventListener('click', () => $('#src').classList.toggle('off'));
 };
 UI.pan = function (dx, dy) { const c = APP.cam, D = 180 / Math.PI; UI.lx -= dx / APP.canvas.clientWidth * 2 * c.tan[0] * D; UI.ly += dy / APP.canvas.clientHeight * 2 * c.tan[1] * D; };
 UI.glide = function (z, X, Y) { const a = APP.zoom, t0 = performance.now(), f = () => { const k = UI.calm ? 1 : Math.min(1, (performance.now() - t0) / 620), e = 1 - Math.pow(1 - k, 3); UI.zoomAt(a * Math.pow(z / a, e), X, Y); if (k < 1) requestAnimationFrame(f); }; f(); };

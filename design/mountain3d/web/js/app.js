@@ -1,14 +1,15 @@
 'use strict';
 const APP = { t: 1025, head: 7, zoom: 1, time: 0, q: 1, sel: -1, map: 0 };
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mixf = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const SKYFS = GLIGHT + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uSid,uCir; uniform vec3 uCirC,uCirA; uniform vec2 uWd;
+const SKYFS = GLIGHT + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uSid,uCir,uResY; uniform vec3 uCirC,uCirA,uSun,uSunC; uniform vec2 uWd;
 float hs(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU); float el=degrees(asin(D.z)),v=el<0.?-sqrt(-el/14.):sqrt(el/90.); float az=acos(clamp(dot(normalize(D.xy),uLaz),-1.,1.))/3.14159265;
   vec3 c=texture(uSky,vec2(pow(az,.625)*(47./48.)+.5/48.,(clamp(v,-1.,1.)*.5+.5)*(63./64.)+.5/64.)).rgb*uExp;
   if(uStars>0.){ // stars turn around the pole
     float ca=cos(uSid),sa=sin(uSid); const float cl=.7372,sl=.6757; vec3 e=vec3(D.x,D.y*sl-D.z*cl,D.y*cl+D.z*sl); e=vec3(ca*e.x-sa*e.y,sa*e.x+ca*e.y,e.z); 
-    vec3 g=e*150.; vec3 i=floor(g+.5); float s=0.; vec3 sc=vec3(1.); float r=hs(i); if(r>.985){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.5; float dd=length(g-i-o)/150.; float m=pow((r-.985)/.015,7.)*5.+.12; float px=uTan.y*2./1400.; s=m*exp(-dd*dd/(px*px*1.1)); sc=mix(vec3(1.,.82,.66),vec3(.72,.84,1.),hs(i+1.7)); }
+    vec3 g=e*150.; vec3 i=floor(g+.5); float s=0.; vec3 sc=vec3(1.); float r=hs(i); if(r>.91){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.55; float dd=length(e-normalize(i+o)); float u=(r-.91)/.09,m=pow(u,16.)*6.+pow(u,5.)*.7+.13; float px=max(uTan.y*2./uResY,.00022); s=m*exp(-dd*dd/(px*px*(.75+.5*u)))*(.85+.15*sin(uTime*(2.+3.*u)+r*900.)); sc=mix(vec3(1.,.82,.66),vec3(.72,.84,1.),hs(i+1.7)); }
     float band=exp(-pow(dot(e,normalize(vec3(.46,.77,.44)))/.16,2.)); c+=(s*sc*.9+band*vec3(.016,.017,.022)*(.4+1.2*texture(uNo,e.xy*1.3).b))*uStars*smoothstep(-.5,9.,el); }
+  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.80,.50); c+=uSunC*26.*smoothstep(.0056,.0044,th)+h*(.95/(1.+pow(th/.014,2.1))+.20/(1.+pow(th/.070,2.2))+.045/(1.+pow(th/.30,2.5))); }
   if(uCir>0.&&D.z>.004){ float tt=(9800.-uEye.z)/(D.z+.022); vec2 p=uEye.xy+D.xy*tt+uWd,r=vec2(.80*p.x+.60*p.y,-.60*p.x+.80*p.y); float w1=textureLod(uNo,p/150000.,3.).b,w2=textureLod(uNo,p/64000.+.3,2.).b; vec2 q2=vec2(r.x/170000.,r.y/36000.)+vec2(w1*.30,w2*.16); vec2 gx=vec2(tt*uTan.y*2./1700.)/vec2(150000.,38000.)*vec2(1.,3.); 
     float f=textureGrad(uNo,q2,gx*vec2(1.,0.),gx*vec2(0.,1.)).b*.52+textureGrad(uNo,q2*vec2(2.3,3.7)+.2,gx*2.3*vec2(1.,0.),gx*3.7*vec2(0.,1.)).b*.30+textureGrad(uNo,q2*vec2(5.,11.)+.7,gx*5.*vec2(1.,0.),gx*11.*vec2(0.,1.)).b*.18; float cov=smoothstep(.40,.68,w1*.45+w2*.55);
     float a=smoothstep(.40,.80,f+cov*.30-.14); a=a*a*uCir*smoothstep(.004,.12,D.z); float mu=max(dot(D,uL),0.); c=c*(1.-a*.5)+a*(uCirC*(.75+.9*pow(mu,6.)+3.5*pow(mu,60.))+uCirA)*uExp; }
@@ -23,7 +24,7 @@ void main(){ vec3 a=s(vec2(-1,-1))+s(vec2(1,-1))+s(vec2(-1,1))+s(vec2(1,1)),b=s(
 const UPFS = `in vec2 vUV; out vec4 o; uniform sampler2D uS; uniform vec2 uPxl; uniform float uW; vec3 s(vec2 d){ return texture(uS,vUV+d*uPxl).rgb; }
 void main(){ vec3 c=s(vec2(0))*4.+(s(vec2(1,0))+s(vec2(-1,0))+s(vec2(0,1))+s(vec2(0,-1)))*2.+s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)); o=vec4(c/16.,uW); }`;
 // where the photographer stands for every heading: pivot x, y, distance, height, pitch
-const CAM = { fov: 29 }, RING = [[7, 60, -1500, 12200, 3700, -5.2], [40, 200, -1100, 10800, 3850, -6.8], [70, 300, -700, 9500, 4000, -8], [100, 300, -500, 9000, 4000, -8], [130, 300, -600, 9500, 4000, -7.6], [157, 200, -1000, 10600, 3850, -6.4], [183, 60, -1500, 12200, 3700, -5.3], [215, 300, -700, 9800, 3950, -7.6], [250, 300, -600, 9300, 4050, -8], [280, 300, -700, 9200, 4000, -7.8], [310, 300, -800, 9900, 3900, -7.3], [338, 160, -1200, 11300, 3780, -6]];
+const CAM = { fov: 29 }, RING = [[7, 60, -1500, 12200, 3700, -5.2], [40, 200, -1100, 10800, 3850, -6.8], [70, 300, -700, 9500, 4000, -8], [100, 300, -500, 9000, 4000, -8], [130, 300, -600, 9500, 4000, -7.6], [157, 200, -1000, 10600, 3850, -6.4], [183, 60, -1500, 12200, 3700, -5.3], [215, 0, -1200, 8200, 4550, -9.2], [250, 0, -1200, 8000, 4600, -9.4], [280, 200, -900, 8800, 4250, -8.4], [310, 300, -800, 9900, 3900, -7.3], [338, 160, -1200, 11300, 3780, -6]];
 APP.ring = function (h) { h = ((h % 360) + 360) % 360; const n = RING.length; let i = n - 1; for (let k = 0; k < n; k++) if (RING[k][0] <= h) i = k; if (h < RING[0][0]) i = n - 1; const P = k => { const r = RING[((k % n) + n) % n], w = Math.floor(k / n); return { h: r[0] + 360 * w, r }; }, hh = h < RING[0][0] ? h + 360 : h, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2), t = (hh - b.h) / (c.h - b.h), o = [];
   for (let k = 1; k < 6; k++) { const m0 = (c.r[k] - a.r[k]) / (c.h - a.h) * (c.h - b.h), m1 = (d.r[k] - b.r[k]) / (d.h - b.h) * (c.h - b.h), t2 = t * t, t3 = t2 * t; o.push((2 * t3 - 3 * t2 + 1) * b.r[k] + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * c.r[k] + (t3 - t2) * m1); } return o; };
 APP.camera = function () {
@@ -44,13 +45,13 @@ APP.targets = function () {
 };
 APP.size = function () { const c = APP.canvas, d = Math.min(window.devicePixelRatio || 1, APP.dpr) * APP.q, w = Math.max(2, Math.round(c.clientWidth * d)), h = Math.max(2, Math.round(c.clientHeight * d)); if (w === APP.w && h === APP.h) return; APP.w = c.width = w; APP.h = c.height = h; APP.targets(); };
 APP.frame = function () {
-  const gl = GLX.gl; APP.size(); const T = APP.T, cam = APP.cam = APP.camera(), O = APP.O = LIGHT.at(APP.t), H = { uHc: DATA.tex.core.h, uHm: DATA.tex.mid.h, uHf: DATA.tex.far.h, uEye: cam.eye }, U = Object.assign({ uVP: cam.vp, uTime: APP.time, uNight: O.night }, H, LIGHT.uniforms(O));
+  const gl = GLX.gl; APP.size(); const T = APP.T, cam = APP.cam = APP.camera(), sn = LIGHT.sun(APP.t), sd = LIGHT.vec(sn.az, sn.el), O = APP.O = LIGHT.at(APP.t, 1.05 * sstep(.74, .985, sd[0] * cam.F[0] + sd[1] * cam.F[1] + sd[2] * cam.F[2]) * sstep(-2.6, .6, sn.el) * (1 - .55 * sstep(5, 14, sn.el))), H = { uHc: DATA.tex.core.h, uHm: DATA.tex.mid.h, uHf: DATA.tex.far.h, uEye: cam.eye }, U = Object.assign({ uVP: cam.vp, uTime: APP.time, uNight: O.night }, H, LIGHT.uniforms(O));
   { const k = sstep(620, 700, O.t) * (1 - sstep(900, 985, O.t)), wd = APP.wind(40); U.uCs = [wd[0] * 1.6, wd[1] * 1.6, .62 * k * (APP.cs === undefined ? 1 : APP.cs)]; }
-  TER.bounce(U); APP.patches = TER.select(cam, APP.tpx);
+  TER.bounce(U); SHD.draw(cam, O); APP.patches = TER.select(cam, APP.tpx);
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
-  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); LIFE.soft(U, cam, O);
+  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); LIFE.soft(U, cam, O);
   gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
   const HD = APP.noCloud ? T.hdr : CLOUD.draw(U, cam, O);
   // bloom
@@ -73,7 +74,7 @@ APP.start = async function () {
   APP.pSky = GLX.program(GLX.FULLVS.replace('vec4(p,0.,1.)', 'vec4(p,.999999,1.)'), SKYFS, 'sky'); APP.pPost = GLX.program(GLX.FULLVS, POSTFS, 'post'); APP.pDown = GLX.program(GLX.FULLVS, DOWNFS, 'down'); APP.pUp = GLX.program(GLX.FULLVS, UPFS, 'up'); TER.programs(); CLOUD.programs();
   const tick = () => new Promise(r => setTimeout(r, 0)), files = await DATA.fetchAll(FILES, 'data/', p => { APP.loaded = p * .97; }); await DATA.build(files, tick); await tick(); TER.init(); await tick(); LIGHT.init(); await LIFE.init(files); await tick(); await CLOUD.init(files); await APP.compiled(); APP.loaded = 1;
   APP.t = 492; APP.mist = APP.shot ? 0 : 1; APP.size(); APP.frame(); gl.finish(); APP.ready = true; window.__ready = true; $('#arcP').setAttribute('stroke-dasharray', '0 100'); $('#runs').hidden = false; UI.bind();
-  if (!APP.shot) { UI.intro = 0; UI.tu = UI.calm ? 1025 : 492; UI.auto = .3; requestAnimationFrame(APP.loop); }
+  if (APP.shot) { $('#src').classList.add('off'); $('#cc').hidden = false; } if (!APP.shot) { UI.intro = 0; UI.tu = UI.calm ? 1025 : 492; UI.auto = .3; requestAnimationFrame(APP.loop); }
 };
 APP.loop = function (ms) { const dt = Math.min(.1, Math.max(0, ms / 1000 - (APP.last || ms / 1000))); APP.last = ms / 1000; APP.time = ms / 1000; UI.step(dt); LIFE.step(dt, APP.t); APP.frame(); UI.paint(); if (!document.hidden && dt < .1) UI.pace(dt); requestAnimationFrame(APP.loop); };
 document.addEventListener('DOMContentLoaded', () => { APP.canvas = $('#gl'); APP.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); APP.start().catch(e => { console.error(e && e.stack || e); window.__err = String(e && e.message || e); $('#fail').hidden = false; }); });
