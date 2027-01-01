@@ -17,7 +17,7 @@ void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU);
 const POSTFS = `in vec2 vUV; out vec4 o; uniform sampler2D uHdr,uBl; uniform vec2 uRes; uniform float uTime,uBloom,uFade,uSat; uniform vec3 uFadeC;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 film(vec3 c){ const mat3 X=mat3(.90,.05,.05,.055,.89,.055,.04,.04,.92); c=X*max(c,vec3(0.)); vec3 l=log2(max(c,vec3(1e-6))/.18); vec3 y=1./(1.+exp(-(l*.84-.10))); return y; }
-void main(){ vec3 c=texture(uHdr,vUV).rgb; vec3 b=texture(uBl,vUV).rgb; c=mix(c,b,uBloom); vec2 q=vUV*2.-1.; c*=1.-.16*dot(q,q)*.5; c=film(c); float g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,uSat); c=c*(1.+.055*(c-.5)*(1.-c)*4.); 
+void main(){ vec3 c=texture(uHdr,vUV).rgb; vec3 b=texture(uBl,vUV).rgb; c=mix(c,b,uBloom); vec2 q=vUV*2.-1.; c*=1.-.16*dot(q,q)*.5; c=film(c); float g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,uSat); c=c*(1.+.055*(c-.5)*(1.-c)*4.); { float lim=c.r>c.b?.64*c.r+.36*c.b:.5*(c.r+c.b)+.012,ov=max(c.g-lim,0.); c+=vec3(.55*step(c.b,c.r),-.92,.30*step(c.b,c.r))*ov; } 
   c=mix(c,uFadeC,uFade); float n=hs(gl_FragCoord.xy+fract(uTime)*61.)+hs(gl_FragCoord.yx+fract(uTime*1.7)*37.)-1.; c+=n*(.012+.010*(1.-g)); o=vec4(c,1.); }`;
 const DOWNFS = `in vec2 vUV; out vec4 o; uniform sampler2D uS; uniform vec2 uPxl; uniform float uFirst; vec3 s(vec2 d){ vec3 c=texture(uS,vUV+d*uPxl).rgb; return uFirst>.5?min(c,vec3(30.)):c; }
 void main(){ vec3 a=s(vec2(-1,-1))+s(vec2(1,-1))+s(vec2(-1,1))+s(vec2(1,1)),b=s(vec2(-2,-2))+s(vec2(2,-2))+s(vec2(-2,2))+s(vec2(2,2)),c=s(vec2(0,-2))+s(vec2(-2,0))+s(vec2(2,0))+s(vec2(0,2)),d=s(vec2(0)); o=vec4(a*.125+b*.03125+c*.0625+d*.125,1.); }`;
@@ -47,13 +47,13 @@ APP.size = function () { const c = APP.canvas, d = Math.min(window.devicePixelRa
 APP.frame = function () {
   const gl = GLX.gl; APP.size(); const T = APP.T, cam = APP.cam = APP.camera(), sn = LIGHT.sun(APP.t), sd = LIGHT.vec(sn.az, sn.el), O = APP.O = LIGHT.at(APP.t, 1.05 * sstep(.74, .985, sd[0] * cam.F[0] + sd[1] * cam.F[1] + sd[2] * cam.F[2]) * sstep(-2.6, .6, sn.el) * (1 - .55 * sstep(5, 14, sn.el))), H = { uHc: DATA.tex.core.h, uHm: DATA.tex.mid.h, uHf: DATA.tex.far.h, uEye: cam.eye }, U = Object.assign({ uVP: cam.vp, uTime: APP.time, uNight: O.night }, H, LIGHT.uniforms(O)); U.uHaze *= 1 + 1.5 * sstep(.55, .98, sd[0] * cam.F[0] + sd[1] * cam.F[1]) * sstep(12, 3, sn.el) * sstep(-5, -1, sn.el);
   { const k = sstep(620, 700, O.t) * (1 - sstep(900, 985, O.t)), wd = APP.wind(40); U.uCs = [wd[0] * 1.6, wd[1] * 1.6, .62 * k * (APP.cs === undefined ? 1 : APP.cs)]; }
-  TER.bounce(U); SHD.draw(cam, O); APP.patches = TER.select(cam, APP.tpx);
+  TER.bounce(U); SHD.draw(cam, O); CLOUD.light(O); APP.patches = TER.select(cam, APP.tpx);
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
-  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); LIFE.soft(U, cam, O);
+  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U, cam, O); LIFE.soft(U, cam, O);
   gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
-  const HD = APP.noCloud ? T.hdr : CLOUD.draw(U, cam, O);
+  const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom
   let src = HD; GLX.use(APP.pDown); T.bl.forEach((t, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: src, uPxl: [1 / src.w, 1 / src.h], uFirst: i ? 0 : 1 }); GLX.full(); src = t; });
   GLX.use(APP.pUp); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); for (let i = T.bl.length - 1; i > 0; i--) { const t = T.bl[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: T.bl[i], uPxl: [1 / T.bl[i].w, 1 / T.bl[i].h], uW: .62 }); GLX.full(); } gl.disable(gl.BLEND);
