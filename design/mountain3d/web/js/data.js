@@ -19,7 +19,8 @@ DATA.fetchAll = async function (list, base, onBytes) {
   };
   await Promise.all([one(), one(), one(), one()]); return out;
 };
-DATA.inflate = async b => new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+DATA.bytes = async b => { const s = atob(JSON.parse(await b.text())), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u; };
+DATA.inflate = async b => new Uint8Array(await new Response(new Blob([await DATA.bytes(b)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 DATA.heights = function (u8, n) { // two byte planes, zig-zag, 2D prediction
   const N = n * n, v = new Uint16Array(N); for (let i = 0; i < N; i++) { const z = (u8[i] << 8) | u8[N + i]; v[i] = ((z >>> 1) ^ -(z & 1)) & 65535; }
   for (let i = 1; i < n; i++) v[i] += v[i - 1];
@@ -57,7 +58,7 @@ DATA.build = async function (files, tick) {
   const maps = { core: ['m', 'l'], mid: ['m'], far: ['m'] };
   for (const L of ['far', 'mid', 'core']) {
     const c = LEV[L], fine = Math.round(2 * c.half / c.r), g = v => files[L + '_' + v], T = DATA.tex[L] = {};
-    const v16 = DATA.heights(await DATA.inflate(g('b.bin')), c.n); DATA.h[L] = L === 'core' ? v16 : DATA.kazbek(v16, c);
+    const v16 = DATA.heights(await DATA.inflate(g('b.b64.json')), c.n); DATA.h[L] = L === 'core' ? v16 : DATA.kazbek(v16, c);
     const tB = GLX.tex(c.n, c.n, { i: gl.R16UI, f: gl.RED_INTEGER, t: gl.UNSIGNED_SHORT, mag: gl.NEAREST, min: gl.NEAREST }, v16);
     let im = await DATA.image(g('d.webp')); const tD = GLX.tex(im.width, im.height, F.r8, im); im.close && im.close(); await tick();
     let tR; if (g('rock.webp')) { im = await DATA.image(g('rock.webp')); tR = GLX.tex(im.width, im.height, F.r8, im); im.close && im.close(); } else tR = GLX.tex(1, 1, F.r8, new Uint8Array([0]));
@@ -75,7 +76,7 @@ DATA.build = async function (files, tick) {
     await tick();
   }
   [pN, pH, pS].forEach(p => gl.deleteProgram(p.p));
-  DATA.sky = JSON.parse(await files['sky.json'].text()); DATA.skyTab = DATA.halfs(new Uint16Array(await files['sky.bin'].arrayBuffer()));
+  DATA.sky = JSON.parse(await files['sky.json'].text()); DATA.skyTab = DATA.halfs(new Uint16Array((await DATA.bytes(files['sky.b64.json'])).buffer));
 };
 DATA.kazbek = function (v, c) { const o = new Uint16Array(v), n = c.n, q = 2 * c.half / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(c.x - c.half + (i + .5) * q - 2040, c.y + c.half - (j + .5) * q - 20780); if (d > 12500) continue; const k = j * n + i, e = c.lo + v[k] * .1 - 3000; if (e > 0) o[k] = Math.round(v[k] + 10 * .45 * (1 - sstep(5500, 12500, d)) * (e - 400 * (1 - Math.exp(-e / 400)))); } return o; };
 DATA.halfs = function (a) { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) { const h = a[i], e = (h >> 10) & 31, m = h & 1023; o[i] = (h & 32768 ? -1 : 1) * (e === 0 ? m * Math.pow(2, -24) : (1 + m / 1024) * Math.pow(2, e - 15)) / 1000; } return o; };

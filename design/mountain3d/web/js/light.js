@@ -11,23 +11,23 @@ LIGHT.sun = function (m) { // local minutes -> azimuth (from north, clockwise) a
 LIGHT.vec = (az, el) => { const R = Math.PI / 180; return [Math.sin(az * R) * Math.cos(el * R), Math.cos(az * R) * Math.cos(el * R), Math.sin(el * R)]; };
 const lum = c => .25 * c[0] + .65 * c[1] + .10 * c[2];
 LIGHT.init = function () { const gl = GLX.gl, s = DATA.sky; LIGHT.buf = new Float32Array(s.NA * s.NE * 3); LIGHT.skyT = GLX.tex(s.NA, s.NE, { i: gl.RGB16F, f: gl.RGB, t: gl.FLOAT }, LIGHT.buf); LIGHT.airB = new Float32Array(24 * 3); LIGHT.airT = GLX.tex(24, 1, { i: gl.RGB16F, f: gl.RGB, t: gl.FLOAT }, LIGHT.airB); LIGHT.last = null; };
-LIGHT.MOON = { az: 214.1, el: 24, t: 930 }; // young moon; its shadows reuse the minute when the sun stood in the same direction
+LIGHT.MOON = { az: 226.5, el: 17, t: 990 }; // young moon; its shadows reuse the minute when the sun stood in the same direction
 // The grade of the day, composed in the colours that are seen and turned back into light by bake/grade.py (values that reach the film):
 // snow that faces the sun, and snow in open shade, by the height of the sun
 LIGHT.SNOW = [
-  [26, [1.59, 1.45, 1.16], [.11, .163, .29]],
-  [15, [1.74, 1.38, .914], [.11, .161, .29]],
-  [10, [1.88, 1.16, .597], [.11, .157, .286]],
-  [6.5, [1.88, .896, .365], [.11, .151, .282]],
-  [4, [1.74, .638, .247], [.105, .143, .266]],
-  [2.5, [1.61, .466, .185], [.1, .133, .247]],
-  [1.2, [1.39, .35, .158], [.0934, .12, .223]],
-  [0, [.933, .248, .16], [.0855, .107, .201]],
-  [-1.2, [.425, .157, .165], [.0744, .0969, .174]],
-  [-2.9, [0, 0, 0], [.0553, .0771, .143]],
-  [-5.4, [0, 0, 0], [.0417, .0612, .111]],
-  [-8.8, [0, 0, 0], [.0319, .0473, .0789]],
-  [-14, [0, 0, 0], [.0273, .0404, .0682]]];
+  [26, [1.68, 1.71, 1.62], [.104, .153, .276]],
+  [15, [1.76, 1.61, 1.29], [.103, .15, .269]],
+  [10, [1.9, 1.25, .688], [.0986, .141, .254]],
+  [6.5, [1.9, .934, .393], [.0946, .131, .239]],
+  [4, [1.76, .666, .263], [.092, .123, .226]],
+  [2.5, [1.64, .501, .202], [.0881, .115, .213]],
+  [1.2, [1.47, .382, .175], [.0843, .108, .199]],
+  [0, [.938, .254, .164], [.0792, .0981, .184]],
+  [-1.2, [.425, .157, .165], [.0708, .0915, .165]],
+  [-2.9, [0, 0, 0], [.0541, .0746, .138]],
+  [-5.4, [0, 0, 0], [.0406, .0588, .107]],
+  [-8.8, [0, 0, 0], [.0307, .045, .0753]],
+  [-14, [0, 0, 0], [.025, .037, .0624]]];
 // the sky away from the sun at 0.6, 3.4, 8.5, 28 and 70 degrees
 LIGHT.SKY = [
   [14, [.58, .704, .796], [.402, .544, .737], [.218, .352, .592], [.0894, .181, .376], [.0488, .102, .223]],
@@ -59,7 +59,7 @@ LIGHT.at = function (m, glare) {
   const X = [26, 15, 10, 6.2, 3, 1, -.5, -2, -4, -6, -9, -14], Y = [2.72, 3.02, 3.32, 3.78, 4.40, 5.06, 5.9, 7.2, 8.3, 8.9, 9.1, 9.1]; let xa = 0; const eq = Math.max(-14, Math.min(26, p.el)); while (xa < X.length - 2 && X[xa + 1] > eq) xa++; const ev0 = Y[xa] + (Y[xa + 1] - Y[xa]) * (X[xa] - eq) / (X[xa] - X[xa + 1]), ev = ev0 - (glare || 0), EX = Math.pow(2, ev), ES = Math.pow(2, ev0 - .55 * (glare || 0)), PI = Math.PI;
   const moon = p.el < -4.2, mk = moon ? Math.min(1, (-p.el - 4.2) / 4) : 0, nt = Math.min(1, Math.max(0, (-p.el - 5) / 5)), nn = Math.min(1, Math.max(0, (-p.el - 1) / 7)), night = [.066e-3, .108e-3, .200e-3], bu = sm(560, 740, m) * (1 - sm(850, 1000, m)), ir = mix(s.IR[i], s.IR[i + 1]), SN = LIGHT.row(LIGHT.SNOW, p.el), SK = LIGHT.row(LIGHT.SKY, p.el), SU = LIGHT.row(LIGHT.SUNS, p.el), ws = .86 * sm(19, 13, p.el) + .14 * sm(-1.4, -3.2, p.el), wu = .72 * sm(16, 9, p.el) + .28 * sm(-1.4, -3.2, p.el);
   // near noon the modelling light leans to the west, or the snow goes flat
-  const O = { t: m, az: p.az, el: p.el, night: nt, ev, exp: EX, keyMoon: moon, shadowT: moon ? LIGHT.MOON.t : m, haze: 1 - .45 * bu, L: moon ? LIGHT.vec(LIGHT.MOON.az, LIGHT.MOON.el) : LIGHT.vec(p.az + 50 * bu, Math.max(p.el, -1) - 7 * bu) };
+  const O = { t: m, az: p.az, el: p.el, night: nt, ev, exp: EX, keyMoon: moon, mk, shadowT: moon ? LIGHT.MOON.t : m, haze: 1 - .45 * bu, L: moon ? LIGHT.vec(LIGHT.MOON.az, LIGHT.MOON.el) : LIGHT.vec(p.az + 50 * bu, Math.max(p.el, -1) - 7 * bu) };
   // the sun: colour from the table at 3000 m, and from the air between the heights
   const k0 = []; for (let a = 0; a < 8; a++) k0.push(mix(s.TR[i][a], s.TR[i + 1][a]).map(v => Math.max(v, 0)));
   const fade = sm(-2.9, -1.1, p.el), face = [0, 1, 2].map(q => Math.max(SN[0][q] - .7 * SN[1][q], 0) * PI / .9 / ES); let key = k0.map(c => face.map((v, q) => v * Math.pow(k0[4][q] > 1e-6 ? Math.max(.42, Math.min(1.45, c[q] / k0[4][q])) : 1, .75) * fade)); const ks = key[7].map(v => v);
@@ -75,7 +75,8 @@ LIGHT.at = function (m, glare) {
   const st = [.6, 3.4, 8.5, 28, 70], side = x => sm(.06, .56, x), at = (T, z) => { let j = 0; while (j < T.length - 2 && st[j + 1] <= z) j++; const g = sm(0, 1, (z - st[j]) / (st[j + 1] - st[j])); return [0, 1, 2].map(q => (T[j][q] + (T[j + 1][q] - T[j][q]) * g) / EX); };
   for (let e = 0; e < s.NE; e++) { const z0 = LIGHT.elev[e], z = Math.max(.6, Math.min(69.99, z0)), c = at(SK, z), u = at(SU, Math.min(z, 27.99)), g = bu * sm(2, 16, z0), hi = 1 - sm(24, 60, z0);
     for (let a = 0; a < s.NA; a++) { const d = side(LIGHT.phi[a]), o = (e * s.NA + a) * 3, w = wu * hi * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const v = B[o + q] * (1 - [.42, .30, .14][q] * g); B[o + q] = v + (u[q] + (c[q] - u[q]) * (1 - (1 - d) * hi) - v) * w; } } }
-  const nA = sm(-5, -10, p.el); for (let a = 0; a < 24; a++) { const d = side(Math.pow(a / 23, 1.6)), w = wu * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const o = a * 3 + q, v = Math.max(s.AIR[i][a][q] + (s.AIR[i + 1][a][q] - s.AIR[i][a][q]) * f, 0) + night[q] * .30 * nn; A[o] = (v + ((SU[0][q] + (SK[0][q] - SU[0][q]) * d) / EX - v) * w) * (1 + ([.80, .98, 1.50][q] - 1) * nA); } }
+  const nA = sm(-5, -10, p.el), nC = [.84, 1, 1.30]; for (let e = 0; e < s.NE; e++) { const g = nA * (1 - sm(.3, 13, LIGHT.elev[e])); if (g > 0) for (let a = 0; a < s.NA; a++) for (let q = 0; q < 3; q++) B[(e * s.NA + a) * 3 + q] *= 1 + (nC[q] - 1) * g; }
+  for (let a = 0; a < 24; a++) { const d = side(Math.pow(a / 23, 1.6)), w = wu * (1 - d) + ws * d; for (let q = 0; q < 3; q++) { const o = a * 3 + q, v = Math.max(s.AIR[i][a][q] + (s.AIR[i + 1][a][q] - s.AIR[i][a][q]) * f, 0) + night[q] * .30 * nn; A[o] = (v + ((SU[0][q] + (SK[0][q] - SU[0][q]) * d) / EX - v) * w) * (1 + (nC[q] - 1) * nA); } }
   const gl = GLX.gl; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, LIGHT.skyT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, s.NA, s.NE, gl.RGB, gl.FLOAT, B); gl.bindTexture(gl.TEXTURE_2D, LIGHT.airT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 24, 1, gl.RGB, gl.FLOAT, A);
   // height of the shadow that rises through the air at dusk and sinks at dawn
   const SX = [26, 10, 6, 3, 1, 0, -1, -1.4, -3], SY = [900, 1500, 1950, 2450, 2950, 3400, 4600, 4600, -2000]; let a = 0; const es = Math.max(-3, Math.min(26, p.el)); while (a < SX.length - 2 && SX[a + 1] > es) a++; O.sun = LIGHT.vec(p.az, p.el); O.sunC = [0, 1, 2].map(q => Math.max(moon ? 0 : k0[7][q], 0) * EX * sm(-1.6, -.3, p.el)); O.shade = [SY[a] + (SY[a + 1] - SY[a]) * (SX[a] - es) / (SX[a] - SX[a + 1]), 520]; return O;

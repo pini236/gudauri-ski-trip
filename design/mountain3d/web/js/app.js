@@ -1,20 +1,18 @@
 'use strict';
 const APP = { t: 1025, head: 7, zoom: 1, time: 0, q: 1, sel: -1, map: 0 };
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mixf = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const SKYFS = GLIGHT + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uSid,uCir,uResY; uniform vec3 uCirC,uCirA,uSun,uSunC; uniform vec2 uWd;
+const SKYFS = GLIGHT + CIRG + `in vec2 vUV; uniform vec3 uEye; layout(location=0) out vec4 oC; uniform vec3 uF,uR,uU; uniform vec2 uTan; uniform sampler2D uSky,uNo; uniform float uStars,uTime,uCir,uResY; uniform mat3 uEq; uniform vec3 uCirC,uCirA,uSun,uSunC; uniform vec2 uWd;
 float hs(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 void main(){ vec2 q=vUV*2.-1.; vec3 D=normalize(uF+q.x*uTan.x*uR+q.y*uTan.y*uU); float el=degrees(asin(D.z)),v=el<0.?-sqrt(-el/14.):sqrt(el/90.); float az=acos(clamp(dot(normalize(D.xy),uLaz),-1.,1.))/3.14159265;
   vec3 c=texture(uSky,vec2(pow(az,.625)*(47./48.)+.5/48.,(clamp(v,-1.,1.)*.5+.5)*(63./64.)+.5/64.)).rgb*uExp;
-  if(uStars>0.){ // stars turn around the pole
-    float ca=cos(uSid),sa=sin(uSid); const float cl=.7372,sl=.6757; vec3 e=vec3(D.x,D.y*sl-D.z*cl,D.y*cl+D.z*sl); e=vec3(ca*e.x-sa*e.y,sa*e.x+ca*e.y,e.z); 
-    vec3 g=e*150.; vec3 i=floor(g+.5); float s=0.; vec3 sc=vec3(1.); float r=hs(i); if(r>.80){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.55; float dd=length(e-normalize(i+o)); float u=(r-.80)/.20,m=.05+.50*u*u*u+1.7*pow(u,14.)+10.*pow(u,80.); float px=max(uTan.y*2./uResY,.00022); s=m*exp(-dd*dd/(px*px*(.60+.9*pow(u,30.))))*(.85+.15*sin(uTime*(2.+3.*u)+r*900.)); sc=mix(vec3(1.,.82,.66),vec3(.72,.84,1.),hs(i+1.7)); }
-    float band=exp(-pow(dot(e,normalize(vec3(.46,.77,.44)))/.16,2.)); float du=texture(uNo,e.xy*1.3).b*.6+texture(uNo,e.yz*3.1+.3).b*.4; c+=(s*sc*.9+band*vec3(.030,.031,.038)*smoothstep(.30,.78,du+band*.16))*uStars*smoothstep(-.5,9.,el); }
-  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*26.*smoothstep(.0062,.0036,th)+h*(1.5/(1.+pow(th/.0092,2.6))+.17/(1.+pow(th/.070,2.2))+.045/(1.+pow(th/.30,2.5))); }
+  if(uStars>0.&&el>-1.){ // the faint stars, and the Milky Way in its true place
+    vec3 e=D*uEq; float gb=dot(e,vec3(-.8677,-.1981,.4560)),gl0=dot(e,vec3(-.0549,-.8734,-.4838)),cyg=dot(e,vec3(.43,-.55,.72)); float du=texture(uNo,e.xy*1.1).b*.5+texture(uNo,e.yz*2.3+.3).b*.3+texture(uNo,e.zx*5.1+.6).b*.2,w=.17+.06*gl0,bd=exp(-gb*gb/(w*w)),rf=smoothstep(.50,.60,texture(uNo,e.zx*1.7+.2).b*.6+texture(uNo,e.xy*4.3+.1).b*.4)*exp(-pow((gb-.015)/.055,2.)); bd*=(.55+.45*smoothstep(-.3,.9,cyg)+.35*max(gl0,0.))*(.5+1.1*smoothstep(.30,.80,du))*(1.-.6*rf);
+    float s=0.; vec3 sc=vec3(0.); float pxl=max(uTan.y*2./uResY,.00022); for(int k=0;k<2;k++){ float sz=k==0?170.:330.; vec3 g=e*sz+float(k)*17.3,i=floor(g+.5); float r=hs(i),th=k==0?.50:.62-.40*min(bd,1.); if(r>th){ vec3 o=(vec3(hs(i+3.1),hs(i+5.7),hs(i+9.2))-.5)*.6; vec3 q=normalize((i+o-float(k)*17.3)/sz); float dd=length(e-q),u=(r-th)/(1.-th),m=(k==0?.030+.16*u*u*u*u:.020+.05*u*u*u); sc+=m*exp(-dd*dd/(pxl*pxl*.72))*mix(vec3(1.,.84,.70),vec3(.74,.85,1.),hs(i+1.7)); } }
+    c+=(sc*2.3+bd*vec3(.046,.046,.054))*uStars*smoothstep(-.5,9.,el); }
+  if(uSunC.r>0.){ float th=acos(clamp(dot(D,uSun),-1.,1.)); vec3 h=uSunC*vec3(1.,.74,.50); c+=uSunC*24.*exp(-pow(th/.0047,2.6))+h*(1.9/(1.+pow(th/.0105,2.4))+.20/(1.+pow(th/.070,2.1))+.050/(1.+pow(th/.30,2.5))); }
   // high ice cloud: its fibres run in long spirals around the place, so from every side they come slanting out of the distance
-  if(uCir>0.&&D.z>.004){ float tt=(9800.-uEye.z)/(D.z+.022),hl=length(D.xy); vec2 p=uEye.xy+D.xy*tt+uWd; float w1=textureLod(uNo,p/150000.,3.).b,w2=textureLod(uNo,p/64000.+.3,2.).b,lr=log(tt*hl/10000.),th=atan(D.y,D.x)/6.2831853;
-    float ac=th-.050*lr+(w2-.5)*.030+(w1-.5)*.045,al=lr*.40-dot(uWd,vec2(.8,.6))/190000.+w1*.16,pu=uTan.y*2./1700.,gu=.40*pu/(D.z+.022),gv=pu/6.2832/max(hl,.3);
-    float f=textureGrad(uNo,vec2(al,ac*9.),vec2(gu,0.),vec2(0.,gv*9.)).b*.50+textureGrad(uNo,vec2(al*2.1+.2,ac*31.+.2),vec2(gu*2.1,0.),vec2(0.,gv*31.)).b*.31+textureGrad(uNo,vec2(al*4.6+.7,ac*93.+.7),vec2(gu*4.6,0.),vec2(0.,gv*93.)).b*.19; float cov=smoothstep(.40,.68,w1*.45+w2*.55);
-    float a=smoothstep(.40,.80,f+cov*.30-.14); a=a*a*(.25+.75*smoothstep(.10,.55,a))*uCir*smoothstep(.006,.11,D.z); float mu=max(dot(D,uL),0.); c=c*(1.-a*.5)+a*(uCirC*(.75+.9*pow(mu,6.)+3.5*pow(mu,60.))+uCirA)*uExp; }
+  if(uCir>0.&&D.z>.004){ float w1,a=cirA(D,uEye,uWd,uTan.y*2./1700.,uNo,w1)*uCir;
+    float mu=max(dot(D,uL),0.); c=c*(1.-a*.5)+a*(uCirC*(.75+.9*pow(mu,6.)+3.5*pow(mu,60.))+uCirA)*uExp; }
   oC=vec4(c,900.); }`;
 const POSTFS = `in vec2 vUV; out vec4 o; uniform sampler2D uHdr,uBl; uniform vec2 uRes; uniform float uTime,uBloom,uFade,uSat; uniform vec3 uFadeC;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -53,7 +51,7 @@ APP.frame = function () {
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.draw.fb); gl.viewport(0, 0, APP.w, APP.h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 900); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
-  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U, cam, O); LIFE.soft(U, cam, O);
+  gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uEq: STAR.eq(APP.t), uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); STAR.draw(U, cam, O, APP.cir === undefined ? 1 : APP.cir); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U, cam, O); LIFE.soft(U, cam, O);
   gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
   const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom
@@ -73,10 +71,10 @@ APP.start = async function () {
   APP.pFog = GLX.program(GLX.FULLVS, FOGFS, 'fog'); TER.noiseMap();
   const fog = ms => { if (APP.ready) return; APP.time = ms / 1000; const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(APP.canvas.clientWidth * d), h = Math.round(APP.canvas.clientHeight * d); if (APP.canvas.width !== w || APP.canvas.height !== h) { APP.canvas.width = w; APP.canvas.height = h; } k += (APP.loaded - k) * .06; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); GLX.use(APP.pFog); GLX.sets({ uNo: TER.noise, uTime: APP.time, uAsp: w / h, uK: k }); GLX.full(); const pc = Math.round(APP.loaded * 100); $('#time').textContent = pc + '%'; $('#arcP').setAttribute('stroke-dasharray', pc + ' 100'); const a = Math.PI * (1 - APP.loaded); $('#sun').setAttribute('cx', 22 + 18 * Math.cos(a)); $('#sun').setAttribute('cy', 20 - 16 * Math.sin(a)); requestAnimationFrame(fog); };
   if (!APP.shot) requestAnimationFrame(fog);
-  APP.pSky = GLX.program(GLX.FULLVS.replace('vec4(p,0.,1.)', 'vec4(p,.999999,1.)'), SKYFS, 'sky'); APP.pPost = GLX.program(GLX.FULLVS, POSTFS, 'post'); APP.pDown = GLX.program(GLX.FULLVS, DOWNFS, 'down'); APP.pUp = GLX.program(GLX.FULLVS, UPFS, 'up'); TER.programs(); CLOUD.programs();
-  const tick = () => new Promise(r => setTimeout(r, 0)), files = await DATA.fetchAll(FILES, 'data/', p => { APP.loaded = p * .97; }); await DATA.build(files, tick); await tick(); TER.init(); await tick(); LIGHT.init(); await LIFE.init(files); await tick(); await CLOUD.init(files); await APP.compiled(); APP.loaded = 1;
-  APP.t = 513; APP.head = 130; APP.mist = APP.shot ? 0 : 1; APP.veil0 = APP.mist; APP.size(); APP.frame(); gl.finish(); APP.ready = true; window.__ready = true; $('#arcP').setAttribute('stroke-dasharray', '0 100'); $('#runs').hidden = false; UI.bind();
-  if (APP.shot) { $('#src').classList.add('off'); $('#cc').hidden = false; } if (!APP.shot) { UI.intro = 0; UI.tu = UI.calm ? 1025 : 513; UI.auto = 0; requestAnimationFrame(APP.loop); }
+  APP.pSky = GLX.program(GLX.FULLVS.replace('vec4(p,0.,1.)', 'vec4(p,.999999,1.)'), SKYFS, 'sky'); APP.pPost = GLX.program(GLX.FULLVS, POSTFS, 'post'); APP.pDown = GLX.program(GLX.FULLVS, DOWNFS, 'down'); APP.pUp = GLX.program(GLX.FULLVS, UPFS, 'up'); STAR.program(); TER.programs(); CLOUD.programs();
+  const tick = () => new Promise(r => setTimeout(r, 0)), files = await DATA.fetchAll(FILES, 'data/', p => { APP.loaded = p * .97; }); await DATA.build(files, tick); await tick(); TER.init(); await tick(); LIGHT.init(); await STAR.init(files); await LIFE.init(files); await tick(); await CLOUD.init(files); await APP.compiled(); APP.loaded = 1;
+  APP.t = 503; APP.head = 28; APP.mist = APP.shot ? 0 : 1; APP.veil0 = APP.mist; APP.size(); APP.frame(); gl.finish(); APP.ready = true; window.__ready = true; $('#arcP').setAttribute('stroke-dasharray', '0 100'); $('#runs').hidden = false; UI.bind();
+  if (APP.shot) { $('#src').classList.add('off'); $('#cc').hidden = false; } if (!APP.shot) { UI.intro = 0; UI.tu = UI.calm ? 1025 : 503; UI.auto = 0; requestAnimationFrame(APP.loop); }
 };
 APP.loop = function (ms) { const dt = Math.min(.1, Math.max(0, ms / 1000 - (APP.last || ms / 1000))); APP.last = ms / 1000; APP.time = ms / 1000; UI.step(dt); LIFE.step(dt, APP.t); APP.frame(); UI.paint(); if (!document.hidden && dt < .1) UI.pace(dt); requestAnimationFrame(APP.loop); };
 // a phone short of memory loses the picture: once more, lighter

@@ -4,7 +4,7 @@ const UI = { auto: 0, wait: 0, vt: 0, vh: 0, head: 7, tu: 492, pts: new Map(), c
 const COL = { green: '#2FBF5B', blue: '#2F7BFF', red: '#FF3B30', black: '#1B1F27' };
 UI.curve = (x, X, Y) => { let i = 0; while (i < X.length - 2 && X[i + 1] < x) i++; const f = clamp((x - X[i]) / (X[i + 1] - X[i]), 0, 1); return Y[i] + (Y[i + 1] - Y[i]) * f; };
 UI.rate = t => UI.curve(t, [0, 370, 440, 492, 505, 560, 600, 690, 900, 980, 1020, 1050, 1090, 1125, 1190, 1270, 1440], [70, 60, 28, 8, 4.2, 4.6, 12, 28, 28, 14, 6, 3, 3, 8, 16, 55, 70]); // minutes of the day per second
-UI.MAGIC = [[527, 124], [545, 20], [780, 312], [1022, 7], [1053, 232], [1062, 7], [1092, 7], [1190, 9]]; // the minute and the side it is seen from
+UI.MAGIC = [[524, 7], [545, 20], [780, 312], [1022, 7], [1053, 232], [1062, 7], [1092, 7], [1190, 9]]; // the minute and the side it is seen from
 UI.fmt = m => { m = Math.floor(((m % 1440) + 1440) % 1440); return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 UI.step = function (dt) {
   const t = ((UI.tu % 1440) + 1440) % 1440, down = UI.pts.size > 0;
@@ -25,8 +25,7 @@ UI.opening = function (dt) {
   const s = UI.intro += dt, end = UI.calm ? 1.4 : 13; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
   if (UI.intro >= 90) { APP.mist = Math.max(0, APP.mist - dt * 1.6); APP.lift *= Math.exp(-dt * 5); APP.veil0 = Math.min(APP.veil0, APP.mist); if (APP.mist <= 0 && Math.abs(APP.lift) < 2) UI.settle(); return; }
   if (UI.calm) { APP.mist = Math.pow(1 - sstep(.1, 1, s / end), 1.1); APP.veil0 = APP.mist; APP.lift = 0; if (s >= end) UI.settle(); return; }
-  if (s < 8.3) { UI.tu = 513 + 16 * (s / 8.3); UI.head = 130 - 8 * sstep(0, 10, s); UI.lx = APP.lookX = -4.4 * (1 - sstep(2, 8, s)); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7 ? Math.pow(1 - sstep(.3, 4.6, s), 1.15) : Math.pow(sstep(7, 8.2, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
-  else { UI.tu = 538 + 9 * ((s - 8.3) / 4.7); UI.head = 15 - 8 * sstep(7.6, 13.2, s); APP.lift = -260 * Math.pow(1 - sstep(8.3, 12.8, s), 1.4); APP.mist = Math.pow(1 - sstep(8.2, 11.4, s), 1.25); APP.veil0 = 0; }
+  UI.tu = 503 + 27 * sstep(-3, end + 3, s); UI.head = 7 + 21 * Math.pow(1 - sstep(-1, end, s), 1.25); APP.lift = -1480 * Math.pow(1 - sstep(.4, 9.6, s), 1.35); APP.mist = Math.pow(1 - sstep(.5, 7.4, s), 1.10); APP.veil0 = 1 - sstep(.6, 4.2, s);
   if (s >= end) UI.settle();
 };
 const down0 = () => UI.pts.size > 0 || UI.jump || UI.cut;

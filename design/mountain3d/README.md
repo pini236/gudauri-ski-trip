@@ -25,8 +25,8 @@ It reads as a painted map: soft pastel snow, brown stains, coloured lines. Missi
 
 ## What the best possible today looks like, and what was chosen
 
-- **Renderer.** WebGL2 without a library, because it runs in every current phone browser and because its shaders translate almost line by line to OpenGL ES 3 (Android) and Metal (iPhone). WebGPU would add compute shaders but is not yet on every phone. Unreal or Unity would add 50 to 150 MB to an app that has none of it.
-- **Photographed 3D (Google Photorealistic 3D Tiles and similar).** Needs a key and is billed per request; caching and offline use and the current price were not verified (their host is blocked from here). It is also summer imagery in most mountain areas, with one fixed light, so it cannot give this day.
+- **Renderer.** WebGL2 without a library, because it runs in every current phone browser and because its shaders translate almost line by line to OpenGL ES 3 (Android) and Metal (iPhone). WebGPU would add compute shaders but is not yet on every phone. A game engine (Unreal, Unity) would add its whole runtime to apps that have none of it; our estimate is tens of megabytes and up, not measured.
+- **Photographed 3D (Google Photorealistic 3D Tiles and similar).** Needs a key and is billed per request; caching and offline use and the current price were not verified (their host is blocked from here). Whatever season it was photographed in, its light is baked into the picture, so it cannot run through a day; which season it shows over Gudauri was not checked.
 - **Gaussian splats or photogrammetry from a drone.** The most real close up, but one light and one weather, hundreds of megabytes, and somebody has to fly there.
 - **Chosen:** real elevation, real snow and rock pattern, and a light that is computed: the sun's true path, a physical sky, shadows and bounce light baked per point and hour, and a cloud sea baked as a real volume. 20 MB in all.
 
