@@ -33,8 +33,26 @@ s1=slope(blur(H,1.1)); s2=slope(blur(H,4.)); s3=slope(wide(H,45.)); cv1=H-blur(H
 n1,n2,n3,n4=noise(7.),noise(20.),noise(70.),noise(260.)
 q=2.7*(s1-1.30)+1.5*(s2-1.12)+.55*(s3-.95)+.10*np.clip(cv1,-6,8)+.022*np.clip(cv2_,-25,30)+.20*n1+.20*n2+.16*n3+.14*n4-.12*np.cos(asp-2.2)
 q-=.55*sm(5660.,5850.,H)*sm(-.2,1.,n3+.6); rock=sm(-.42,.42,q); low=1-sm(3000.,3900.,H); rock*=1-.35*low
-Hs=H-(H-blur(H,2.2))*(1-rock)*.75 # drifts round off what they cover
-gx,gy=grad(Hs,R); nz=1/np.sqrt(1+gx*gx+gy*gy); nx,ny=-gx*nz,-gy*nz
+n5,n6=noise(38.),noise(120.); lay0=H+.13*XX-.07*YY+46*n4+17*n3+5*n2
+def ledge(S,wd,ph): # S metres from ledge to ledge, wd how tall the line of snow is
+    f=(lay0/S+ph)%1.; d=np.minimum(f,1-f)*S; return np.exp(-(d/(wd*.5))**2)
+LE=float(os.environ.get('LE','1')); l1=ledge(74.,13.,.2)*sm(-.35,.75,n6+.55*n5); l2=ledge(31.,8.,.55)*sm(.15,1.2,n5+.5*n6-.1); l3=ledge(170.,24.,.7)*sm(-.6,.6,n3+.3*n6)
+led=np.clip(np.maximum(np.maximum(l1,.8*l2),l3),0,1)*sm(2.9,1.7,s2)*LE; rock0=rock.copy(); rock=rock*(1-.96*led)
+Hs=H-(H-blur(H,2.2))*(1-rock0)*.75 # drifts round off what they cover
+gx,gy=grad(Hs,R)
+def planes(a,b,r): # of the four squares around a point, the one that is most of one slope
+    k=r+1; c=r/2.; best=None
+    ma,mb=cv2.blur(a,(k,k)),cv2.blur(b,(k,k)); v=cv2.blur(a*a,(k,k))-ma*ma+cv2.blur(b*b,(k,k))-mb*mb
+    for ox,oy in ((-c,-c),(c,-c),(-c,c),(c,c)):
+        M=np.float32([[1,0,ox],[0,1,oy]]); q=[cv2.warpAffine(z,M,(N,N),flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE) for z in (ma,mb,v)]
+        if best is None: best=q
+        else:
+            t=q[2]<best[2]; best=[np.where(t,q[i],best[i]) for i in range(3)]
+    return best[0],best[1]
+FA=float(os.environ.get('FA','.85')); a1,b1=planes(gx,gy,8); a2,b2=planes(a1,b1,14); fx,fy=.45*a1+.55*a2,.45*b1+.55*b2; k9=1.22 # a little more relief between one plane and the next
+gwx,gwy=blur(fx,16),blur(fy,16); fx,fy=gwx+(fx-gwx)*k9,gwy+(fy-gwy)*k9; fr=FA*sm(.25,.75,rock0); gx,gy=gx+(fx-gx)*fr,gy+(fy-gy)*fr
+q9=led*sm(.3,.8,rock0); gx,gy=gx*(1-.55*q9),gy*(1-.55*q9) # snow on a ledge lies flatter than the wall
+nz=1/np.sqrt(1+gx*gx+gy*gy); nx,ny=-gx*nz,-gy*nz
 # light that reaches a place from the whole sky, and the two tones of the stone: layers that dip a little, and pale faces beside dark clefts
 @nb.njit(parallel=True,fastmath=True)
 def sky(h,r,K,st):
@@ -53,8 +71,8 @@ def sky(h,r,K,st):
             o[i,j]=s/K
     return o
 h2=cv2.resize(H,(N//2,N//2),interpolation=cv2.INTER_AREA); ao=sky(h2,2*R,16,np.array([1.,2,3,5,8,13,21,34,55,89,130],np.float32)); ao=cv2.resize(ao,(N,N),interpolation=cv2.INTER_LINEAR)
-lay=H+.16*XX-.10*YY+55*n4+14*n3; st=.5+.5*np.sin(lay/47.)*.6+.4*.5*np.sin(lay/17.+2*n4); tone=np.clip(.80+.34*(st-.5)+.10*n2+.07*n1+.028*np.clip(cv1,-7,7)+.008*np.clip(cv2_,-25,25)+.13*n4,.42,1.25)
-half=lambda a:cv2.resize(a.astype(np.float32),(N//2,N//2),interpolation=cv2.INTER_AREA); nx,ny,rk,ao,tn=map(half,(nx,ny,rock,ao,tone)); val=ao**1.15*(1-rk)+ao**1.3*tn*rk
+lay=H+.16*XX-.10*YY+55*n4+14*n3; st=.5+.5*np.sin(lay/47.)*.6+.4*.5*np.sin(lay/17.+2*n4); tone=np.clip(.82+.30*(st-.5)+.05*n2+.05*n1+.018*np.clip(cv1,-7,7)+.008*np.clip(cv2_,-25,25)+.13*n4,.42,1.25)
+half=lambda a:cv2.resize(a.astype(np.float32),(N//2,N//2),interpolation=cv2.INTER_AREA); nx,ny,rk,ao,tn=map(half,(nx,ny,rock,ao,tone)); und=half(np.clip(np.roll(led,7,0)*(1-led),0,1)*sm(.3,.8,rock0)); ao=ao*(1-.20*und); val=ao**1.15*(1-rk)+ao**1.15*tn*rk
 np.save('out/kz_hero.npy',np.stack([nx,ny,rk,val]).astype(np.float32)); np.save('out/kz_H.npy',half(H)); np.save('out/kz_w.npy',half(w)); print('rock on the face',rk[(half(D)<3500)&(half(H)>4200)].mean(),'ao',ao.mean(),round(time.time()-t0,1))
 # heights of the middle level, before the raising
 m2=mh.copy(); X=-20480+(np.arange(4096)+.5)*10; Y=24480-(np.arange(4096)+.5)*10; j0=int(np.ceil((X0+20480)/10)); i0=int(np.ceil((24480-Y1)/10)); k=int(N*R/10); H10=cv2.resize(H,(k,k),interpolation=cv2.INTER_AREA); S10=.45*(1-sm(5500.,12500.,np.hypot(*(np.array(np.meshgrid(X[j0:j0+k],Y[i0:i0+k]))-np.array([2040.,20780.])[:,None,None])))); print('grid',X[j0]-5-X0,Y1-Y[i0]-5)
