@@ -29,7 +29,7 @@ It reads as a painted map: soft pastel snow, brown stains, coloured lines. Missi
 - **Renderer.** WebGL2 without a library, because it runs in every current phone browser and because its shaders translate almost line by line to OpenGL ES 3 (Android) and Metal (iPhone). WebGPU would add compute shaders but is not yet on every phone. A game engine (Unreal, Unity) would add its whole runtime to apps that have none of it; our estimate is tens of megabytes and up, not measured.
 - **Photographed 3D (Google Photorealistic 3D Tiles and similar).** Needs a key and is billed per request; caching and offline use and the current price were not verified (their host is blocked from here). Whatever season it was photographed in, its light is baked into the picture, so it cannot run through a day; which season it shows over Gudauri was not checked.
 - **Gaussian splats or photogrammetry from a drone.** The most real close up, but one light and one weather, hundreds of megabytes, and somebody has to fly there.
-- **Chosen:** real elevation, real snow and rock pattern, and a light that is computed: the sun's true path, a physical sky, shadows baked per point and hour, light bounced between slopes worked out live, and a sea of cloud that is a real volume. 20 MB in all.
+- **Chosen:** real elevation, real snow and rock pattern, and a light that is computed: the sun's true path, a physical sky, shadows baked per point and hour, light bounced between slopes worked out live, and a sea of cloud that is a real volume. 24 MB in all.
 
 ### Data, licence, cost
 
@@ -38,6 +38,7 @@ It reads as a painted map: soft pastel snow, brown stains, coloured lines. Missi
 | Copernicus DEM GLO-30 | the relief, 30 m | free; the licence gives a worldwide right to reproduce, adapt and distribute and asks for its notice. Its full text was read only through search extracts (the host is blocked here), so **read it once in full before a store release** |
 | Sentinel-2 L2A, clear winter and summer scenes | relief refined by shading to about 10 to 20 m, pattern of rock, forest and snow | free and open, also commercially, with the notice "Contains modified Copernicus Sentinel data" |
 | USGS 3DEP lidar, 1 m, San Juan Mountains, Colorado | examples of fine alpine relief | public domain |
+| USGS 3DEP lidar, 1 m, Teton Range, Wyoming (project `WY_GrandTetonNP_D22`) | shapes of real rock walls: Kazbek's face, and the rock bands on every steep slope | public domain |
 | Overture Maps and OpenStreetMap | footprints of houses, roads, lifts, runs | ODbL: notice "OpenStreetMap contributors", and a derived database that is published has to stay open |
 | Yale Bright Star Catalogue, the JSON edition by Bretton Wade | 7,918 real stars: place, brightness, colour | the catalogue is public data; the edition is MIT (copyright 2016 Bretton Wade), its notice is in the page |
 | Ours, `site/data/` | runs, lifts, new lines | ours and ODbL |
@@ -60,7 +61,8 @@ True: the shape of the mountains down to about 10 to 20 m (the 30 m elevation mo
 
 Made for the picture, and to be said whenever the demo is shown:
 
-- **Kazbek is 730 to 800 m taller** than in reality, its ribs, cliffs and ice are deepened and partly simulated, and the ridges behind it to the east are raised with it (`bake/kazbek.py`, `bake/kazrock.py`).
+- **Kazbek is 730 to 800 m taller** than in reality, and the ridges behind it to the east are raised with it (`bake/kazbek.py`). **Its walls, buttresses and couloirs are not Kazbek's own:** they are the shapes of a scanned American range (the Tetons), laid on Kazbek's large form (`bake/kzhero.py`).
+- **The rock on steep slopes around the ski area is borrowed too.** Where rock shows is real (from the satellite pictures and the slope); the shape of the ribs and ledges comes from the same scan (`bake/crag.py`).
 - **Detail finer than about 10 m is plausible, not measured in Gudauri.** It is built from the statistics of real alpine lidar in Colorado, and runnels, drifts, tracks and the pattern of rock are simulated. Forest above about 1,700 m was taken out of the picture of the satellite where it was only shade.
 - The facades, lift stations, towers, chairs and cabins are generic types, not the real ones. Skiers, cars, snowcats and torches are staged.
 - The moon is on the true side of the sky, but it stands still, and it is lower and brighter than the real one: a crescent one fifth lit, 35 degrees high at 18:40 and 22 at 20:15 (worked out here with a short formula, not looked up).
@@ -70,14 +72,14 @@ Made for the picture, and to be said whenever the demo is shown:
 
 ## How it is built
 
-`bake/` (Python, run in a scratch folder with a virtual environment) makes `web/data/`; `web/` is the page. **`web/data/` is not stored in the repo** (20 MB, built from open sources). The order:
+`bake/` (Python, run in a scratch folder with a virtual environment) makes `web/data/`; `web/` is the page. **`web/data/` is not stored in the repo** (24 MB, built from open sources). The order:
 
 1. Sources: `dl_mid.py`, `s2get.py`, `list_s2.py` (Sentinel-2), `dem0.py` (Copernicus), `lid_get.py` (lidar), `ov.py`, `osmgeo.py` (vectors), the star catalogue.
 2. Relief: `sfs2.py` (shape from shading), `depit.py`, `amp.py` and `amp_mid.py` (fine relief), `rockfrac.py`, `forest.py`, `forestfix.py`.
-3. Winter surface: `surface.py` (3 m core), `surf_mid.py` (10 m), then `kazbek.py` and `kazrock.py`.
+3. Winter surface: `surface.py` (3 m core), `surf_mid.py` (10 m), then the rock: `tet_get.py` (the scan), `kzhero.py` and `kzpack.py` (Kazbek and its close picture), `midpack.py`, `crag.py` with `cragcore.py` and `cragmid.py` (rock on every steep slope), `packrelief.py core mid`.
 4. Things: `wings.py`, `bheight.py`, `scene.py`, `ways.py`, `stars.py`.
-5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `sky.py` and `skyair.py`, `cloudtile.py`, then `grade2.py` writes the colours of the hours into `web/js/light.js`.
-6. Packing: `encode_all.py`, `packbase.py`, `pack64.py`, and `manifest.sh` (writes `web/js/files.js`).
+5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `packlight.py`, then always `penumbra.py core mid far` (how soft every shadow's edge is, by the distance to the ridge that throws it), `rocktile.py` (rock seen from close), `sky.py` and `skyair.py`, `cloudtile.py`, and `grade2.py`, which writes the colours of the hours into `web/js/light.js`.
+6. Packing: `packbase.py`, `pack64.py`, and `manifest.sh` (writes `web/js/files.js`). Step 3 and 5 pack their own files; `encode_all.py` is the older packer and must not be run over them. From the scan to the last file the chain is one script, `rebake.sh`.
 
 Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates are UTM 38N metres from 42.51 N, 44.495 E.
 
@@ -87,7 +89,9 @@ Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates 
 
 - **Light.** The sun's true path on 12.1.2027. When the sun reaches a point is baked per point (two intervals a day), so every shadow in the day is right and costs one texture read. Light bounced between slopes is worked out live in a 40 m map. The colours of sky, sun and shade for every hour were composed by hand over a physical sky and are blended by the minute.
 - **Snow.** Real relief, then drifts, runnels and wind crust from one noise picture with fixed wind direction; soft shadow edges with a light hem; shade that is warmer beside sunlit snow. Where people ski, tracks follow the run: the direction comes from the curvature of the painted run band, so they flow through bends and do not cross traverses.
-- **Rock.** Ribs along the fall line, ledges that hold snow, two tones for each buttress. Large far away, small close up. Kazbek's north side is taller and re-sculpted.
+- **Rock.** The shapes of a scanned alpine range, fitted to each slope by its steepness and direction: walls, ribs, ledges that hold snow, gullies. From close a second rock tile joins in, and every outcrop dissolves into ribs and stones instead of ending in a line.
+- **Shadow edges.** Sharp beside the ridge, wide far from it, somewhat wider than in nature because that reads better on a phone.
+- **Houses.** Muted colours, window frames, glass that mirrors the sky by day and shows a lit room by night, snow with rounded eaves, a bank of snow at the foot, lamp light only near a lamp.
 - **Cloud.** A real volume: the eye marches into it and gathers light; billows throw shadows on one another; the shore is ragged and pours through the Cross Pass. Drawn with half the pixels and laid over the picture at full sharpness. The inside of the cloud is the loading screen.
 - **Night.** 7,918 real stars in their place, size and colour; the moon; windows that change through the evening, each village glowing into the cloud; two floodlit runs, eight snowcats with warm light ahead of them, cars, one train of torches from Kudebi at 17:47 to 18:36.
 - **Close up.** Pinch or two taps come to 14 times nearer: every house with its real outline and height, balconies, parked cars, skiers, chairs with people on them, lift stations.

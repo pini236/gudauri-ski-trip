@@ -15,7 +15,7 @@ if not os.path.exists('out/mid_h_old.npy'): np.save('out/mid_h_old.npy',np.load(
 mh=np.load('out/mid_h_old.npy'); D=np.hypot(XX-2040,YY-20780); S=.45*(1-sm(5500.,12500.,D)).astype(np.float32)
 H0=blur(up(cv2.remap(mh,(XX+20480)/10-.5,(24480-YY)/10-.5,cv2.INTER_CUBIC).astype(np.float64),S).astype(np.float32),1.6)
 # the scanned range at 2 m, its gaps filled smoothly, and the distance to them
-a=np.load('lidar2/tet_x51y485.npy'); b=np.load('lidar2/tet_x51y484.npy'); T=np.concatenate([a[:-6],b[6:]],0); ok=np.isfinite(T); T[~ok]=0; q=cv2.resize(T,None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); w=cv2.resize(ok.astype(np.float32),None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); g=blur(q,14)/(blur(w,14)+1e-4); T=np.where(ok,T,cv2.resize(g,(T.shape[1],T.shape[0]),interpolation=cv2.INTER_CUBIC)).astype(np.float32)
+a=np.load('lidar2/tet_x51y485.npy'); b=np.load('lidar2/tet_x51y484.npy'); T=np.concatenate([a,b[6:]],0); ok=np.isfinite(T); T[~ok]=0; q=cv2.resize(T,None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); w=cv2.resize(ok.astype(np.float32),None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); g=blur(q,14)/(blur(w,14)+1e-4); T=np.where(ok,T,cv2.resize(g,(T.shape[1],T.shape[0]),interpolation=cv2.INTER_CUBIC)).astype(np.float32)
 V=cv2.distanceTransform(np.pad(ok.astype(np.uint8),1),cv2.DIST_L2,5)[1:-1,1:-1].astype(np.float32)*2.
 def put(sc,ox,oy,anchor): # anchor in metres of the scan
     mx,my=(anchor[1]+(XX-ox)/sc/2.).astype(np.float32),(anchor[0]+(oy-YY)/sc/2.).astype(np.float32); return cv2.remap(T,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)*sc,cv2.remap(V,mx,my,cv2.INTER_LINEAR,borderValue=0)*sc

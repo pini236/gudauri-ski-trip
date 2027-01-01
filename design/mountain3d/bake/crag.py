@@ -5,7 +5,7 @@ import numpy as np,cv2,time,sys
 from tetlib import *
 def source(R,scale):
     """the scan at R metres per texel, drawn scale times its size; and the metres to its edge"""
-    a=np.load('lidar2/tet_x51y485.npy'); b=np.load('lidar2/tet_x51y484.npy'); T=np.concatenate([a[:-6],b[6:]],0); ok=np.isfinite(T); T[~ok]=0
+    a=np.load('lidar2/tet_x51y485.npy'); b=np.load('lidar2/tet_x51y484.npy'); T=np.concatenate([a,b[6:]],0); ok=np.isfinite(T); T[~ok]=0
     f=2.*scale/R; n=(int(T.shape[1]*f),int(T.shape[0]*f)); ok8=ok.astype(np.float32); q=cv2.resize(T,None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); w=cv2.resize(ok8,None,fx=.1,fy=.1,interpolation=cv2.INTER_AREA); g=blur(q,14)/(blur(w,14)+1e-4); T=np.where(ok,T,cv2.resize(g,(T.shape[1],T.shape[0]),interpolation=cv2.INTER_CUBIC)).astype(np.float32)
     S=cv2.resize(T,n,interpolation=cv2.INTER_AREA if f<1 else cv2.INTER_CUBIC)*scale; V=cv2.distanceTransform(np.pad(cv2.resize(ok.astype(np.uint8),n,interpolation=cv2.INTER_NEAREST),1),cv2.DIST_L2,5)[1:-1,1:-1].astype(np.float32)*R; return S,V
 def wide(a,s): # a wide blur, done small, smoothed once more at full size
