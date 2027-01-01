@@ -26,7 +26,7 @@ button:focus-visible,#gl:focus-visible{outline:3px solid #B79CFF;outline-offset:
 #now{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--acc)}
 #names{position:fixed;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
 #names span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 7px;border-radius:12px;background:rgba(14,34,51,.80);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s;will-change:transform}
-#names span.on{opacity:1}#names i{width:8px;height:8px;border-radius:50%}
+#names span.on{opacity:1}#names i{width:8px;height:8px;border-radius:50%}#names i.k{box-shadow:0 0 0 1.5px #fff}
 #src{position:fixed;left:14px;right:14px;bottom:calc(8px + var(--sb));margin:0;text-align:center;font-size:10px;line-height:1.35;color:#fff;opacity:.8;text-shadow:0 0 4px rgba(10,20,40,.8);pointer-events:none;transition:opacity .8s;text-wrap:balance}
 #src.off{opacity:0}
 #srcs{position:fixed;left:12px;right:52px;bottom:calc(12px + var(--sb));max-width:430px;margin:0 auto;padding:12px 16px;border-radius:20px;background:var(--glass);color:var(--ink);font-size:11px;line-height:1.45;-webkit-user-select:text;user-select:text}

@@ -44,7 +44,7 @@ UI.seen = function (x, y, z) { const e = APP.cam.eye; for (let i = 1; i < 40; i+
 UI.runPts = function () { if (UI.rp) return UI.rp; UI.rp = LIFE.S.runs.map((r, i) => { const o = []; r.rows.forEach(k => { const R = LIFE.rows[k]; for (let q = 0; q < 256; q += 6) o.push([R[q * 4], R[q * 4 + 1], DATA.ground(R[q * 4], R[q * 4 + 1]) + 2]); }); return o; }); return UI.rp; };
 UI.pick = function (X, Y) { let b = 34, k = -1; UI.runPts().forEach((p, i) => { for (const q of p) { const s = UI.project(q[0], q[1], q[2]); if (!s) continue; const d = Math.hypot(s[0] - X, s[1] - Y); if (d < b && LIFE.S.runs[i].n && UI.seen(q[0], q[1], q[2])) { b = d; k = i; } } }); return k; };
 UI.labels = function () {
-  const box = $('#names'); if (!UI.names) { UI.names = LIFE.S.runs.map((r, i) => { if (!r.n) return null; const e = document.createElement('span'), c = document.createElement('i'); c.style.background = r.c === 'black' ? '#C9B3FF' : COL[r.c]; e.append(c, r.n); box.append(e); return { e, i, L: r.L, w: 0 }; }).filter(Boolean).sort((a, b) => b.L - a.L); }
+  const box = $('#names'); if (!UI.names) { UI.names = LIFE.S.runs.map((r, i) => { if (!r.n) return null; const e = document.createElement('span'), c = document.createElement('i'); c.style.background = COL[r.c]; if (r.c === 'black') c.className = 'k'; e.append(c, r.n); box.append(e); return { e, i, L: r.L, w: 0 }; }).filter(Boolean).sort((a, b) => b.L - a.L); }
   if (!UI.on) { if (UI.shown) { UI.names.forEach(n => n.e.classList.remove('on')); UI.shown = false; } return; } UI.shown = true;
   UI.tick = (UI.tick || 0) + 1; const re = UI.tick % 12 === 1, used = [], W = APP.canvas.clientWidth, H = APP.canvas.clientHeight, P = UI.runPts();
   for (const n of UI.names) {
