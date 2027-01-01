@@ -52,7 +52,7 @@ APP.frame = function () {
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); TER.draw(U); gl.disable(gl.CULL_FACE);
   LIFE.solid(U, cam, O);
   gl.depthMask(false); GLX.use(APP.pSky); GLX.sets(U); GLX.sets({ uF: cam.F, uR: cam.Rt, uU: cam.U, uTan: cam.tan, uSky: LIGHT.skyT, uNo: TER.noise, uStars: O.night, uSid: APP.t / 1440 * 6.2832 * 1.0027, uCir: APP.cir === undefined ? 1 : APP.cir, uCirC: O.cir, uSun: O.sun, uSunC: O.sunC, uResY: APP.h, uCirA: O.E0.map(v => v / 3.14 * .8), uWd: APP.wind(60) }); APP.skyTri(); gl.depthMask(true); if (!APP.noCloud) CLOUD.draw(U, cam, O); LIFE.soft(U, cam, O);
-  gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+  gl.disable(gl.DEPTH_TEST); if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.fb); gl.blitFramebuffer(0, 0, APP.w, APP.h, 0, 0, APP.w, APP.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
   const HD = APP.mist > 0 ? CLOUD.veil(O) : (CLOUD.rest(), T.hdr);
   // bloom
   let src = HD; GLX.use(APP.pDown); T.bl.forEach((t, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb.fb); gl.viewport(0, 0, t.w, t.h); GLX.sets({ uS: src, uPxl: [1 / src.w, 1 / src.h], uFirst: i ? 0 : 1 }); GLX.full(); src = t; });

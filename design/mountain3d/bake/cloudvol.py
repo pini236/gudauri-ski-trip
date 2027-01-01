@@ -98,14 +98,15 @@ def blur(A,s): # wide blurs on a coarser grid
 def inside(D,T,SIG): # light inside: what comes straight from the sun, and what wanders through the droplets
     s=np.exp(-T)*D; g=np.exp(-T*.30)*D; a=blur(D,26.)+.02; b=blur(D,75.)+.02
     return .36*np.exp(-T)+.40*blur(s,26.)/a+.24*blur(s,75.)/b+.16*np.exp(-T*.16)*1.
+EL=[.5,1.6,3.2,5.5,9.,14.,20.,25.5] # heights of the baked suns
 def export(H,K,R): # gray pictures, square root of the light
     O='web/data/'; lo,hi=float(H.min()),float(H.max()); q=lambda a,n,k: Image.fromarray(np.clip(a*255+.5,0,255).astype(np.uint8),'L').save(O+n,quality=k,method=6); f=lambda a: cv2.resize(a,(1024,1024),interpolation=cv2.INTER_CUBIC) if a.shape[0]!=1024 else a
     q(f((H-lo)/(hi-lo)),'cloud_h.webp',88); q(f(np.sqrt(np.clip(R/.7,0,1))),'cloud_s.webp',82); [q(f(np.sqrt(np.clip(k/.7,0,1))),f'cloud_{i}.webp',82) for i,k in enumerate(K)]
-    json.dump({'lo':round(lo,1),'hi':round(hi,1),'mean':round(float(H.mean()),1),'lit':[round(float(np.percentile(k,85)),3) for k in K],'avg':[round(float(k.mean()),3) for k in K],'sky':round(float(R.mean()),3)},open('out/cloud.json','w')); print(open('out/cloud.json').read())
+    json.dump({'lo':round(lo,1),'hi':round(hi,1),'mean':round(float(H.mean()),1),'el':EL,'avg':[round(float(k.mean()),3) for k in K],'sky':round(float(R.mean()),3)},open(O+'cloud.json','w')); print(open(O+'cloud.json').read())
 if __name__=='__main__':
     D=density(N,NZ,dx,dz,S); print('density',D.shape,round(time.time()-t0,1),flush=True); SIG=.050
     J=np.ones_like(D); _,H=view(D,J,dz,SIG); np.save('out/cv_h.npy',H); print('height',H.min(),H.mean(),H.max())
-    EL=[.5,1.6,3.2,5.5,9.,14.,20.,25.5]; m=np.arange(505,786.); az,el=sunpos(m); K=[]
+    m=np.arange(505,786.); az,el=sunpos(m); K=[]
     for e in EL:
         a=float(np.interp(e,el,az)); T=march(D,np.sin(np.radians(a)),np.cos(np.radians(a)),np.tan(np.radians(max(e,.9))),dx,dz,SIG); R,_=view(D,inside(D,T,SIG),dz,SIG); K.append(R); print('sun',e,round(a),R.min(),R.mean(),R.max(),round(time.time()-t0,1),flush=True)
     A=0.; W=0.

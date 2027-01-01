@@ -23,7 +23,7 @@ LIFE.lifts = function (S) {
   const gl = GLX.gl, T = [], Sg = [], Ca = [];
   S.lifts.forEach(l => { const n = l.t.length; l.t.forEach((t, i) => { const a = l.t[Math.max(0, i - 1)], b = l.t[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; T.push(t[0], t[1], t[2], t[3], (b[0] - a[0]) / L, (b[1] - a[1]) / L, l.k === 'd' ? .5 : 1, 0); });
     for (let i = 0; i < 255; i += 1) for (const s of [-1, 1]) Sg.push(l.row, i, s * (l.k === 'g' ? 3.2 : l.k === 'c' ? 2.8 : 1.2), 0);
-    if (l.k === 'd') return; const m = Math.round(l.L / l.sp); for (let i = 0; i < m; i++) for (const s of [-1, 1]) Ca.push(l.row, i / m, s * (l.k === 'g' ? 3.2 : 2.8), l.k === 'g' ? 1 : 0, l.v, l.L, i * 7.3 + l.row, 0); });
+    if (l.k === 'd') return; const m = Math.round(l.L / l.sp); for (let i = 0; i < m; i++) for (const s of [-1, 1]) Ca.push(l.row, (i + (s > 0 ? 0 : .43) + .26 * (Math.sin(i * 12.9898 + s * 4.1 + l.row) * 43758.5453 % 1)) / m, s * (l.k === 'g' ? 3.2 : 2.8), l.k === 'g' ? 1 : 0, l.v, l.L, i * 7.3 + l.row, 0); });
   S.mast.forEach(m => T.push(m[0], m[1], DATA.ground(m[0], m[1]), 13, m[2], m[3], .34, 0));
   const q = new Float32Array([-1, 0, 1, 0, -1, 1, -1, 1, 1, 0, 1, 1]); LIFE.nT = T.length / 8; const TA = new Float32Array(T);
   const inst = (stride, arr) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); let b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); for (let i = 0; i < stride / 4; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, stride * 4, i * 16); gl.vertexAttribDivisor(1 + i, 1); } gl.bindVertexArray(null); return v; };
@@ -32,10 +32,12 @@ LIFE.lifts = function (S) {
   LIFE.dim = t => t > 720 ? 1 - .72 * sstep(1058, 1090, t) : .28 + .72 * sstep(500, 530, t);
   LIFE.pT = GLX.program(GH + GLIGHT + PROJ + `layout(location=0) in vec2 aQ; layout(location=1) in vec4 aT; layout(location=2) in vec4 aD; uniform float uPass,uFoc,uDim; uniform sampler2D uSc; out vec3 vW; out vec4 vC;
     void main(){ vec3 b=aT.xyz; float d=length(b-uEye),m=d/uFoc; vec3 toE=normalize(uEye-b); vec3 side=normalize(cross(vec3(0,0,1),toE)); vec3 w; float a=1.; vec3 al=vec3(.20,.21,.23); float L=lit(textureLod(uSc,uvc(b.xy),0.)); vec3 N=normalize(vec3(toE.xy,.1));
-      if(uPass<.5){ float r=.62*aD.z,rr=max(r,.55*m); a=min(1.,r/rr*1.15); w=b+side*aQ.x*rr+vec3(0,0,aQ.y*(aT.w+1.)-1.); }
-      else if(uPass<1.5){ float r=.42*aD.z,rr=max(r,.5*m); a=min(1.,r/rr*1.1); vec3 ac=vec3(-aD.y,aD.x,0.)*3.9*aD.z; w=b+vec3(0,0,aT.w)+ac*aQ.x+vec3(0,0,(aQ.y-.5)*2.*rr); }
+      if(uPass<.5){ float r=mix(.78,.44,aQ.y)*aD.z,rr=max(r,.52*m); a=min(1.,r/rr*1.15); w=b+side*aQ.x*rr+vec3(0,0,aQ.y*(aT.w+1.)-1.); }
+      else if(uPass<1.5){ float r=.40*aD.z,rr=max(r,.45*m); a=min(1.,r/rr*1.1); vec3 ac=vec3(-aD.y,aD.x,0.)*3.5*aD.z; w=b+vec3(0,0,aT.w)+ac*aQ.x+vec3(0,0,(aQ.y-.5)*2.*rr); }
+      else if(uPass>2.5){ // the wheels: a long dark bar on each side, along the line, tilted with the cable
+        float sd=uPass<3.5?-1.:1.,r=.34*aD.z,rr=max(r,.42*m); a=min(1.,r/rr*1.1)*step(.4,aD.z); vec3 dr=vec3(aD.xy,0.); w=b+vec3(0,0,aT.w+.30*aD.z)+vec3(-aD.y,aD.x,0.)*3.15*aD.z*sd+dr*aQ.x*2.9*aD.z+(abs(dot(toE,dr))>.97?vec3(0,0,1):normalize(cross(toE,dr)))*(aQ.y-.5)*2.*rr; al=vec3(.05,.052,.06); }
       else { vec2 s=-uL.xy/max(uL.z,.06); float len=min(length(s)*aT.w,260.); vec2 dir=normalize(s); float r=.7*aD.z,rr=max(r,.55*m); vec2 p=b.xy+dir*len*aQ.y+vec2(-dir.y,dir.x)*aQ.x*rr; w=vec3(p,H(p)+.3); a=min(1.,r/rr)*.85*L*(1.-.75*aQ.y); }
-      vec3 E=uPass>1.5?skyE(vec3(0,0,1))*.95:keyCol(b.z)*L*.55+skyE(N)*.7; if(uPass>1.5) al=vec3(.86,.89,.93); vC=vec4(al*E/3.14159*uExp,a*uDim); vW=w; gl_Position=proj(w,uPass>1.5?14.:4.); }`,
+      bool sh=uPass>1.5&&uPass<2.5; vec3 E=sh?skyE(vec3(0,0,1))*.95:keyCol(b.z)*L*.55+skyE(N)*.7; if(sh) al=vec3(.86,.89,.93); vC=vec4(al*E/3.14159*uExp,a*uDim); vW=w; gl_Position=proj(w,sh?14.:4.); }`,
     GH + GLIGHT + `in vec3 vW; in vec4 vC; layout(location=0) out vec4 oC; void main(){ float d=length(uEye-vW); oC=vec4(air(vC.rgb,uEye,vW,d),vC.a); }`, 'towers');
   LIFE.pS = GLX.program(GH + GLIGHT + PATHG + PROJ + `layout(location=0) in vec2 aQ; layout(location=1) in vec4 aS; uniform float uFoc,uDim; uniform vec2 uRes; out vec3 vW; out vec4 vC;
     vec3 pt(float i){ vec4 p=texelFetch(uPath,ivec2(int(i),int(aS.x)),0); vec2 d=pathDir(aS.x,i/255.); return vec3(p.xy+vec2(-d.y,d.x)*aS.z,p.z); }
@@ -130,7 +132,7 @@ LIFE.soft = function (U, cam, O) {
   const gl = GLX.gl, Q = LIFE.Q, sc = DATA.tex.core.s, X = { uSc: sc, uPath: LIFE.path, uFoc: cam.focal, uWall: LIFE.wall, uRowC: LIFE.rowC, uSel: APP.sel >= 0 ? APP.sel : -1, uDim: LIFE.dim(O.t) };
   gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
   if (APP.map > .004) { GLX.use(LIFE.pR); GLX.sets(U); GLX.sets(X); GLX.sets({ uMap: APP.map, uNc: DATA.tex.core.n, uGlowK: sstep(1.6, -2.2, O.el) }); gl.bindVertexArray(LIFE.vR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 512, LIFE.nR); }
-  GLX.use(LIFE.pT); GLX.sets(U); GLX.sets(X); gl.bindVertexArray(LIFE.vT); for (const p of [2, 0, 1]) { GLX.set('uPass', p); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, LIFE.nT); }
+  GLX.use(LIFE.pT); GLX.sets(U); GLX.sets(X); gl.bindVertexArray(LIFE.vT); for (const p of [2, 0, 1, 3, 4]) { GLX.set('uPass', p); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, LIFE.nT); }
   GLX.use(LIFE.pS); GLX.sets(U); GLX.sets(X); GLX.sets({ uRes: [APP.w, APP.h] }); gl.bindVertexArray(LIFE.vS); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, LIFE.nS);
   gl.enable(gl.CULL_FACE); GLX.use(LIFE.pC); GLX.sets(U); GLX.sets(X); GLX.sets({ uRide: LIFE.ride }); gl.bindVertexArray(LIFE.vC); gl.drawArraysInstanced(gl.TRIANGLES, 0, APP.zoom > 2.5 ? 60 : 36, LIFE.nC); gl.disable(gl.CULL_FACE);
   if (Q.day + Q.flood > .003) { GLX.use(LIFE.pP); GLX.sets(U); GLX.sets(X); GLX.sets({ uDay: Q.day, uFire: 0, uNite: Q.flood }); gl.bindVertexArray(LIFE.vP); for (const p of [1, 0]) { GLX.set('uPass', p); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, LIFE.nP); } }
