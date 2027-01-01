@@ -72,7 +72,7 @@ Made for the picture, and to be said whenever the demo is shown:
 2. Relief: `sfs2.py` (shape from shading), `depit.py`, `amp.py` and `amp_mid.py` (fine relief), `rockfrac.py`, `forest.py`.
 3. Winter surface: `surface.py` (3 m core), `surf_mid.py` (10 m), then `kazbek.py`.
 4. Things: `wings.py`, `bheight.py`, `scene.py`, `ways.py`.
-5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `sky.py` and `skyair.py`, `cloudvol.py`, then `grade2.py` writes the colours of the hours into `web/js/light.js`.
+5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `sky.py` and `skyair.py`, `cloudtile.py`, then `grade2.py` writes the colours of the hours into `web/js/light.js`.
 6. Packing: `encode_all.py`, `packbase.py`, and `manifest.sh` (writes `web/js/files.js`).
 
 Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates are UTM 38N metres from 42.51 N, 44.495 E.

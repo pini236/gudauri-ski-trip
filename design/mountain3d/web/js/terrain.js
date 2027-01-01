@@ -63,7 +63,7 @@ void main(){
   float snow=(1.-rock)*(1.-fd)*(1.-road); vec3 R=reflect(-uL,N); float fw=pow(max(dot(R,V),0.),5.)*.55+pow(max(dot(-uL,V),0.),4.)*.25; 
   vec3 E=key*L*nlw*(1.+fw*snow);
   float aor=mix(ao,ao/(1.-.80*(1.-ao)),.85); float sh9=1.-clamp(L*nlw*6.,0.,1.); vec3 Ns=mix(N,Nb,.55*rock); Ns.xy=(Ns.xy+(N.xy-Nb.xy)*1.5*sh9*(1.-rock))*(1.+1.1*sh9*(1.-rock)); /* where there is no sun the eye opens up and reads the form from the sky alone */ aor=mix(aor,aor*mix(1.,ao,.75),sh9); vec3 Es=skyE(normalize(Ns))*aor*(1.-.40*smoothstep(.22,.92,vg))*(1.+.45*rock); /* rock among snow is lit by the snow around it */
-  vec2 ub=uvm(p+mix(Nb.xy,Ns.xy*.62,sh9)*mix(650.,1500.,sh9)); vec3 B=textureLod(uRad,ub,2.6).rgb*.6+textureLod(uRad,ub,4.2).rgb*.4; Es+=B*(1.-vis)*mix(.66,1.15,sh9); Es=mix(Es,dot(Es,vec3(.25,.60,.15))*mix(vec3(1.05,1.,.90),vec3(1.0,1.,.99),smoothstep(.13,.28,uL.z)),.50*L*abs(uEv)*(1.-.55*smoothstep(.16,.40,uL.z))*smoothstep(0.,.06,nl)); // in the sun the eye takes the blue out of white snow
+  vec2 ub=uvm(p+mix(Nb.xy,Ns.xy*.62,sh9)*mix(650.,1500.,sh9)); vec3 B=textureLod(uRad,ub,2.6).rgb*.6+textureLod(uRad,ub,4.2).rgb*.4; Es+=B*(1.-vis)*mix(.66,1.15,sh9); Es=mix(Es,dot(Es,vec3(.25,.60,.15))*mix(vec3(1.05,1.,.90),vec3(1.0,1.,.99),smoothstep(.13,.28,uL.z)),.50*smoothstep(.10,1.3,dot(key,vec3(.25,.60,.15))*L*nlw/max(dot(Es,vec3(.25,.60,.15)),1e-5))*abs(uEv)*(1.-.55*smoothstep(.16,.40,uL.z))); // where the sun outshines the sky the eye takes the blue out of white snow
   E+=key*L*snow*smoothstep(.0,.07,nl)*pow(max(dot(-uL,V),0.),6.)*pow(1.-max(dot(N,V),0.),3.)*.42; // silk on the snow toward the sun
   Es=mix(Es,dot(Es,vec3(.25,.60,.15))*vec3(1.02,1.,1.08),.42*rock); // bare rock is grey, also in blue light
   vec3 c=al*(E+Es)/3.14159265;
