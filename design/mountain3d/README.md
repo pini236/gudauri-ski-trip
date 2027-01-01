@@ -37,6 +37,7 @@ It reads as a painted map: soft pastel snow, brown stains, coloured lines. Missi
 |---|---|---|
 | Copernicus DEM GLO-30 | the relief, 30 m | free; the licence gives a worldwide right to reproduce, adapt and distribute and asks for its notice. Its full text was read only through search extracts (the host is blocked here), so **read it once in full before a store release** |
 | Sentinel-2 L2A, clear winter and summer scenes | relief refined by shading to about 10 to 20 m, pattern of rock, forest and snow | free and open, also commercially, with the notice "Contains modified Copernicus Sentinel data" |
+| Sentinel-2, one picture of a real sea of cloud over Georgia (tile 38TMM, 4.11.2025, a window of 12 km) | the form of the cloud sea: cells, cracks and wrinkles | as above, with the notice "Contains modified Copernicus Sentinel data 2025" |
 | USGS 3DEP lidar, 1 m, San Juan Mountains, Colorado | examples of fine alpine relief | public domain |
 | USGS 3DEP lidar, 1 m, Teton Range, Wyoming (project `WY_GrandTetonNP_D22`) | shapes of real rock walls: Kazbek's face, and the rock bands on every steep slope | public domain |
 | Overture Maps and OpenStreetMap | footprints of houses, roads, lifts, runs | ODbL: notice "OpenStreetMap contributors", and a derived database that is published has to stay open |
@@ -65,10 +66,10 @@ Made for the picture, and to be said whenever the demo is shown:
 - **The rock on steep slopes around the ski area is borrowed too.** Where rock shows is real (from the satellite pictures and the slope); the shape of the ribs and ledges comes from the same scan (`bake/crag.py`).
 - **Detail finer than about 10 m is plausible, not measured in Gudauri.** It is built from the statistics of real alpine lidar in Colorado, and runnels, drifts, tracks and the pattern of rock are simulated. Forest above about 1,700 m was taken out of the picture of the satellite where it was only shade.
 - The facades, lift stations, towers, chairs and cabins are generic types, not the real ones. Skiers, cars, snowcats and torches are staged.
-- The moon is on the true side of the sky, but it stands still, and it is lower and brighter than the real one: a crescent one fifth lit, 35 degrees high at 18:40 and 22 at 20:15 (worked out here with a short formula, not looked up).
-- The sea of cloud is a mood, not a forecast. One of the two floodlit runs is only approximately placed (decision 110).
+- The moon is a crescent one fifth lit on the true side of the sky, as on that evening, but it stands still; it is drawn only 4 degrees above the horizon so that it is in the picture, and its light comes from 17 degrees. The real one is 35 degrees high at 18:40 and 22 at 20:15 (worked out here with a short formula, not looked up).
+- The sea of cloud is a mood, not a forecast. Its form is real but from another day and place: a cloud deck over Georgia photographed by satellite on 4.11.2025, its height worked out from its light and its long swells lowered (`bake/cloudreal.py`). One of the two floodlit runs is only approximately placed (decision 110).
 - The colours of every hour are composed by hand on top of the physical light (`bake/grade2.py`).
-- **Not measured: speed on a real phone.** This environment has no graphics card, so every picture was drawn by software. The page lowers its own sharpness when a phone is slow. It holds about 0.55 GB of graphics memory, which an old iPhone may refuse.
+- **Not measured: speed on a real phone.** This environment has no graphics card, so every picture was drawn by software. The page lowers its own sharpness when a phone is slow. It holds about 0.57 GB of graphics memory, which an old iPhone may refuse.
 
 ## How it is built
 
@@ -78,7 +79,8 @@ Made for the picture, and to be said whenever the demo is shown:
 2. Relief: `sfs2.py` (shape from shading), `depit.py`, `amp.py` and `amp_mid.py` (fine relief), `rockfrac.py`, `forest.py`, `forestfix.py`.
 3. Winter surface: `surface.py` (3 m core), `surf_mid.py` (10 m), then the rock: `tet_get.py` (the scan), `kzhero.py` and `kzpack.py` (Kazbek and its close picture), `midpack.py`, `crag.py` with `cragcore.py` and `cragmid.py` (rock on every steep slope), `packrelief.py core mid`.
 4. Things: `wings.py`, `bheight.py`, `scene.py`, `ways.py`, `stars.py`.
-5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `packlight.py`, then always `penumbra.py core mid far` (how soft every shadow's edge is, by the distance to the ridge that throws it), `rocktile.py` (rock seen from close), `sky.py` and `skyair.py`, `cloudtile.py`, and `grade2.py`, which writes the colours of the hours into `web/js/light.js`.
+5. Light: `sunmap.py` (when the sun reaches every point), `aobake.py`, `packlight.py`, then always `penumbra.py core mid far` (how soft every shadow's edge is, by the distance to the ridge that throws it), `rocktile.py` (rock seen from close), `sky.py` and `skyair.py`, and `grade2.py`, which writes the colours of the hours into `web/js/light.js`.
+   The cloud: `sea_list.py`, `sea_scan.py`, `sea_win.py`, `sea_view.py` (find a deck of cloud among the satellite pictures), `cloudreal.py` (close a window of it into a tile and work out its height from its light), `cloudband.py 49_90_42 A .25 .55 1 1 220` (how much of every size stays), `cloudpack.py A 1`.
 6. Packing: `packbase.py`, `pack64.py`, and `manifest.sh` (writes `web/js/files.js`). Step 3 and 5 pack their own files; `encode_all.py` is the older packer and must not be run over them. From the scan to the last file the chain is one script, `rebake.sh`.
 
 Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates are UTM 38N metres from 42.51 N, 44.495 E.
@@ -87,12 +89,13 @@ Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates 
 
 ### How each part gets its look
 
-- **Light.** The sun's true path on 12.1.2027. When the sun reaches a point is baked per point (two intervals a day), so every shadow in the day is right and costs one texture read. Light bounced between slopes is worked out live in a 40 m map. The colours of sky, sun and shade for every hour were composed by hand over a physical sky and are blended by the minute.
+- **Light.** The sun's true path on 12.1.2027; toward noon, only where the camera has the sun behind it, the light on the snow is turned up to 50 degrees aside, or the slopes would have no form. When the sun reaches a point is baked per point (two intervals a day), so every shadow in the day is right and costs one texture read. Light bounced between slopes is worked out live in a 40 m map. The colours of sky, sun and shade for every hour were composed by hand over a physical sky and are blended by the minute.
 - **Snow.** Real relief, then drifts, runnels and wind crust from one noise picture with fixed wind direction; soft shadow edges with a light hem; shade that is warmer beside sunlit snow. Where people ski, tracks follow the run: the direction comes from the curvature of the painted run band, so they flow through bends and do not cross traverses.
-- **Rock.** The shapes of a scanned alpine range, fitted to each slope by its steepness and direction: walls, ribs, ledges that hold snow, gullies. From close a second rock tile joins in, and every outcrop dissolves into ribs and stones instead of ending in a line.
+- **Rock.** The shapes of a scanned alpine range, fitted to each slope by its steepness and direction: walls, ribs, ledges that hold snow, gullies. On Kazbek the rock of each height has its own face: broken walls below, clean ribs and facets above. From close a second rock tile joins in, and every outcrop dissolves into ribs and stones instead of ending in a line.
 - **Shadow edges.** Sharp beside the ridge, wide far from it, somewhat wider than in nature because that reads better on a phone.
+- **Runs on the map.** One constant colour each (green, blue, red, black as on the official map) with a thin pale edge, at every hour.
 - **Houses.** Muted colours, window frames, glass that mirrors the sky by day and shows a lit room by night, snow with rounded eaves, a bank of snow at the foot, lamp light only near a lamp.
-- **Cloud.** A real volume: the eye marches into it and gathers light; billows throw shadows on one another; the shore is ragged and pours through the Cross Pass. Drawn with half the pixels and laid over the picture at full sharpness. The inside of the cloud is the loading screen.
+- **Cloud.** The form is a real one (see above), once at its true size and once more five times smaller on top of itself. At half the pixels the eye marches into the volume and learns how much cloud there is and the two colours of the hour, in the sun and in the shade; then, at full sharpness, every pixel finds the surface itself and asks a map, worked out anew as the sun moves, whether the domes before it stand in its light. Under a high sun and after sunset the light wanders inside the cloud, so small creases fill up; at low sun every dome throws its shadow. Over land thin cloud is a veil; the shore pours through the Cross Pass. The inside of the cloud is the loading screen.
 - **Night.** 7,918 real stars in their place, size and colour; the moon; windows that change through the evening, each village glowing into the cloud; two floodlit runs, eight snowcats with warm light ahead of them, cars, one train of torches from Kudebi at 17:47 to 18:36.
 - **Close up.** Pinch or two taps come to 14 times nearer: every house with its real outline and height, balconies, parked cars, skiers, chairs with people on them, lift stations.
 - **Left alone, the day runs by itself** and dives twice: at noon to the skiers, in the evening to the lit village. One finger takes over at once.
@@ -111,3 +114,6 @@ A separate model that built nothing gets only the screenshots and answers two qu
 | 4 | 7 | 6.5 | cloud edges, rock in specks, dashes in the snow |
 | 5 | 7 | 6 | the cloud is a surface, nothing is dark, Kazbek does not outshine its sky |
 | 6 | 8 | 6.5 | finer lumps in the cloud, snow surface at noon, rock in strips, night lights |
+| 7 | 7 | 6 | Kazbek's rock painted rather than built, cloud without contrast, snow with swirls from close |
+| 8 | 7.5 | 6.5 | the cloud like fleece, ink holes, rock without ledges, white rims round the houses |
+| 9 | 7.5 | 6.5 | the cloud still not a cloud (rebuilt after this round from a real one), snow like a fingerprint from close, far peaks in two flat tones, floodlights and torches |

@@ -40,7 +40,8 @@ def work(n,H0,H1,H2):
     a1,b1,a2,b2=np.load(f'out/{n}_sun.npy'); none=(b2<=0); F=half(np.where(none,1095.,a1).astype(np.float32),f); L=half(np.where(none,485.,b2).astype(np.float32),f)
     ts=np.arange(485,1096,1.); az,el=sunpos(ts); az=np.radians(az); el=np.radians(el); out=[]; W=[]
     for q,T in ((0,F),(1,L)):
-        D=dist(T,az,el,485.,1.,H0,H1,H2,lev,r,X0,Y1,base); w=np.clip(K*D,lo,hi); m=cv2.erode(cv2.dilate(w,np.ones((3,3))),np.ones((3,3))); w=np.maximum(cv2.GaussianBlur(w,(0,0),1.6),cv2.GaussianBlur(m,(0,0),1.6)*.9); G=vblur(T,w/r/2.5); out.append(G); W.append(w); print(n,'first' if q==0 else 'last','distance',np.percentile(D,[10,50,90]).round(),'width',np.percentile(w,[10,50,90]).round(1),round(time.time()-t0,1),flush=True)
+        D=dist(T,az,el,485.,1.,H0,H1,H2,lev,r,X0,Y1,base); w=np.clip(K*D,lo,hi); m=cv2.erode(cv2.dilate(w,np.ones((3,3))),np.ones((3,3))); w=np.maximum(cv2.GaussianBlur(w,(0,0),1.6),cv2.GaussianBlur(m,(0,0),1.6)*.9); G=vblur(T,np.maximum(w/r/2.5,dict(core=1.15,mid=1.,far=.8)[n])); # where the shadow of one ridge gives way to that of another the minutes jump: drawn over a few values, or the edge shows their squares
+        out.append(G); W.append(w); print(n,'first' if q==0 else 'last','distance',np.percentile(D,[10,50,90]).round(),'width',np.percentile(w,[10,50,90]).round(1),round(time.time()-t0,1),flush=True)
     return out,W
 if __name__=='__main__':
     H0=cv2.GaussianBlur(np.load('out/core_h.npy'),(0,0),3.); h1,_=raised(np.load('out/mid_h.npy'),np.load('out/far_h.npy')); H1=cv2.GaussianBlur(h1,(0,0),1.); H2=np.load('out/far_h_up.npy')
