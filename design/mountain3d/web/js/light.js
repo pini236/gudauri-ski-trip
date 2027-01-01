@@ -68,7 +68,7 @@ LIGHT.at = function (m, glare, back) { // back: how much the camera looks toward
   // the sun: colour from the table at 3000 m, and from the air between the heights
   const k0 = []; for (let a = 0; a < 8; a++) k0.push(mix(s.TR[i][a], s.TR[i + 1][a]).map(v => Math.max(v, 0)));
   const fade = sm(-2.9, -1.1, p.el), face = [0, 1, 2].map(q => Math.max(SN[0][q] - .7 * SN[1][q], 0) * PI / .9 / ES); let key = k0.map(c => face.map((v, q) => v * Math.pow(k0[4][q] > 1e-6 ? Math.max(.42, Math.min(1.45, c[q] / k0[4][q])) : 1, .75) * fade)); const ks = key[7].map(v => v);
-  if (moon) key = key.map(() => [.0640, .0735, .1080].map(v => v * PI / .9 / EX * mk)); O.key = new Float32Array(24); key.forEach((c, a) => O.key.set(c, a * 3));
+  if (moon) key = key.map(() => [.0840, .0935, .1300].map(v => v * PI / .9 / EX * mk)); O.key = new Float32Array(24); key.forEach((c, a) => O.key.set(c, a * 3));
   // the sky on snow: up, mean, and the difference between the side of the sun and the other
   O.dark = 1 - .46 * (back || 0) * sm(13, 6, p.el) * sm(-3.2, -.6, p.el); const sh = SN[1].map(v => v * O.dark * PI / .9 / (p.el > -1 ? ES : EX)), e0 = ir.slice(0, 3).map((v, q) => Math.max(v, 1e-9)); O.E0 = sh.map(v => v * .90); O.Em = sh.map(v => v * 2.2); O.Ex = ir.slice(3, 6).map((v, q) => v * Math.min(2, sh[q] / e0[q]) * (1 + .8 * sm(4, 0, p.el) * sm(-9, -5, p.el)) * .8);
   // cirrus at ten kilometres keeps the sun a quarter of an hour longer
