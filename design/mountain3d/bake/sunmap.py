@@ -4,8 +4,9 @@ from horizon import horizon,sunpos
 t0=time.time()
 h0=np.load('out/core_h.npy'); h1=np.load('out/mid_h.npy'); h2=np.load('out/h_far0.npy')
 if __name__=="__main__":
-  try: h0=h0+np.load('out/core_bh.npy')
-  except Exception: print('no buildings yet')
+  # the edge of a shadow follows the ridge, not every bump of the snow: both the ridge and the ground it falls on are taken a little smoother than they are drawn.
+  # Houses are left out, they have a live shadow of their own
+  h0=cv2.GaussianBlur(h0,(0,0),4.2); h1=cv2.GaussianBlur(h1,(0,0),1.25)
 # paste the finer levels into the coarser ones so that they agree
 def paste(H,hf,cx,cy,half,r,CX,CY,HALF):
     n=int(round(2*half/r)); a=cv2.resize(hf,(n,n),interpolation=cv2.INTER_AREA); j=int(round((cx-half-(CX-HALF))/r)); i=int(round((CY+HALF-(cy+half))/r)); w=np.ones((n,n),np.float32); k=max(4,n//40); w[:k]*=np.linspace(0,1,k)[:,None]; w[-k:]*=np.linspace(1,0,k)[:,None]; w[:,:k]*=np.linspace(0,1,k)[None]; w[:,-k:]*=np.linspace(1,0,k)[None]

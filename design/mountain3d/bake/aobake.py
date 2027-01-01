@@ -18,6 +18,7 @@ def bake(h,r,fup,naz=40):
         if fup is not None: H=np.maximum(H,fup(az))
         a=np.radians(az); addsky(h,H,r,np.float32(np.sin(a)),np.float32(np.cos(a)),AO,None)
     return AO*2/naz
+if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='mid': np.save('out/mid_ao.npy',bake(np.load('out/mid_h.npy'),10.,None,32)); sys.exit()
 if __name__=='__main__':
     t=time.time(); h0=np.load('out/core_h.npy'); h1=np.load('out/mid_h.npy'); h2=np.load('out/far_h.npy')
     a2=bake(h2,80.,None,24); np.save('out/far_ao.npy',a2); print('far',a2.mean(),time.time()-t,flush=True)

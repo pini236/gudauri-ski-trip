@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/628324009227/scratchpad && ./venv/bin/python surf_mid.py >/dev/null && ./venv/bin/python kazbek.py && ./venv/bin/python encode_all.py mid | grep mid && ./venv/bin/python packbase.py mid && sh manifest.sh

@@ -26,7 +26,7 @@ vec3 skyE(vec3 n){ float g=max(dot(n.xy,uLaz)*.96+n.z*.28,-1.)*.5+.5; g*=g; retu
 float dens(float a,float b,float H){ float d=b-a; return abs(d)<5.?exp(-a/H):H/d*(exp(-a/H)-exp(-b/H)); }
 vec3 airT(float za,float zb,float d){ return exp(-(BR*dens(za,zb,8000.)+BM*uHaze*dens(za,zb,1300.))*d); }
 vec3 airJ(vec2 dir){ float c=clamp(dot(normalize(dir),uLaz),-1.,1.); return texture(uAir,vec2(pow(acos(c)/3.14159265,.625)*(23./24.)+.5/24.,.5)).rgb; }
-vec3 air(vec3 c,vec3 eye,vec3 w,float d){ vec3 T=airT(eye.z,w.z,d*(1.+.45*smoothstep(13000.,34000.,d))); float zm=mix(w.z,eye.z,.38),k=smoothstep(-1.,1.,(zm-uShade.x)/uShade.y); return c*T+mix(uEm*.085,airJ(w.xy-eye.xy),k)*(1.-T)*uExp; }`;
+vec3 air(vec3 c,vec3 eye,vec3 w,float d){ vec3 T=airT(eye.z,w.z,d*(1.+.45*smoothstep(13000.,34000.,d))); float zm=mix(w.z,eye.z,.38),k=max(smoothstep(-1.,1.,(zm-uShade.x)/uShade.y),smoothstep(15000.,95000.,d)*.92); return c*T+mix(uEm*.085,airJ(w.xy-eye.xy),k)*(1.-T)*uExp; }`;
 // Tileable noise made on the GPU at start: r,g slope of wind-packed snow, b soft noise, a ridged noise
 const NOISEFS = `out vec4 o;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }

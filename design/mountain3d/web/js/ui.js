@@ -4,7 +4,7 @@ const UI = { auto: 0, wait: 0, vt: 0, vh: 0, head: 7, tu: 492, pts: new Map(), c
 const COL = { green: '#2FBF5B', blue: '#2F7BFF', red: '#FF3B30', black: '#1B1F27' };
 UI.curve = (x, X, Y) => { let i = 0; while (i < X.length - 2 && X[i + 1] < x) i++; const f = clamp((x - X[i]) / (X[i + 1] - X[i]), 0, 1); return Y[i] + (Y[i + 1] - Y[i]) * f; };
 UI.rate = t => UI.curve(t, [0, 370, 440, 492, 505, 560, 600, 690, 900, 980, 1020, 1050, 1090, 1125, 1190, 1270, 1440], [70, 60, 28, 8, 4.2, 4.6, 12, 28, 28, 14, 6, 3, 3, 8, 16, 55, 70]); // minutes of the day per second
-UI.MAGIC = [[527, 124], [545, 20], [780, 312], [1028, 7], [1053, 232], [1076, 7], [1096, 7], [1190, 9]]; // the minute and the side it is seen from
+UI.MAGIC = [[527, 124], [545, 20], [780, 312], [1022, 7], [1053, 232], [1062, 7], [1092, 7], [1190, 9]]; // the minute and the side it is seen from
 UI.fmt = m => { m = Math.floor(((m % 1440) + 1440) % 1440); return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 UI.step = function (dt) {
   const t = ((UI.tu % 1440) + 1440) % 1440, down = UI.pts.size > 0;
