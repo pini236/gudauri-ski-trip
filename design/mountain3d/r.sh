@@ -1,0 +1,7 @@
+#!/bin/bash
+# r.sh sheet.jpg dpr "t=..&head=.." ...   renders in two processes and lays the pictures side by side
+cd "$(dirname "$0")"; out=$1; d=$2; shift 2; A=(); B=(); L=(); i=0; n=$(basename "$out" .jpg)
+for q in "$@"; do f="out/_$n$i.png"; L+=("$f"); if [ $((i%2)) = 0 ]; then A+=("$f|$q"); else B+=("$f|$q"); fi; i=$((i+1)); done
+(timeout 110 node shot.js "${A[@]}" --dpr=$d $EXTRA 2>&1 | grep -v Driver | grep -v ready | grep -v '"err":0') &
+[ ${#B[@]} -gt 0 ] && (timeout 110 node shot.js "${B[@]}" --dpr=$d $EXTRA 2>&1 | grep -v Driver | grep -v ready | grep -v '"err":0') &
+wait; ./venv/bin/python strip.py "$out" "${L[@]}"

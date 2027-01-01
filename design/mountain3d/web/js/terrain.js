@@ -7,8 +7,8 @@ void main(){ float q=aI.z/16.; vec2 p=aI.xy+aG*q; float h=H(p); vec3 d=vec3(p,h)
 const TFS = GH + GLIGHT + GSHD + `
 in vec3 vW; layout(location=0) out vec4 oC;
 uniform sampler2D uNc,uNm,uNf,uSc,uSm,uSf,uMc,uMm,uMf,uLc,uNo,uRad,uTrk,uVg; uniform float uTime,uMap,uPx,uNight,uVl,uEv; uniform vec4 uTouch; uniform vec3 uCs;
-float lit4(sampler2D s,vec2 u,float t){ vec2 z=vec2(textureSize(s,0)); int l=int(clamp(log2(max(fwidth(u.x),fwidth(u.y))*z.x+1e-4)+.35,0.,6.)); z=vec2(textureSize(s,l)); vec2 q=u*z-.5,f=fract(q); ivec2 i=ivec2(floor(q)),m=ivec2(z)-1; // compare first, blend after: the edge of a shadow stays smooth
-  return mix(mix(litT(texelFetch(s,clamp(i,ivec2(0),m),l),t),litT(texelFetch(s,clamp(i+ivec2(1,0),ivec2(0),m),l),t),f.x),mix(litT(texelFetch(s,clamp(i+ivec2(0,1),ivec2(0),m),l),t),litT(texelFetch(s,clamp(i+ivec2(1,1),ivec2(0),m),l),t),f.x),f.y); }
+float lit4(sampler2D s,vec2 u,float t){ vec2 z=vec2(textureSize(s,0)); int l=int(clamp(log2(max(fwidth(u.x),fwidth(u.y))*z.x+1e-4)+.2,0.,6.)); z=vec2(textureSize(s,l)); vec2 q=u*z,f=fract(q)-.5; ivec2 i=ivec2(floor(q)),m=ivec2(z)-1; // compare first, blend after (3 x 3 spline): the edge of a shadow stays smooth
+  vec3 wx=vec3(.5*(.5-f.x)*(.5-f.x),.75-f.x*f.x,.5*(.5+f.x)*(.5+f.x)),wy=vec3(.5*(.5-f.y)*(.5-f.y),.75-f.y*f.y,.5*(.5+f.y)*(.5+f.y)); float L=0.; for(int y=0;y<3;y++) for(int x=0;x<3;x++) L+=wx[x]*wy[y]*litT(texelFetch(s,clamp(i+ivec2(x-1,y-1),ivec2(0),m),l),t); return L; }
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
 void main(){
   vec2 p=vW.xy,dx=dFdx(p),dy=dFdy(p); vec3 V=uEye-vW; float d=length(V); V/=d; float foot=max(length(dx),length(dy)),px=sqrt(max(abs(dx.x*dy.y-dx.y*dy.x),1e-4));

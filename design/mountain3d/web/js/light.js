@@ -14,11 +14,11 @@ LIGHT.init = function () { const gl = GLX.gl, s = DATA.sky; LIGHT.buf = new Floa
 LIGHT.MOON = { az: 214.1, el: 24, t: 930 }; // young moon; its shadows reuse the minute when the sun stood in the same direction
 // dusk and night, composed by hand in picture values (what reaches the film): the sky away from the sun at 1, 6, 13, 30 and 70 degrees, and flat snow
 LIGHT.ART = [
-  [-1.2, [.24, .19, .30], [.46, .27, .36], [.36, .27, .43], [.15, .155, .34], [.070, .090, .235], [.120, .112, .205]],
-  [-2.9, [.115, .125, .25], [.235, .165, .30], [.19, .165, .345], [.080, .100, .27], [.036, .058, .185], [.062, .070, .155]],
-  [-5.4, [.050, .075, .165], [.062, .080, .185], [.052, .076, .19], [.026, .050, .155], [.013, .029, .105], [.020, .034, .092]],
-  [-8.8, [.024, .043, .108], [.020, .037, .097], [.015, .030, .085], [.009, .020, .064], [.0055, .0135, .048], [.0095, .0185, .050]],
-  [-14, [.020, .036, .090], [.016, .030, .082], [.012, .025, .072], [.0075, .017, .055], [.0045, .0115, .042], [.008, .016, .044]]];
+  [-1.2, [.205, .205, .305], [.44, .285, .335], [.37, .295, .39], [.150, .180, .335], [.062, .100, .235], [.108, .122, .205]],
+  [-2.9, [.100, .130, .245], [.205, .168, .270], [.185, .172, .310], [.078, .110, .255], [.031, .061, .175], [.050, .070, .148]],
+  [-5.4, [.044, .074, .158], [.055, .078, .170], [.048, .074, .175], [.023, .049, .140], [.0115, .0285, .095], [.0175, .0335, .086]],
+  [-8.8, [.022, .043, .104], [.018, .037, .094], [.0135, .030, .082], [.008, .020, .061], [.0050, .0135, .046], [.0085, .0185, .048]],
+  [-14, [.019, .036, .088], [.015, .030, .080], [.011, .025, .070], [.007, .017, .053], [.0042, .0115, .040], [.0075, .016, .043]]];
 LIGHT.art = function (el) { const A = LIGHT.ART; el = Math.max(-14, Math.min(-1.2, el)); let i = 0; while (i < A.length - 2 && A[i + 1][0] > el) i++; const f = (A[i][0] - el) / (A[i][0] - A[i + 1][0]); return A[i].slice(1).map((c, k) => c.map((v, q) => v + (A[i + 1][k + 1][q] - v) * f)); };
 LIGHT.at = function (m, glare) {
   const s = DATA.sky, p = LIGHT.sun(m), E = s.EL, el = Math.max(E[0], Math.min(E[E.length - 1] - 1e-6, p.el)); let i = 0; while (E[i + 1] <= el) i++; const f = (el - E[i]) / (E[i + 1] - E[i]), mix = (a, b) => a.map((v, k) => v + (b[k] - v) * f);
@@ -44,8 +44,9 @@ LIGHT.at = function (m, glare) {
     for (let e = 0; e < s.NE; e++) { const z = Math.max(1, Math.min(69.99, LIGHT.elev[e])); let j = 0; while (j < 3 && st[j + 1] <= z) j++; const f2 = sm(0, 1, (z - st[j]) / (st[j + 1] - st[j])); const c = [0, 1, 2].map(q => (art[j][q] + (art[j + 1][q] - art[j][q]) * f2) / EX); for (let a = 0; a < s.NA; a++) { const w = ws * Math.max(sm(.08, .52, LIGHT.phi[a]), n2), o = (e * s.NA + a) * 3; for (let q = 0; q < 3; q++) B[o + q] += (c[q] - B[o + q]) * w; } } }
   air.forEach((c, a) => { for (let q = 0; q < 3; q++) LIGHT.airB[a * 3 + q] = Math.max(c[q], 0) + night[q] * .30 * nn; });
   if (bu > 0) for (let e = 32; e < s.NE; e++) { const g = bu * sm(2, 16, ((e / (s.NE - 1) * 2 - 1) ** 2) * 90); for (let a = 0; a < s.NA; a++) { const o = (e * s.NA + a) * 3; B[o] *= 1 - .42 * g; B[o + 1] *= 1 - .30 * g; B[o + 2] *= 1 - .14 * g; } } // a polarising filter
-  { const w = Math.min(1, Math.max(0, (3.5 - p.el) / 3.5)) * Math.min(1, Math.max(0, (p.el + 9) / 5)); if (w > 0) { const g = 1 - .13 * w, b = 1 + .22 * w; for (let a = 0; a < n; a += 3) { B[a + 1] *= g; B[a + 2] *= b; } for (let a = 0; a < 72; a += 3) { LIGHT.airB[a + 1] *= g; LIGHT.airB[a + 2] *= b; } } O.Ex = O.Ex.map(v => v * (1 + .7 * w)); }
+  { const w = Math.min(1, Math.max(0, (3.5 - p.el) / 3.5)) * Math.min(1, Math.max(0, (p.el + 9) / 5)); if (w > 0) { const g = 1 - .13 * w * (1 - wa), b = 1 + .22 * w * (1 - wa); for (let a = 0; a < n; a += 3) { B[a + 1] *= g; B[a + 2] *= b; } for (let a = 0; a < 72; a += 3) { LIGHT.airB[a + 1] *= g; LIGHT.airB[a + 2] *= b; } } O.Ex = O.Ex.map(v => v * (1 + 1.9 * w)); }
   if (wa > 0) { const n2 = sm(-7, -11, p.el); for (let a = 0; a < 24; a++) { const w = ws * Math.max(sm(.08, .52, Math.pow(a / 23, 1.6)), n2); for (let q = 0; q < 3; q++) { const o = a * 3 + q; LIGHT.airB[o] += (art[0][q] * .92 / EX - LIGHT.airB[o]) * w; } } }
+  { const w = sm(10, 2, p.el) * sm(-4, -1, p.el); if (w > 0) { const ph = x => 1 - sm(.06, .62, x), Q = [.16, -.17, -.20]; for (let a = 0; a < 24; a++) { const k = w * ph(Math.pow(a / 23, 1.6)); for (let q = 0; q < 3; q++) LIGHT.airB[a * 3 + q] *= 1 + Q[q] * k * 1.35; } for (let e = 0; e < s.NE; e++) { const v = e / (s.NE - 1) * 2 - 1, z = v < 0 ? 0 : v * v * 90, k0 = w * (1 - sm(3, 26, z)); if (k0 <= 0) continue; for (let a = 0; a < s.NA; a++) { const k = k0 * ph(Math.pow(a / (s.NA - 1), 1.6)), o = (e * s.NA + a) * 3; for (let q = 0; q < 3; q++) B[o + q] *= 1 + [.05, -.13, -.20][q] * k; } } } }
   const gl = GLX.gl; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, LIGHT.skyT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, s.NA, s.NE, gl.RGB, gl.FLOAT, B); gl.bindTexture(gl.TEXTURE_2D, LIGHT.airT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 24, 1, gl.RGB, gl.FLOAT, LIGHT.airB);
   // height of the shadow that rises through the air at dusk and sinks at dawn
   const SX = [26, 10, 6, 3, 1, 0, -1, -1.4, -3], SY = [900, 1500, 1950, 2450, 2950, 3400, 4600, 4600, -2000]; let a = 0; const es = Math.max(-3, Math.min(26, p.el)); while (a < SX.length - 2 && SX[a + 1] > es) a++; O.sun = LIGHT.vec(p.az, p.el); O.sunC = [0, 1, 2].map(q => Math.max(O.keyMoon ? 0 : key[7][q], 0) * EX * sm(-1.6, -.3, p.el)); O.shade = [SY[a] + (SY[a + 1] - SY[a]) * (SX[a] - es) / (SX[a] - SX[a + 1]), 520]; return O;
