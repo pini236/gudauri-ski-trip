@@ -18,9 +18,10 @@ const vec3 BR=vec3(.760,1.445,3.376)*1e-5, BM=vec3(.203,.241,.304)*1e-5;
 vec3 keyCol(float z){ float u=z<4000.?clamp((z-1000.)/500.,0.,6.):6.+clamp((z-4000.)/1000.,0.,1.); int i=int(min(floor(u),6.)); return mix(uKeyC[i],uKeyC[i+1],u-float(i))*uKey; }
 float tFirst(float x){ x*=255.; return x<195.?485.+x*.74359:630.+(x-195.)*7.75; }
 float tLast(float x){ x*=255.; return x<60.?485.+x*7.75:950.+(x-60.)*.74359; }
-float litT(vec4 s,float uT){ float a=tFirst(s.x),b=tLast(s.y),g=max(s.w*255.-12.,0.)/240.,L=smoothstep(-.5,.5,(uT-a)/uPen)*smoothstep(-.5,.5,(b-uT)/uPen);
-  if(g>.02){ float h=g*g*200.,m=485.+s.z*610.; L*=1.-smoothstep(-.5,.5,(uT-m+h)/uPen)*smoothstep(-.5,.5,(m+h-uT)/uPen); } return L; }
-float lit(vec4 s){ return litT(s,uT); }
+vec2 sunT(vec4 s,bool fine){ if(fine&&s.w<.004){ float z=floor(s.z*255.+.5),h=floor(z/16.); s.xy=(floor(s.xy*255.+.5)+(vec2(h,z-16.*h)+.5)/16.-.5)/255.; } return vec2(tFirst(s.x),tLast(s.y)); }
+float pen(float x){ return smoothstep(-.5,.5,x/uPen); }
+float sunG(vec4 s,float t){ float g=max(s.w*255.-12.,0.)/240.; if(g<=.02) return 1.; float h=g*g*200.,m=485.+s.z*610.; return 1.-pen(t-m+h)*pen(m+h-t); }
+float lit(vec4 s){ vec2 a=sunT(s,false); return pen(uT-a.x)*pen(a.y-uT)*sunG(s,uT); }
 vec3 skyE(vec3 n){ float g=max(dot(n.xy,uLaz)*.96+n.z*.28,-1.)*.5+.5; g*=g; return max(uEm*.25+.5*(uEx*dot(n.xy,uLaz)+uE0*n.z),vec3(0.))+uGl*g*g; }
 float dens(float a,float b,float H){ float d=b-a; return abs(d)<5.?exp(-a/H):H/d*(exp(-a/H)-exp(-b/H)); }
 vec3 airT(float za,float zb,float d){ return exp(-(BR*dens(za,zb,8000.)+BM*uHaze*dens(za,zb,1300.))*d); }

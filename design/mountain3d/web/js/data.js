@@ -48,11 +48,11 @@ DATA.build = async function (files, tick) {
     void main(){ ivec2 i=ivec2(gl_FragCoord.xy); vec3 b=up(i); vec2 g=vec2(b.y+.5*(rs(i+ivec2(1,0))-rs(i-ivec2(1,0))),b.z+.5*(rs(i+ivec2(0,1))-rs(i-ivec2(0,1))))/uCell*kg(b.x,kf(vec2(i)));
       vec3 n=normalize(vec3(-g.x,g.y,1.)); vec2 d=vec2(hash(vec2(i)),hash(vec2(i)+91.7))-.5; o=vec4(n.xy*.5+.5+d/1023.,texelFetch(uR,i,0).r,1.); }`, 'normals');
   const pH = GLX.program(GLX.FULLVS, DECODE + `uniform int uK; out vec4 o; void main(){ ivec2 i=ivec2(gl_FragCoord.xy)*uK; float h=0.; for(int a=0;a<uK;a++)for(int b=0;b<uK;b++){ ivec2 k=i+ivec2(b,a); h+=up(k).x+rs(k); } h/=float(uK*uK); h=kh(h,kf(vec2(i)+.5*float(uK)-.5)); float v=floor(clamp(h*10.,0.,65535.)+.5); o=vec4(floor(v/256.)/255.,mod(v,256.)/255.,0.,1.); }`, 'heights');
-  // image compression leaves flat blocks in the slow gradients of the sun times: smooth them (never across a real edge) and dither the last bit
-  const pS = GLX.program(GLX.FULLVS, `in vec2 vUV; uniform sampler2D uA,uC,uG,uW; out vec4 o; float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  // image compression leaves flat blocks in the slow gradients of the sun times: smooth them (never across a real edge) and keep four more bits in the two channels that only broken days need
+  const pS = GLX.program(GLX.FULLVS, `in vec2 vUV; uniform sampler2D uA,uC,uG,uW; uniform float uPk; out vec4 o; float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
     void main(){ ivec2 i=ivec2(gl_FragCoord.xy),m=textureSize(uA,0)-1; vec2 c=vec2(texelFetch(uA,i,0).r,texelFetch(uC,i,0).r),s=c,w=vec2(1.); float a=hs(gl_FragCoord.xy)*6.2832;
-      for(float k=0.;k<14.;k++){ float r=sqrt((k+.6)/14.)*9.5; ivec2 q=clamp(i+ivec2(round(r*vec2(cos(a),sin(a)))),ivec2(0),m); vec2 v=vec2(texelFetch(uA,q,0).r,texelFetch(uC,q,0).r),b=1.-smoothstep(vec2(.010),vec2(.019),abs(v-c)); s+=b*v; w+=b; a+=2.39996; }
-      o=vec4(s/w+(vec2(hs(gl_FragCoord.yx+3.),hs(gl_FragCoord.xy+91.))-.5)/255.,texture(uG,vUV).r,texture(uW,vUV).r); }`, 'sun times');
+      for(float k=0.;k<22.;k++){ float r=sqrt((k+.6)/22.)*8.5; ivec2 q=clamp(i+ivec2(round(r*vec2(cos(a),sin(a)))),ivec2(0),m); vec2 v=vec2(texelFetch(uA,q,0).r,texelFetch(uC,q,0).r),b=1.-smoothstep(vec2(.021),vec2(.033),abs(v-c)); s+=b*v; w+=b; a+=2.39996; }
+      vec2 v=s/w; float g=texture(uW,vUV).r; if(uPk>.5&&g<12./255.){ vec2 t=clamp(v,0.,1.)*255.+.5,f=floor(fract(t)*15.999); o=vec4(floor(t)/255.,(f.x*16.+f.y)/255.,0.); } else o=vec4(v+(vec2(hs(gl_FragCoord.yx+3.),hs(gl_FragCoord.xy+91.))-.5)/255.,texture(uG,vUV).r,g); }`, 'sun times');
   const free = t => gl.deleteTexture(t.t);
   const maps = { core: ['m', 'l'], mid: ['m'], far: ['m'] };
   for (const L of ['far', 'mid', 'core']) {
@@ -70,7 +70,7 @@ DATA.build = async function (files, tick) {
     free(tB); free(tD); free(tR);
     // minutes at which the sun arrives and leaves
     const s = []; for (const k of ['s0', 's1', 'g0', 'g1']) { im = await DATA.image(g(k + '.webp')); s.push(GLX.tex(im.width, im.height, Object.assign({}, F.r8, k[0] === 'g' ? { mag: gl.LINEAR, min: gl.LINEAR } : {}), im)); im.close && im.close(); }
-    const w = s[0].w; T.s = GLX.tex(w, w, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mips: true, aniso: 4 }); const fb = GLX.target([T.s]); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fb); gl.viewport(0, 0, w, w); GLX.use(pS); GLX.sets({ uA: s[0], uC: s[1], uG: s[2], uW: s[3] }); GLX.full(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb.fb); s.forEach(free); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, T.s.t); gl.generateMipmap(gl.TEXTURE_2D);
+    const w = s[0].w; T.s = GLX.tex(w, w, { i: gl.RGBA8, f: gl.RGBA, t: gl.UNSIGNED_BYTE, mips: true, aniso: 4 }); const fb = GLX.target([T.s]); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fb); gl.viewport(0, 0, w, w); GLX.use(pS); GLX.sets({ uA: s[0], uC: s[1], uG: s[2], uW: s[3], uPk: 0 }); GLX.full(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, T.s.t); gl.generateMipmap(gl.TEXTURE_2D); await tick(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fb); gl.viewport(0, 0, w, w); GLX.use(pS); GLX.sets({ uA: s[0], uC: s[1], uG: s[2], uW: s[3], uPk: 1 }); GLX.full(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb.fb); s.forEach(free);
     for (const k of maps[L]) { im = await DATA.image(g(k + '.jpg')); T[k] = GLX.tex(im.width, im.height, Object.assign({ mips: true, aniso: 4 }, F.rgb), im); gl.generateMipmap(gl.TEXTURE_2D); im.close && im.close(); }
     await tick();
   }

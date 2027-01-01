@@ -22,11 +22,11 @@ UI.step = function (dt) {
 };
 // the opening: out of the grey into a sunrise above the clouds, through one more cloud, and the mountain itself in the first light
 UI.opening = function (dt) {
-  const s = UI.intro += dt, end = UI.calm ? 1.4 : 14.2; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
+  const s = UI.intro += dt, end = UI.calm ? 1.4 : 13; if (down0() && s > 1.2 && !UI.calm) { UI.intro = Math.max(s, 90); }
   if (UI.intro >= 90) { APP.mist = Math.max(0, APP.mist - dt * 1.6); APP.lift *= Math.exp(-dt * 5); APP.veil0 = Math.min(APP.veil0, APP.mist); if (APP.mist <= 0 && Math.abs(APP.lift) < 2) UI.settle(); return; }
   if (UI.calm) { APP.mist = Math.pow(1 - sstep(.1, 1, s / end), 1.1); APP.veil0 = APP.mist; APP.lift = 0; if (s >= end) UI.settle(); return; }
-  if (s < 9.1) { UI.tu = 513 + 17 * (s / 9.1); UI.head = 130 - 8 * sstep(0, 10, s); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7.5 ? Math.pow(1 - sstep(.3, 4.8, s), 1.15) : Math.pow(sstep(7.5, 9.0, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
-  else { UI.tu = 538 + 9 * ((s - 9.1) / 5.1); UI.head = 15 - 8 * sstep(8.4, 14.4, s); APP.lift = -260 * Math.pow(1 - sstep(9.1, 14, s), 1.4); APP.mist = Math.pow(1 - sstep(9.2, 12.8, s), 1.1); APP.veil0 = 0; }
+  if (s < 8.3) { UI.tu = 513 + 16 * (s / 8.3); UI.head = 130 - 8 * sstep(0, 10, s); APP.lift = -1100 * Math.pow(1 - sstep(0, 5.2, s), 1.5); APP.mist = s < 7 ? Math.pow(1 - sstep(.3, 4.6, s), 1.15) : Math.pow(sstep(7, 8.2, s), .8); APP.veil0 = s < 5 ? 1 - sstep(1.2, 4.2, s) : 0; }
+  else { UI.tu = 538 + 9 * ((s - 8.3) / 4.7); UI.head = 15 - 8 * sstep(7.6, 13.2, s); APP.lift = -260 * Math.pow(1 - sstep(8.3, 12.8, s), 1.4); APP.mist = Math.pow(1 - sstep(8.2, 11.4, s), 1.25); APP.veil0 = 0; }
   if (s >= end) UI.settle();
 };
 const down0 = () => UI.pts.size > 0 || UI.jump || UI.cut;
@@ -62,7 +62,7 @@ UI.zoomAt = function (z, X, Y) { const c = APP.cam, W = APP.canvas.clientWidth, 
 UI.bind = function () {
   const c = APP.canvas, P = UI.pts; let mode = '', st = null, last = null, moved = 0, tapT = 0, lastTap = 0;
   const two = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
-  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (_) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); UI.jump = null; if (UI.cut && UI.cut.k > .42) { UI.cut = null; APP.mist = 0; } UI.vt = UI.vh = 0; if (P.size === 1) { mode = ''; moved = 0; st = { x: e.clientX, y: e.clientY, t: e.timeStamp }; last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; } else if (P.size === 2) { mode = 'pinch'; last = two(); moved = 99; } });
+  c.addEventListener('pointerdown', e => { if (!$('#srcs').hidden) $('#cc').click(); try { c.setPointerCapture(e.pointerId); } catch (_) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); UI.jump = null; if (UI.cut && UI.cut.k > .42) { UI.cut = null; APP.mist = 0; } UI.vt = UI.vh = 0; if (P.size === 1) { mode = ''; moved = 0; st = { x: e.clientX, y: e.clientY, t: e.timeStamp }; last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; } else if (P.size === 2) { mode = 'pinch'; last = two(); moved = 99; } });
   c.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = e.timeStamp;
     if (mode === 'pinch') { if (P.size < 2) return; const q = two(); UI.zoomAt(APP.zoom * q.d / Math.max(last.d, 1), q.x, q.y); UI.pan(q.x - last.x, q.y - last.y); last = q; return; }
@@ -84,11 +84,13 @@ UI.bind = function () {
   ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
   // the clock can be pulled too, at any zoom
   const k = $('#clock'); let q = null; k.addEventListener('pointerdown', e => { try { k.setPointerCapture(e.pointerId); } catch (_) { } q = { x: e.clientX, y: e.clientY, m: 0 }; UI.jump = null; }); k.addEventListener('pointermove', e => { if (!q) return; const d = (e.clientX - q.x) - (e.clientY - q.y); q.m += Math.abs(d); if (q.m > 6) { UI.tu += d * UI.rate(APP.t) * .06; UI.wait = 1.8; UI.auto = 0; } q.x = e.clientX; q.y = e.clientY; }); k.addEventListener('pointerup', () => { if (q && q.m > 6) UI.drag = performance.now(); q = null; }); k.addEventListener('pointercancel', () => { q = null; });
-  k.addEventListener('click', () => { if (APP.ready && performance.now() - (UI.drag || 0) > 250) UI.next(); }); $('#runs').addEventListener('click', () => UI.toggle(!UI.on)); $('#close').addEventListener('click', () => UI.choose(-1)); $('#cc').addEventListener('click', () => $('#src').classList.toggle('off'));
+  k.addEventListener('click', () => { if (APP.ready && performance.now() - (UI.drag || 0) > 250) UI.next(); }); $('#runs').addEventListener('click', () => UI.toggle(!UI.on)); $('#close').addEventListener('click', () => UI.choose(-1)); $('#cc').addEventListener('click', () => { const e = $('#srcs'); e.hidden = !e.hidden; document.body.classList.toggle('src', !e.hidden); });
 };
 UI.pan = function (dx, dy) { const c = APP.cam, D = 180 / Math.PI; UI.lx -= dx / APP.canvas.clientWidth * 2 * c.tan[0] * D; UI.ly += dy / APP.canvas.clientHeight * 2 * c.tan[1] * D; };
 UI.glide = function (z, X, Y) { const a = APP.zoom, t0 = performance.now(), f = () => { const k = UI.calm ? 1 : Math.min(1, (performance.now() - t0) / 620), e = 1 - Math.pow(1 - k, 3); UI.zoomAt(a * Math.pow(z / a, e), X, Y); if (k < 1) requestAnimationFrame(f); }; f(); };
 UI.tap = function (x, y) { const k = UI.pick(x, y); if (k >= 0) UI.choose(k); else if (UI.sel >= 0) UI.choose(-1); else UI.toggle(!UI.on); };
-// frame time decides the sharpness
-UI.LVL = [[1, 56, .5], [.86, 48, .5], [.74, 42, .46], [.62, 36, .42], [.52, 30, .40]];
-UI.pace = function (dt) { const F = UI.frames; F.push(dt); if (F.length < 40) return; const s = F.slice().sort((a, b) => a - b), m = s[20]; F.length = 0; if (UI.hold > 0) { UI.hold--; return; } if (m > .0245 && UI.lvl < UI.LVL.length - 1) { UI.lvl += m > .040 && UI.lvl < UI.LVL.length - 2 ? 2 : 1; UI.hold = 1; UI.bad = (UI.bad || 0) + 1; } else if (m < .0135 && UI.lvl > 0 && (UI.bad || 0) < 3) { UI.lvl--; UI.hold = 2; } else return; const L = UI.LVL[UI.lvl]; APP.q = L[0]; APP.steps = L[1]; CLOUD.q = L[2]; };
+// frame time decides the sharpness: a slow phone draws fewer pixels, and decides quickly when it is very slow
+UI.LVL = [1, .86, .74, .62, .52, .44];
+UI.pace = function (dt) {
+  const F = UI.frames; F.push(dt); const slow = F.length === 14 && F.reduce((a, b) => a + b, 0) / 14 > .055; if (F.length < 40 && !slow) return; const m = F.slice().sort((a, b) => a - b)[F.length >> 1]; F.length = 0; if (UI.hold > 0) { UI.hold--; return; }
+  if (m > .0245 && UI.lvl < UI.LVL.length - 1) { UI.lvl = Math.min(UI.LVL.length - 1, UI.lvl + (m > .060 ? 3 : m > .036 ? 2 : 1)); UI.hold = 1; UI.bad = (UI.bad || 0) + 1; } else if (m < .0135 && UI.lvl > 0 && (UI.bad || 0) < 3) { UI.lvl--; UI.hold = 2; } else return; APP.q = UI.LVL[UI.lvl]; APP.tpx = 7 + UI.lvl * 1.1; };
