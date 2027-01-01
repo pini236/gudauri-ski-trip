@@ -34,6 +34,8 @@ uniform usampler2D uB; uniform sampler2D uD; uniform float uLo,uRng; uniform vec
 float kf(vec2 i){ vec2 p=vec2(uOrg.x+(i.x+.5)*uOrg.z,uOrg.y-(i.y+.5)*uOrg.z); return .45*(1.-smoothstep(5500.,12500.,distance(p,vec2(2040.,20780.)))); }
 float kh(float h,float s){ float e=max(h-3000.,0.); return h+s*(e-400.*(1.-exp(-e/400.))); }
 float kg(float h,float s){ return 1.+s*(1.-exp(-max(h-3000.,0.)/400.)); }
+// and the ranges behind it, to the east, stand up a little out of the haze (the real ridges, only higher)
+float hb(vec2 i){ vec2 p=vec2(uOrg.x+(i.x+.5)*uOrg.z,uOrg.y-(i.y+.5)*uOrg.z); return smoothstep(24000.,28000.,p.y)*(1.-smoothstep(52000.,62000.,p.y))*smoothstep(4300.,8300.,p.x-.1*(p.y-27000.))*(1.-smoothstep(20000.,30000.,p.x))*(.50+.60*smoothstep(33000.,42000.,p.y)); }
 float bs(ivec2 k){ return uLo+float(texelFetch(uB,clamp(k,ivec2(0),textureSize(uB,0)-1),0).r)*.1; }
 float rs(ivec2 k){ float c=(texelFetch(uD,clamp(k,ivec2(0),textureSize(uD,0)-1),0).r*255.-127.5)/127.5; return sign(c)*c*c*uRng; }
 vec4 cw(float t){ return vec4(t*(-.5+t*(1.-.5*t)),1.+t*t*(-2.5+1.5*t),t*(.5+t*(2.-1.5*t)),t*t*(-.5+.5*t)); }
@@ -46,9 +48,9 @@ DATA.build = async function (files, tick) {
   const gl = GLX.gl, F = { r8: { i: gl.R8, f: gl.RED, t: gl.UNSIGNED_BYTE, mag: gl.NEAREST, min: gl.NEAREST }, rgb: { i: gl.RGB8, f: gl.RGB, t: gl.UNSIGNED_BYTE } };
   const pN = GLX.program(GLX.FULLVS, DECODE + `uniform sampler2D uR; uniform float uCell; out vec4 o;
     float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-    void main(){ ivec2 i=ivec2(gl_FragCoord.xy); vec3 b=up(i); vec2 g=vec2(b.y+.5*(rs(i+ivec2(1,0))-rs(i-ivec2(1,0))),b.z+.5*(rs(i+ivec2(0,1))-rs(i-ivec2(0,1))))/uCell*kg(b.x,kf(vec2(i)));
+    void main(){ ivec2 i=ivec2(gl_FragCoord.xy); vec3 b=up(i); vec2 g=vec2(b.y+.5*(rs(i+ivec2(1,0))-rs(i-ivec2(1,0))),b.z+.5*(rs(i+ivec2(0,1))-rs(i-ivec2(0,1))))/uCell*(kg(b.x,kf(vec2(i)))+hb(vec2(i))*1.8*pow(max(b.x-1500.,0.)/1700.,.8));
       vec3 n=normalize(vec3(-g.x,g.y,1.)); vec2 d=vec2(hash(vec2(i)),hash(vec2(i)+91.7))-.5; o=vec4(n.xy*.5+.5+d/1023.,texelFetch(uR,i,0).r,1.); }`, 'normals');
-  const pH = GLX.program(GLX.FULLVS, DECODE + `uniform int uK; out vec4 o; void main(){ ivec2 i=ivec2(gl_FragCoord.xy)*uK; float h=0.; for(int a=0;a<uK;a++)for(int b=0;b<uK;b++){ ivec2 k=i+ivec2(b,a); h+=up(k).x+rs(k); } h/=float(uK*uK); h=kh(h,kf(vec2(i)+.5*float(uK)-.5)); float v=floor(clamp(h*10.,0.,65535.)+.5); o=vec4(floor(v/256.)/255.,mod(v,256.)/255.,0.,1.); }`, 'heights');
+  const pH = GLX.program(GLX.FULLVS, DECODE + `uniform int uK; out vec4 o; void main(){ ivec2 i=ivec2(gl_FragCoord.xy)*uK; float h=0.; for(int a=0;a<uK;a++)for(int b=0;b<uK;b++){ ivec2 k=i+ivec2(b,a); h+=up(k).x+rs(k); } h/=float(uK*uK); { vec2 k=vec2(i)+.5*float(uK)-.5; float w=max(h-1500.,0.); h=kh(h,kf(k))+hb(k)*w*pow(w/1700.,.8); } float v=floor(clamp(h*10.,0.,65535.)+.5); o=vec4(floor(v/256.)/255.,mod(v,256.)/255.,0.,1.); }`, 'heights');
   // image compression leaves flat blocks in the slow gradients of the sun times: smooth them (never across a real edge) and keep four more bits in the two channels that only broken days need
   const pS = GLX.program(GLX.FULLVS, `in vec2 vUV; uniform sampler2D uA,uC,uG,uW; uniform float uPk; out vec4 o; float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
     void main(){ ivec2 i=ivec2(gl_FragCoord.xy),m=textureSize(uA,0)-1; vec2 c=vec2(texelFetch(uA,i,0).r,texelFetch(uC,i,0).r),s=c,w=vec2(1.); float a=hs(gl_FragCoord.xy)*6.2832;
@@ -78,7 +80,7 @@ DATA.build = async function (files, tick) {
   [pN, pH, pS].forEach(p => gl.deleteProgram(p.p));
   DATA.sky = JSON.parse(await files['sky.json'].text()); DATA.skyTab = DATA.halfs(new Uint16Array((await DATA.bytes(files['sky.b64.json'])).buffer));
 };
-DATA.kazbek = function (v, c) { const o = new Uint16Array(v), n = c.n, q = 2 * c.half / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(c.x - c.half + (i + .5) * q - 2040, c.y + c.half - (j + .5) * q - 20780); if (d > 12500) continue; const k = j * n + i, e = c.lo + v[k] * .1 - 3000; if (e > 0) o[k] = Math.round(v[k] + 10 * .45 * (1 - sstep(5500, 12500, d)) * (e - 400 * (1 - Math.exp(-e / 400)))); } return o; };
+DATA.kazbek = function (v, c) { const o = new Uint16Array(v), n = c.n, q = 2 * c.half / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = c.x - c.half + (i + .5) * q, y = c.y + c.half - (j + .5) * q, d = Math.hypot(x - 2040, y - 20780), b = y > 24000 && y < 62000 && x > 4000 && x < 30000; if (d > 12500 && !b) continue; const k = j * n + i, h = c.lo + v[k] * .1, e = h - 3000; if (e > 0 && d < 12500) o[k] = Math.round(v[k] + 10 * .45 * (1 - sstep(5500, 12500, d)) * (e - 400 * (1 - Math.exp(-e / 400)))); if (b && h > 1500) o[k] += Math.round(10 * (h - 1500) * Math.pow((h - 1500) / 1700, .8) * sstep(24000, 28000, y) * (1 - sstep(52000, 62000, y)) * sstep(4300, 8300, x - .1 * (y - 27000)) * (1 - sstep(20000, 30000, x)) * (.5 + .6 * sstep(33000, 42000, y))); } return o; };
 DATA.halfs = function (a) { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) { const h = a[i], e = (h >> 10) & 31, m = h & 1023; o[i] = (h & 32768 ? -1 : 1) * (e === 0 ? m * Math.pow(2, -24) : (1 + m / 1024) * Math.pow(2, e - 15)) / 1000; } return o; };
 // Ground height on the CPU from the coarse grids (good to a metre or two): camera, culling
 DATA.ground = function (x, y) {

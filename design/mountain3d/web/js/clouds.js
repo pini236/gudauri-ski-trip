@@ -32,7 +32,7 @@ const CVS = CSH + `layout(location=0) in vec2 aG; layout(location=1) in vec4 aI;
 void main(){ float q=aI.z/16.; vec2 p=aI.xy+aG*q; float d=length(vec3(p,uTop)-uEye),k=smoothstep(.70,.96,d/aI.w); vec2 g=aG-fract(aG*.5)*2.*k; p=aI.xy+g*q; vec2 u1; float am,sw; cu(p,u1,am,sw); float qs=d*uQ,l=uTop+bk(p)+sw,gr=d<26000.?H(p):-9e3,y=textureLod(uTh,u1,max(log2(qs/3.7)-.4,0.)).r*am*low(l-gr,d)+uUp*(1.+qs*.010);
   float z=l+y; if(d<26000.){ vec2 wk=wall(p,gr); float tg=tongue(p,gr,l,wk); l+=tg; z=max(z+tg,gr+cover(gr,l)*wk.x+uUp*.6); } vG=gr-l; vW=vec3(p,z); vec3 e=vW-uEye; e.z-=bend(e.xy); gl_Position=uVP*vec4(e,1.); }`;
 // The eye goes into the cloud and gathers light on its way: from the sun as far as the domes before it let it through, from the sky as far as it is open
-const CFS = CSH + `in vec3 vW; layout(location=0) out vec4 oC; layout(location=1) out vec4 oD; uniform sampler2D uSh,uGlow,uRad; uniform sampler3D uN3; uniform float uPk,uSeaL,uLampOn,uSoft,uBr,uEvo;
+const CFS = CSH + `in vec3 vW; layout(location=0) out vec4 oC; layout(location=1) out vec4 oD; uniform sampler2D uSh,uGlow,uRad; uniform sampler3D uN3; uniform float uPk,uSeaL,uLampOn,uSoft,uBr,uEvo,uAm;
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 float tq(vec2 u,float l){ return textureLod(uTh,u,l).r; }
 void main(){ vec3 D=vW-uEye; float d=length(D); D/=d; vec2 p=vW.xy,u1,u2,u3; float am,sw,am2,sw2; 
@@ -60,7 +60,7 @@ void main(){ vec3 D=vW-uEye; float d=length(D); D/=d; vec2 p=vW.xy,u1,u2,u3; flo
   vec3 q=vec3(p,vW.z)+D*s; float dq=d+s,ins=wMid(q.xy),vt=mix(uSeaL,smoothstep(-90.,90.,q.z-3000.-texture(uSh,uvm(q.xy+Ld*200.)).r)*uSeaL,ins);
   float pf=.34*pow(max(mu,0.),4.)+2.9*pow(max(mu,0.),20.); Cg*=1.9; vec3 B=(textureLod(uRad,uvm(q.xy),3.6).rgb*.5+textureLod(uRad,uvm(q.xy),5.).rgb*.5)*ins; float hi=smoothstep(.10,.36,uL.z)*(1.-step(.001,uSoft)); float lo=uSoft>.0?0.:1.-smoothstep(.06,.22,uL.z); Ck+=B*mix(mix(.52,.26,lo),.20,hi)*(1.-.72*uSoft)*min(dot(Ck,vec3(1.))/max(dot(skyE(vec3(0.,0.,1.)),vec3(.3183)),1e-7),1.2); vec3 ks=mix(Ck,vec3(dot(Ck,vec3(.25,.65,.10))),.10)*mix(1.,.60+.40*Cg,.50+.45*uSilk)+uGl*.318*Cg*Cg*.15; // after sunset the glow of the sky models the cloud
   vec3 K=keyCol(q.z+1300.)*vt/3.14159; float Kl=dot(K,vec3(.25,.65,.10)); K=mix(K,vec3(Kl)*vec3(1.12,.97,.90),.26*lo);
-  vec3 c=K*Cs*uBr*mix(1.,.80,hi)+mix(K,Kl*vec3(2.5,1.16,.36),.8*lo)*Cf*pf*1.25+ks*(1.20+.16*uSilk-.34*uSoft);
+  vec3 c=K*Cs*uBr*mix(1.,.80,hi)+mix(K,Kl*vec3(2.5,1.16,.36),.8*lo)*Cf*pf*1.25+ks*(1.20+.16*uSilk-.34*uSoft)*uAm;
   c*=uExp; if(uLampOn>.01){ vec2 g=(q.xy+vec2(6144.,-6144.))*vec2(1.,-1.)/12288.; if(g.x>0.&&g.y>0.&&g.x<1.&&g.y<1.) { float gg=textureLod(uGlow,g,0.).r; c+=vec3(1.,.50,.17)*gg*gg*.34*exp(-max(th,0.)/150.)*uLampOn; } }
   float A=W*hz; oC=vec4(air(c,uEye,q,dq)*A,A); oD=vec4(d*.001,0.,0.,1.); }`;
 // The sea is soft, so it is worked out with half the pixels; then its own mesh lays it over the picture, and every ridge in front of it keeps its clean edge.
@@ -114,7 +114,7 @@ CLOUD.pre = function (U, cam, O) { // the sea at part of the sharpness, in a pic
   gl.colorMask(false, false, false, false); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); GLX.use(CLOUD.pG); GLX.sets(U); GLX.set('uLow', 3 / k / cam.focal); gl.bindVertexArray(TER.vao); gl.drawElementsInstanced(gl.TRIANGLES, TER.count, gl.UNSIGNED_SHORT, 0, TER.n); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true);
   const X = CLOUD.X = { uTh: CLOUD.tileH, uNo: TER.noise, uCo: CLOUD.ray0, uWd: APP.wind(26), uTop: top, uBank: bank, uQ: tp / cam.focal, uFoc: cam.focal, uSilk: O.t > 720 ? sstep(1030, 1068, O.t) : O.t < 440 ? 1 : 1 - sstep(470, 515, O.t) };
   gl.bindVertexArray(CLOUD.vao); const draw = CLOUD.mesh = () => gl.drawElementsInstanced(gl.TRIANGLES, CLOUD.count, gl.UNSIGNED_SHORT, 0, CLOUD.n);
-  gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); GLX.use(CLOUD.pS); GLX.sets(U); GLX.sets(X); GLX.sets({ uPk: 1 / k, uUp: CLOUD.UP, uN3: CLOUD.puff, uEvo: APP.time * 1.6, uSh: CLOUD.sh, uGlow: CLOUD.glow, uRad: TER.radT, uSeaL: O.keyMoon ? 1 : sstep(-1.9, -.2, O.el), uLampOn: LIFE.Q.lamp, uSoft: O.mk, uBr: APP.cbr || 1.22 }); draw();
+  gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); GLX.use(CLOUD.pS); GLX.sets(U); GLX.sets(X); GLX.sets({ uPk: 1 / k, uUp: CLOUD.UP, uN3: CLOUD.puff, uEvo: APP.time * 1.6, uSh: CLOUD.sh, uGlow: CLOUD.glow, uRad: TER.radT, uSeaL: O.keyMoon ? 1 : sstep(-1.9, -.2, O.el), uLampOn: LIFE.Q.lamp, uSoft: O.mk, uBr: APP.cbr || 1.22, uAm: Math.pow(1 / O.dark, .65) }); draw();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.bindVertexArray(null); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
   gl.bindFramebuffer(gl.FRAMEBUFFER, Z.qf); gl.disable(gl.DEPTH_TEST); GLX.use(CLOUD.pQ); GLX.sets({ uC: Z.c, uD: Z.d }); GLX.full();
 };
