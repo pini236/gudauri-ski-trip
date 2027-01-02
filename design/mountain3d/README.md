@@ -1,6 +1,8 @@
 # The mountain, live: a new 3D model of Gudauri (demo)
 
-One live demo, asked for by Pini on 31.12.2026: a 3D model of the mountain at another level, realistic first and breathtaking above all, in a different concept from today's. It is a web page that opens in a phone browser and moves with a finger. **The apps and the site are not changed by it.** Pini looks first and decides.
+One live demo, asked for by Pini on 31.12.2026: a 3D model of the mountain at another level, realistic first and breathtaking above all, in a different concept from today's. It is a web page that opens in a phone browser and moves with a finger: https://claude.ai/artifact/NWPg7UeE2af1NS1uKcGEdF (private to Pini until he shares it). **The apps and the site are not changed by it.** Pini looks first and decides.
+
+**State (2.1.2027): stopped at Pini's word, as it is.** What is still not good enough is listed at the end, under "Where it stopped".
 
 ## The concept: one true day
 
@@ -100,7 +102,7 @@ Three nested levels: 12.3 km at 3 m, 41 km at 10 m, 164 km at 80 m. Coordinates 
 - **Close up.** Pinch or two taps come to 14 times nearer: every house with its real outline and height, balconies, parked cars, skiers, chairs with people on them, lift stations.
 - **Left alone, the day runs by itself** and dives twice: at noon to the skiers, in the evening to the lit village. One finger takes over at once.
 
-Looking without a phone (software rendering, slow): `shot.js` renders frames (`node shot.js out.png "t=1062&head=7"`), `set.sh` the eighteen pictures of the critic, `film.js` the day that runs by itself, `live.js` drives the page with fingers, `mem.js` counts graphics memory, `shot.js --eval=probe/pop2.js` looks for jumps through the day, `--eval=probe/perf5.js` shows which part of a frame costs most (by software, so only the proportions mean something).
+Looking without a phone (software rendering, slow): `shot.js` renders frames (`node shot.js out.png "t=1062&head=7"`), `set.sh` the eighteen pictures of the critic, `film.js` the day that runs by itself, `live.js 1`, `live.js 2` and `live.js 3` drive the page with fingers (three parts that can run side by side), `mem.js` counts graphics memory, `shot.js "out.png|t=780&head=7&p0=486&p1=966" --dpr=.4 --eval=probe/pop2.js` looks for jumps of light in a third of the day (then 966 to 1446 and 1446 to 1926; the three can run side by side), `--eval=probe/perf5.js` shows which part of a frame costs most (by software, so only the proportions mean something).
 
 ## The critic
 
@@ -118,3 +120,16 @@ A separate model that built nothing gets only the screenshots and answers two qu
 | 8 | 7.5 | 6.5 | the cloud like fleece, ink holes, rock without ledges, white rims round the houses |
 | 9 | 7.5 | 6.5 | the cloud still not a cloud (rebuilt after this round from a real one), snow like a fingerprint from close, far peaks in two flat tones, floodlights and torches |
 | 10 | 7 | 6.5 | the cloud too hard, like snow or whipped cream (made into soft vapour after this round); dusk and night flat; light sources like beads and ribbons; brushed snow and soft rock from close |
+
+Round 11 was not run: Pini asked to stop on 2.1.2027. What was changed after round 10 (the cloud as vapour, real small forms on open snow, brighter dusk and night, flood pools, torches in groups, snowcat light that follows the ground, single ski tracks, darker cracked rock from close) **was looked at only by the one who built it, not by a critic.**
+
+## Where it stopped (2.1.2027)
+
+Still not good enough, strongest first:
+
+1. **Close range by day.** Houses read as good models, not as New Gudauri: generic facades, white roads and yards that should be ploughed grey, no dark line where a wall meets the snow, no smoke or steam, nobody at the foot of the lifts. Lift stations, chairs and cabins are simple generic shapes. Photos of the real ones would change this most.
+2. **Steep snow at middle distance** still looks brushed in places (10:40 close up, the slope under the village).
+3. **The golden hour** could be brighter and warmer: sunlit snow at 17:02 measures about (219,186,170), the critic wanted about (250,228,200).
+4. **Small things:** the floodlit runs are slightly smoky from close, the near spur at 09:05 is a smooth plane, the run lines on the map are pale, the crescent is a little graphic.
+
+Checked on the final version: loads and turns under a finger in the viewer's own frame at phone size, no errors; graphics memory 602 MB (442 MB with the lighter textures). Every gesture (the hour, the ring, pinch, one and two taps, a finger during a dive, the clock) on the page itself with no errors; the whole day in steps of three minutes without a jump of light (one was found and mended: at 18:13 the sea of cloud turned bright at once when the moon took over from the sun). **Never checked: a real phone** (speed, heat, memory).
